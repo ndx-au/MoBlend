@@ -66,6 +66,8 @@ P01 passed with 9/12 first submissions and 12/12 final submissions accepted for 
 
 **Exit gate.** On Linux amd64 and Blender 5.3.0, the packaged workflow must deliver a visible red disk. Its preview, all 24 sequence frames and a frame rendered from the reopened scene must have zero alpha at all four corners and full alpha at the red center. Omitted and false must render opaque. Require complete manifests, exact frame inventory, isolated selected-shot output and reproducible compilation. S03 owns the independent decision and known-bad controls, including an opaque background, an empty transparent frame, a missing frame and an invalid declaration.
 
+**P03 passed on 2026-11-30.** Independent black-box qualification of the Linux amd64 package (`2a3498d`, archive SHA-256 `18ee97fc...`) on Blender 5.3.0 (`02f0899d78e3`) verified transparent RGBA preview, all 24 sequence frames, reopened `scene.blend`, opaque defaults, selected-shot isolation, deterministic compilation, composites, and all four known-bad controls. [Independent qualification report and composites](https://github.com/ndx-au/MoBlend-tests/tree/4bcb58b/p03/results)
+
 ### Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
