@@ -4,7 +4,7 @@ Declarative motion graphics for Blender, designed to reduce token overhead for c
 
 You (or an agent) write a small versioned **JSON** scene. **`blendctl`** (Go) validates it, compiles deterministic Blender Python against a **bundled asset pack**, and produces an editable `.blend`, PNG frames, and a completion manifest. No RAG, no hosted model, no separate Python install for users.
 
-**Status:** Linux amd64 **alpha**, `v0.2.0-alpha.1` (roadmap phases 0–8 implemented; qualification caveats remain). Blender **5.3** family required. macOS/Windows not verified yet. Multi-file projects and independent shots are supported on top of single-file scenes.
+**Status:** Linux amd64 **alpha**, `v0.2.0-alpha.1` (historical implementation phases 0–8 delivered on Linux; authoring and visual qualification remain open). Blender **5.3** family required. macOS/Windows not verified yet. Multi-file projects and independent shots are supported on top of single-file scenes.
 
 ## Why this can reduce token cost
 
@@ -36,8 +36,8 @@ Open `/tmp/moblend-out/moblend-job-*/out/preview.png` and `scene.blend`.
 Release binary:
 
 ```bash
-VERSION=0.1.0-rc1 scripts/release-linux-amd64.sh
-./dist/linux-amd64/blendctl doctor
+scripts/release-linux-amd64.sh --snapshot --verify-render
+# Use the package path printed by the builder.
 ```
 
 ## CLI
@@ -103,7 +103,8 @@ Layout: `cmd/blendctl`, `internal/{spec,validate,compile,project,runner,resource
 | [Playbook run 2026-11-04](docs/TEST-PLAYBOOK-RUN-2026-11-04.md) | Latest recorded A/B/C/D/M/S + P-brief results |
 | `docs/LIMITATIONS.md` | Compatibility boundaries |
 | `AGENTS.md` | Agent execution rules |
-| `.planning/` | Roadmap, phase plans, verification |
+| [Product requirements](PRD.md) and [roadmap](ROADMAP.md) | Product intent, qualification gates and issue-backed work |
+| `.planning/` | Historical delivery records through the first Linux alpha |
 | `.progress/` | Append-only Dot Progress log |
 
 ## License notes

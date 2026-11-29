@@ -1,31 +1,59 @@
-# Agent instructions
+# Agent workflow
 
-## Mission and source of truth
+## Start or resume
 
-Build the product described in `.planning/PROJECT.md`. Read PROJECT, ARCHITECTURE, REQUIREMENTS, ROADMAP, and STATE before implementation. This is a new project; do not import requirements or tooling from unrelated repositories.
+Read the [MoBlend PRD](PRD.md), [roadmap](ROADMAP.md), relevant decisions and recent [.progress](.progress/README.md) entries. Check the working tree, branch and destination repository. For an active phase, fetch the mapped issues and comments before choosing work. Use the PRD for product intent, the roadmap for scope and gates, GitHub issues for execution state and dotProgress for history.
 
-Fixed constraints: Go compiler/orchestrator, JSON declaration, Blender rendering, bundled first-party asset pack, **no RAG in v1**. Python is generated glue executed inside Blender, not the primary application language. Do not add a hosted model service or custom programming language.
+## Plan the product and enter a phase
 
-## Dot Progress (audit trail)
+1. Translate the PRD into milestones with user outcomes and qualification criteria. Give phases stable IDs starting at P00. Record each phase's dependencies, scope, entry conditions and measurable integrated exit gates. Track setup as General work until real milestones exist.
+2. At phase entry, verify prerequisites and search open and closed issues for existing work or regressions. Compose all known slices for this phase. Size each around one independently verifiable outcome. Keep later phases at roadmap level.
+3. Create one issue per slice before implementation. Use the [workslice template](.github/ISSUE_TEMPLATE/workslice.md). Map each Pnn-Snn ID, issue link and dependency in the roadmap. Assign every phase deliverable and integrated gate to a slice. Make external qualification explicit at the milestone where it is needed.
+4. Reconcile state and select the earliest unblocked slice. After each verified result, refine remaining issues. Preserve IDs and history. Document scope changes, rationale and replacement mappings in the roadmap and affected issues.
 
-Implement [`.progress/README.md`](.progress/README.md). That file is authoritative for progress logging if anything else conflicts on logging rules.
+## Implement and verify
 
-- Plan and gates live under `.planning/` (especially `.planning/ROADMAP.md` and phase plans).
-- Record history by **appending** entries under `.progress/milestone/`, `.progress/general/`, or `.progress/fixes/` — never edit, rename, or delete committed progress files.
-- Map roadmap phases to milestone tokens: Phase 0 → `M000`, Phase 1 → `M001`, … Phase 6 → `M006`, Phase 7 → `M007`, Phase 8 → `M008`. Frontmatter may use short forms such as `M0 — Prove the Blender boundary`.
-- Append an entry for each meaningful session of work (including partial milestone progress, decisions, reversals, and fixes). Skip only trivial typo-only changes.
-- Optional harness: `.claude/rules/dotprogress.md` and `.claude/skills/dotprogress/`.
-- Keep `.progress/` tracked in git (do not gitignore it).
+Read the issue body, full comments, dependencies and acceptance criteria. Keep one writer per slice. Use separate branches and worktrees for explicitly concurrent work. Preserve unrelated edits. Record consequential architecture decisions and their rationale under `docs/decisions/` as they arise.
 
-## Execution
+Exercise the normal user or system entry point at the final implementation revision. Run the project's relevant build, test and lint checks, then test each acceptance criterion, including applicable failure, recovery and regression paths. Reproduce review findings and record how they were resolved.
 
-- Work through roadmap gates in order. First prove a real headless render; do not build a large abstraction layer before that proof.
-- Before each phase, create `.planning/phases/NN-name/PLAN.md` with tasks, file ownership, dependency order, requirement IDs, checks, and completion conditions. Record consequential choices in `CONTEXT.md`.
-- Make reasonable reversible choices independently. Ask only for unresolved product scope changes, necessary credentials, or externally consequential actions without authorization.
-- Record implementation progress and exact verification commands in STATE and a phase `VERIFICATION.md`. A skipped test is not a pass. Do not mark a phase complete with an unmet gate.
-- Also append a Dot Progress entry for the same session when the work is meaningful.
-- Keep commits focused when Git is initialized. Preserve unrelated work. Do not publish releases or upload user media without authorization.
-- Capture new ideas in `.planning/BACKLOG.md`; do not silently expand v1.
+On the issue, record the tested revision, environment, inputs, exact commands or steps, expected and observed results for each criterion, and artifact links. Keep the issue open while any criterion is unverified or an in-scope defect remains. Use ordinary issue references until verification passes, then close as completed. Reopen a regressed slice, attach the reproduction and reconcile the affected phase.
+
+## Verify phase gates
+
+- For each check used to decide whether a phase can pass, identify a plausible defect the check could miss. Run a known-bad control through the same check and record the expected and observed failure alongside the passing case. For example, start a recovery test from a verified failed state and confirm that skipping recovery makes the check fail.
+- For quantitative claims, record the workload, environment, measurement method and stages covered. Reserve end-to-end claims for measurements through the full entry point.
+- At phase exit, have a reviewer independent of the implementation rerun the decisive checks at the recorded revision and challenge the fixtures and thresholds. Record which results support the phase decision and link outstanding qualifications to their owning slices.
+
+## Reconcile the roadmap state
+
+Create tracked `ROADMAP.state.json` once the first real issue mappings exist. Refresh at phase entry or resume, after issue transitions and before reporting phase completion.
+
+- Fetch every mapped issue's state, state reason, update time and relevant comments from the destination repository. Record schema version, repository, UTC reconciliation time, roadmap content hash, phases, required slices, issue numbers/URLs, observed state and verification or blocking evidence links.
+- Flag missing mappings, closures lacking evidence and closures as not planned. An unmapped phase is unplanned. A phase is complete only when every required slice is closed as completed with evidence, in-scope defects are resolved and integrated phase acceptance passes.
+- On an incomplete fetch, retain the last successful snapshot, report that it is stale and retry. Use live issues to resolve discrepancies. Publish a refreshed snapshot only after a complete fetch.
+
+## Handover and publication
+
+For partial work or an editor switch, leave an issue comment with branch/worktree, base and tested revisions, uncommitted paths, evidence so far, outstanding criteria and the exact next action. Include reproduction, impact and logs for defects. Distinguish hypotheses from findings and link follow-up evidence for resolved concerns. The incoming writer rereads the issue and checks the worktree before resuming.
+
+At slice completion, inspect staged changes and publish scoped implementation, checks, documentation, derived state and progress under the repository's branch and PR policy. Keep the tested revision in the issue when a later commit records closure. Rerun affected checks after code changes. Confirm the remote revision. On publication failure retain local commits and report the error and recovery action.
+
+For agent commits and tags, use the default shell's NDX Agent identity (`agents@ndx.video`) and its configured SSH signing key. Preserve signing and identity settings. Verify the author, committer and signature before pushing. Respect branch protection and shared history.
+
+End a handover or completion summary with the next eligible slice and rationale, the action needed to unblock it, or the next phase-entry step. Create a harness phase goal only on explicit request. Its completion requires all mapped slices and integrated gates.
+
+## Record one session in dotProgress
+
+Append exactly one entry for each meaningful session, including partial work, decisions and reversals. The [dotProgress specification](.progress/README.md) governs naming, frontmatter and entry content. Use its full entry template and link the relevant issues and revisions.
+
+- Milestone work uses `.progress/milestone/M###.###.descriptor.md` with a three-digit sequence per milestone, starting at 001.
+- General work uses `.progress/general/G######.descriptor.md`. Repairs use `.progress/fixes/F######.descriptor.md`. Each prefix has its own six-digit sequence starting at 000001.
+- Scan the relevant counter and take the next number. Keep entries tracked and immutable. Record corrections in a new entry.
+
+## CI runner selection
+
+Use the `linux-ci` runner group with the `ndx-linux` label for trusted general-purpose CI jobs. Reserve `lab` for jobs that need lab resources and `production` for deployment workflows. Verify runner access before moving trusted jobs. Keep untrusted PR code off privileged runners.
 
 ## Engineering invariants
 
@@ -39,6 +67,5 @@ Implement [`.progress/README.md`](.progress/README.md). That file is authoritati
 - Verify claims with unit tests and real Blender integration tests. Golden Python alone does not prove a valid scene.
 - Do not promise identical pixels across GPUs, operating systems, or Blender versions.
 
-## Completion evidence
 
-Run Go formatting, tests, vet, and the phase-specific Blender checks. Include missing prerequisites and remaining visual review explicitly. Pin exact supported tool versions after Phase 0 evidence. Read official documentation for that pinned version before relying on bpy behavior.
+Keep the Go orchestrator, versioned JSON, bundled first-party pack and offline Blender execution. Consult the version-matched Blender manual before changing bpy behavior. Preserve historical phase evidence under .planning/ and existing dotProgress identifiers. New work follows the root roadmap.
