@@ -39,6 +39,17 @@ Use [MoBlend-tests](https://github.com/ndx-au/MoBlend-tests) as the external aut
 
 **P01 passed on 2026-11-29.** Both arms delivered 12/12 supported briefs within two repairs and handled both controls correctly. First-pass acceptance was 9/12 for MoBlend and 12/12 for direct Blender. Across supported briefs, total tokens were essentially tied and MoBlend used 26% less authoring time on this host. [Independent results and paired differences](https://github.com/ndx-au/MoBlend-tests/tree/dc4863e/p01/results)
 
+### P02 — Improve first-pass visual acceptance
+
+P01 passed with 9/12 first submissions and 12/12 final submissions accepted for MoBlend. Its three first-pass misses identify the scope for this phase: a cube floated above its plinth (S03), blocks appeared to rest on different baselines (S04), and the chart camera obscured a shared baseline (S05). P02 addresses the PRD’s reference-work and agent-value requirements.
+
+| Workslice | Depends on | Deliverable |
+|---|---|---|
+| [P02-S01](https://github.com/ndx-au/MoBlend/issues/10) · Add worked placement and framing guidance | P01 passed | Ship three rendered, worked examples through `blendctl guide`. Check the original P01 misses and their repaired frames as regression controls. |
+| [P02-S02](https://github.com/ndx-au/MoBlend/issues/11) · Measure first-pass acceptance with the revised guide | P02-S01 | Freeze six fresh briefs in MoBlend-tests, two per failure type. Run the old and revised guides on identical pairs and independently score blind first and final submissions. |
+
+**Exit gate.** On the six fresh pairs, the revised guide must earn more first-pass acceptances and at least as many final acceptances as the P01 guide. Vary only the guide text. Pin the qualified compiler, Blender, Codex CLI, GPT-6.2-Sol at medium reasoning, time budget and two-repair limit. Publish paired outcomes and the gate decision, including a tie or regression.
+
 ### Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
