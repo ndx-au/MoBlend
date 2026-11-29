@@ -10,16 +10,28 @@
   },
   "camera": {
     "id": "cam",
-    "location": [0, -6, 2.5],
-    "rotation_euler_deg": [75, 0, 0]
+    "location": [0, -6.8, 2.2],
+    "rotation_euler_deg": [77, 0, 0],
+    "focal_length_mm": 50
   },
   "lights": [
     {
       "id": "key",
-      "type": "SUN",
-      "location": [0, 0, 5],
-      "energy": 3,
-      "color": "#FFFFFF"
+      "type": "AREA",
+      "location": [3.5, -5.0, 4.5],
+      "rotation_euler_deg": [55, 0, 32],
+      "energy": 650,
+      "color": "#FFFFFF",
+      "size": 3.5
+    },
+    {
+      "id": "fill",
+      "type": "AREA",
+      "location": [-4.0, -4.5, 2.5],
+      "rotation_euler_deg": [70, 0, -38],
+      "energy": 260,
+      "color": "#D6E6FF",
+      "size": 3.5
     }
   ],
   "objects": [
@@ -28,6 +40,7 @@
       "type": "asset",
       "asset_id": "column_chart",
       "location": [0, 0, 0],
+      "material": { "base_color": "#58A6FF", "roughness": 0.35 },
       "params": {
         "bar_count": 5,
         "values": [0.2, 0.5, 0.8, 0.4, 0.65]

@@ -11,18 +11,28 @@
   },
   "camera": {
     "id": "cam",
-    "location": [0, -4.5, 1.2],
-    "rotation_euler_deg": [80, 0, 0],
+    "location": [0, -6.5, 1.0],
+    "rotation_euler_deg": [90, 0, 0],
     "focal_length_mm": 50
   },
   "lights": [
     {
       "id": "key",
       "type": "AREA",
-      "location": [2, -2, 3],
-      "energy": 250,
+      "location": [2.5, -4.0, 3.0],
+      "rotation_euler_deg": [60, 0, 30],
+      "energy": 350,
       "color": "#FFF5E6",
-      "size": 2
+      "size": 3
+    },
+    {
+      "id": "fill",
+      "type": "AREA",
+      "location": [-3.0, -3.5, 1.5],
+      "rotation_euler_deg": [75, 0, -35],
+      "energy": 120,
+      "color": "#D8E8FF",
+      "size": 3
     }
   ],
   "objects": [
@@ -30,7 +40,8 @@
       "id": "title",
       "type": "text",
       "text": "MoBlend",
-      "location": [0, 0, 1],
+      "location": [0, 0, 1.0],
+      "rotation_euler_deg": [90, 0, 0],
       "material": { "base_color": "#F2F2F2", "roughness": 0.35 }
     }
   ],
@@ -40,8 +51,8 @@
       "property": "location",
       "interpolation": "ease_in_out",
       "keys": [
-        { "frame": 1, "value": [0, 0, 0.2] },
-        { "frame": 24, "value": [0, 0, 1] }
+        { "frame": 1, "value": [0, 0, 0.35] },
+        { "frame": 24, "value": [0, 0, 1.0] }
       ]
     }
   ]
