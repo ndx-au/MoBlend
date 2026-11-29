@@ -50,6 +50,8 @@ P01 passed with 9/12 first submissions and 12/12 final submissions accepted for 
 
 **Exit gate.** On the six fresh pairs, the revised guide must earn more first-pass acceptances and at least as many final acceptances as the P01 guide. Vary only the guide text. Pin the qualified compiler, Blender, Codex CLI, GPT-6.2-Sol at medium reasoning, time budget and two-repair limit. Publish paired outcomes and the gate decision, including a tie or regression.
 
+**P02 passed on 2026-11-29.** On the six fresh placement and framing pairs, the revised guide (`528a1f4`) earned 6/6 first-pass visual acceptances versus 0/6 for the P01 guide (`8c97792`), while both arms reached 6/6 final acceptances. [Independent blind review and paired results](https://github.com/ndx-au/MoBlend-tests/tree/70ac2f0/p02/results)
+
 ### Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
