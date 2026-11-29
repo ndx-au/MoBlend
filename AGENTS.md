@@ -13,7 +13,7 @@ Read the [MoBlend PRD](PRD.md), [roadmap](ROADMAP.md), relevant decisions and re
 
 ## Implement and verify
 
-Read the issue body, full comments, dependencies and acceptance criteria. Keep one writer per slice. Use separate branches and worktrees for explicitly concurrent work. Preserve unrelated edits. Record consequential architecture decisions and their rationale under `docs/decisions/` as they arise.
+Read the issue body, full comments, dependencies and acceptance criteria. Keep one writer per slice. Keep project work on main and serialize writes to the shared checkout. Preserve unrelated edits. Record consequential architecture decisions and their rationale under `docs/decisions/` as they arise.
 
 Exercise the normal user or system entry point at the final implementation revision. Run the project's relevant build, test and lint checks, then test each acceptance criterion, including applicable failure, recovery and regression paths. Reproduce review findings and record how they were resolved.
 

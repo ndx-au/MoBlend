@@ -12,13 +12,26 @@ Entry requires the alpha source, a Linux amd64 runner and Blender 5.3.0. Scope c
 
 | Proposed slice | Dependency | Acceptance and known-bad control |
 |---|---|---|
-| P00-S01 · Match validation to the published schema and asset catalogue | None | Positive scenes and modular inputs retain their meaning. Missing camera location, a fourth vector element and a 999-bar chart fail before Blender with precise source diagnostics. Exercise invalid and boundary values through the CLI. |
+| P00-S01 · Match validation to the published schema and asset catalogue | None | Positive scenes and modular inputs retain their meaning. Missing camera location, a fourth camera-location element, a third resolution dimension and a 999-bar chart fail before Blender with precise source diagnostics. Exercise invalid and boundary values through the CLI. |
 | P00-S02 · Repair the three public examples | None | Render the packaged title, pedestal and chart at presentation size and at representative animation frames. A reviewer can read the title, see the entire product and distinguish bar heights. Review the baseline plate with the same rubric and record failed criteria. |
 | P00-S03 · Make Linux qualification repeatable | None | Qualify a signed-policy-compatible packaging harness, extracted binary and saved-scene reopen on pinned Blender. A trusted CI job fails when Blender is missing. Preserve Go-only checks and exercise the documented package path in a fresh directory. |
 | P00-S04 · Independently qualify the integrated revision | S01–S03 | A reviewer reruns all three gates at one revision through the package. Require valid scenes to render, invalid scenes to fail, meaningful review of actual frames and evidence for every closure. |
 
+#### Verification through the shipped interface
+
+- **S01 — Validation.** Cover required fields and exact array lengths before Go decoding can supply zeros or discard elements. Check catalogue input types and bounds, including both ends of the valid bar-count range (1 and 12). Compare the published schema and catalogue with the CLI on the same corpus. Run each bad declaration through both validation and preview. Require a nonzero exit, field-specific diagnostics and zero Blender launches.
+- **S02 — Public examples.** Use the exact files shipped in the archive. Retain start, frame 24 and end previews at 1280×720. Review legibility at the title's settled pose, full product and pedestal framing, and whether the five chart heights can be ranked by eye. Use the audit plate as the failing comparison and publish the revised plate with the acceptance evidence.
+- **S03 — Packaging and CI.** Make the disposable packaging fixture run unattended under the default NDX identity and signing settings. Verify signature handling, clean tagged builds, repeated archive checksums and dirty-source rejection. Run the README and packaged quick start from a fresh directory. On a trusted Linux runner, record the pinned Blender build, render a short sequence through the extracted binary and reopen the saved scene. Exercise the missing-Blender control through that same qualification job and require failure. Keep ordinary Go checks available on hosted CI.
+- **S04 — Independent review.** Record product and harness revisions, archive checksum, Blender build, commands, expected and observed results, and links to reviewed frames. Repeat the controls against the same candidate. An outstanding packaging failure, skipped Blender case or failed visual criterion keeps the gate open.
+
 ### P01 — Measure agent authoring and revision
 
 Entry requires P00 acceptance and access to an agreed model and harness. Freeze 12 supported briefs plus unsupported controls, a visual rubric and paired direct-Blender and MoBlend instructions. Use the same model, budget and revision policy. Gate on at least 10/12 visually accepted MoBlend outcomes within two revisions, correct rejection of unsupported briefs, independent scoring, and measured tokens and elapsed time through visual acceptance. Include failed attempts and report uncertainty. Publish the observed comparison even if it disfavors MoBlend. Plan slices at phase entry.
+
+Use [MoBlend-tests](https://github.com/ndx-au/MoBlend-tests) as the external authoring harness. Freeze briefs before either workflow sees them. For each paired run, capture model and harness versions, inputs, first-pass result, repair turns, tool feedback, total input/output tokens, elapsed time and independent visual verdict. Include guide loading and image review in the measurement. Score unsupported or partially supported briefs separately and retain failed attempts. Report paired differences as well as completion counts so an inexpensive failed render cannot count as a saving. Use these results to choose the next asset or language feature.
+
+### Repository ownership
+
+MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
 
 Defer catalogue expansion and platform claims until these results justify them. The [historical backlog](.planning/BACKLOG.md) records other ideas.
