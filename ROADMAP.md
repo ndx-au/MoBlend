@@ -82,6 +82,18 @@ P01 passed with 9/12 first submissions and 12/12 final submissions accepted for 
 
 **P04 passed on 2026-11-30.** Independent black-box qualification of the Linux amd64 package (`8b68b88`, archive SHA-256 `af4c2b75...`) on Blender 5.3.0 (`02f0899d78e3`) verified contract parity, deterministic compilation, modular shot & cylinder regression, cyan prism framing across frames 1/12/24, closed manifold `6v/9e/5f` topology, vertex-edit persistence, and all seven known-bad controls. [Independent qualification report and frames](https://github.com/ndx-au/MoBlend-tests/tree/df6acec/p04/results)
 
+### P05 — Revise one shot in an existing project
+
+**Entry and scope.** P04 passed. P01 measured authoring from an empty workspace. The PRD also asks whether an author can revise an existing composition at a measurable cost. Use six frozen multi-shot projects with a requested edit to one shot and at least one protected sibling. Run two briefs each for text, product presentation and charts through the qualified Linux amd64 package at `8b68b88` and Blender 5.3.0. Include transparent output and the editable prism across the six cases. [P01 authoring protocol](https://github.com/ndx-au/MoBlend-tests/blob/dc4863e/p01/protocol.md)
+
+| Workslice | Depends on | Verifiable outcome |
+|---|---|---|
+| [P05-S01](https://github.com/ndx-au/MoBlend/issues/18) · Freeze briefs and preservation checks | P04 passed | Six baselines, allowed edit paths, visual rubrics and controls demonstrate that each requested change is achievable without affecting siblings. |
+| [P05-S02](https://github.com/ndx-au/MoBlend/issues/19) · Run and measure revision tasks | P05-S01 | Six isolated author sessions produce replayable changes, first/final artifacts, preservation evidence and time, repair and token records, including failures. |
+| [P05-S03](https://github.com/ndx-au/MoBlend/issues/20) · Independently score revisions | P05-S01, P05-S02 | An independent reviewer scores the images, replays the delivered projects and publishes the gate decision and measured costs in MoBlend-tests. |
+
+**Exit gate.** At least five of six final submissions must deliver the requested visual change, preserve required target properties and produce a valid project, complete target sequence and reopenable scene within 12 minutes and two repairs per brief. All six final workspaces must preserve protected source and sibling canonical data, including cases that miss their target. Review sampled sibling renders against baseline. S03 owns the decision and must demonstrate that the checker rejects an unchanged target, an unauthorized edit and collateral sibling changes. Report first-pass acceptance, repairs, tokens and elapsed author time across the entire workload.
+
 ### Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
