@@ -32,12 +32,13 @@ type Declaration struct {
 
 // Scene holds render/timeline settings.
 type Scene struct {
-	FrameStart int    `json:"frame_start"`
-	FrameEnd   int    `json:"frame_end"`
-	FPS        int    `json:"fps"`
-	Resolution [2]int `json:"resolution"`
-	Samples    int    `json:"samples"`
-	WorldColor string `json:"world_color,omitempty"`
+	FrameStart      int    `json:"frame_start"`
+	FrameEnd        int    `json:"frame_end"`
+	FPS             int    `json:"fps"`
+	Resolution      [2]int `json:"resolution"`
+	Samples         int    `json:"samples"`
+	WorldColor      string `json:"world_color,omitempty"`
+	FilmTransparent bool   `json:"film_transparent,omitempty"`
 }
 
 // Camera is the single active camera.

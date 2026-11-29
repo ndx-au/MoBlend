@@ -94,6 +94,9 @@ func checkSceneJSON(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
 	if v, ok := obj["resolution"]; ok {
 		checkIntArrayLen(errs, v, ptr+"/resolution", 2)
 	}
+	if v, ok := obj["film_transparent"]; ok {
+		checkBool(errs, v, ptr+"/film_transparent")
+	}
 }
 
 func checkCameraJSON(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
@@ -374,6 +377,28 @@ func checkInt(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
 			Stage:   "schema",
 			Pointer: ptr,
 			Message: "expected integer",
+		})
+	}
+}
+
+func checkBool(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	tok, err := dec.Token()
+	if err != nil {
+		*errs = append(*errs, diag.Diagnostic{
+			Code:    "SPEC_SCHEMA",
+			Stage:   "schema",
+			Pointer: ptr,
+			Message: "expected boolean",
+		})
+		return
+	}
+	if _, ok := tok.(bool); !ok {
+		*errs = append(*errs, diag.Diagnostic{
+			Code:    "SPEC_SCHEMA",
+			Stage:   "schema",
+			Pointer: ptr,
+			Message: "expected boolean",
 		})
 	}
 }

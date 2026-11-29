@@ -68,7 +68,8 @@
           "maxItems": 2
         },
         "samples": { "type": "integer", "minimum": 1, "maximum": 4096 },
-        "world_color": { "$ref": "#/$defs/hexColor" }
+        "world_color": { "$ref": "#/$defs/hexColor" },
+        "film_transparent": { "type": "boolean" }
       }
     },
     "camera": {
