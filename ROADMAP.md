@@ -1,6 +1,6 @@
 # MoBlend roadmap
 
-Revision 2026-11-29 · [PRD](PRD.md) · [delivery workflow](AGENTS.md) · [workslice format](.github/ISSUE_TEMPLATE/workslice.md)
+Revision 2026-11-30 · [PRD](PRD.md) · [delivery workflow](AGENTS.md) · [workslice format](.github/ISSUE_TEMPLATE/workslice.md)
 
 The existing Linux alpha is the baseline. Historical M000–M008 and their phase evidence retain their original IDs under [.planning](.planning/ROADMAP.md). P00 starts the issue-backed workflow. P00 execution is tracked in the linked GitHub issues. The [state snapshot](ROADMAP.state.json) records the latest reconciliation.
 
@@ -67,6 +67,18 @@ P01 passed with 9/12 first submissions and 12/12 final submissions accepted for 
 **Exit gate.** On Linux amd64 and Blender 5.3.0, the packaged workflow must deliver a visible red disk. Its preview, all 24 sequence frames and a frame rendered from the reopened scene must have zero alpha at all four corners and full alpha at the red center. Omitted and false must render opaque. Require complete manifests, exact frame inventory, isolated selected-shot output and reproducible compilation. S03 owns the independent decision and known-bad controls, including an opaque background, an empty transparent frame, a missing frame and an invalid declaration.
 
 **P03 passed on 2026-11-30.** Independent black-box qualification of the Linux amd64 package (`2a3498d`, archive SHA-256 `18ee97fc...`) on Blender 5.3.0 (`02f0899d78e3`) verified transparent RGBA preview, all 24 sequence frames, reopened `scene.blend`, opaque defaults, selected-shot isolation, deterministic compilation, composites, and all four known-bad controls. [Independent qualification report and composites](https://github.com/ndx-au/MoBlend-tests/tree/4bcb58b/p03/results)
+
+### P04 — Deliver an editable triangular prism
+
+**Entry and scope.** P03 passed. P01’s U02 brief called for a cyan prism with three vertical sides, flat triangular ends and editable mesh topology. MoBlend reported the unsupported geometry and the direct Blender arm delivered it. Add one named `triangular_prism` form alongside cube, plane and cylinder using existing material and transform fields. Preserve the original P01 score. General mesh authoring stays outside this phase. [P01 capability controls](https://github.com/ndx-au/MoBlend-tests/tree/dc4863e/p01/results)
+
+| Workslice | Depends on | Verifiable outcome |
+|---|---|---|
+| [P04-S01](https://github.com/ndx-au/MoBlend/issues/15) · Declare the prism form | P03 passed | The shipped schema, validator and deterministic compiler agree for standalone and selected-shot inputs. Unsupported declarations fail before Blender launches. |
+| [P04-S02](https://github.com/ndx-au/MoBlend/issues/16) · Deliver the editable cyan prism | P04-S01 | The shipped guide and example produce a framed cyan prism with two horizontal triangular ends and three vertical quad sides. A vertex edit survives saving and reopening the scene. |
+| [P04-S03](https://github.com/ndx-au/MoBlend/issues/17) · Independently qualify P01 U02 | P04-S01, P04-S02 | A reviewer uses the extracted Linux amd64 package on Blender 5.3.0 and publishes the decisive checks and controls in MoBlend-tests. |
+
+**Exit gate.** Require complete preview and 24-frame sequence output from the packaged example. Review frames 1, 12 and 24 for color, framing and legible prism shape. In the reopened scene require a connected, closed prism mesh with six vertices, nine edges, two triangular caps and three planar quad sides, then verify a saved vertex edit. S03 owns the decision, including contract and cylinder regression checks. A split side must fail topology even if it looks identical, a skewed prism must fail vertical alignment even with correct counts, and a wrong-color prism must fail the visual rubric.
 
 ### Repository ownership
 
