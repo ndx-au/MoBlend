@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "asset_pack_version": "0.1.0",
+  "scene": {
+    "frame_start": 1,
+    "frame_end": 24,
+    "fps": 24,
+    "resolution": [480, 270],
+    "samples": 24,
+    "world_color": "#161B22"
+  },
+  "camera": {
+    "id": "cam",
+    "location": [3.4, -3.4, 2.5],
+    "rotation_euler_deg": [66, 0, 45],
+    "focal_length_mm": 40
+  },
+  "lights": [
+    {
+      "id": "key",
+      "type": "AREA",
+      "location": [3.0, -2.5, 3.8],
+      "rotation_euler_deg": [48, 0, 42],
+      "energy": 480,
+      "color": "#FFFFFF",
+      "size": 2.5
+    },
+    {
+      "id": "fill",
+      "type": "AREA",
+      "location": [-3.0, -2.8, 1.8],
+      "rotation_euler_deg": [72, 0, -45],
+      "energy": 180,
+      "color": "#D6F4FF",
+      "size": 3.0
+    }
+  ],
+  "objects": [
+    {
+      "id": "floor",
+      "type": "form",
+      "form": "plane",
+      "location": [0, 0, 0],
+      "scale": [8, 8, 1],
+      "material": { "base_color": "#232A36", "roughness": 0.75 }
+    },
+    {
+      "id": "prism",
+      "type": "form",
+      "form": "triangular_prism",
+      "location": [0, 0, 0.55],
+      "rotation_euler_deg": [0, 0, -25],
+      "scale": [1.15, 1.15, 1.1],
+      "material": { "base_color": "#00B4D8", "roughness": 0.35 }
+    }
+  ]
+}

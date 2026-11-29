@@ -34,7 +34,7 @@ Environment: set `MOBLEND_BLENDER` if Blender is not on `PATH`. Supported family
 - Required: `schema_version` (`1.0.0`), `asset_pack_version` (`0.1.0`), `scene`, `camera`, `objects`
 - Optional transparent background: set `scene.film_transparent: true` to output RGBA PNGs with transparent background (`alpha = 0` outside geometry, `alpha = 255` on solid geometry) while preserving `world_color` lighting. Omit or set `false` for opaque RGB PNGs. See `examples/transparent_disk.json`.
 - Units: metres, degrees at JSON boundary, colours `#RRGGBB`
-- Object types: `text`, `form` (`cube|plane|cylinder`), `asset` (`base_cube`, `column_chart`)
+- Object types: `text`, `form` (`cube|plane|cylinder|triangular_prism`), `asset` (`base_cube`, `column_chart`)
 - Animation: tracks with `step|linear|ease_in_out` on approved properties
 - Limits: see schema / Phase 1 CONTEXT (max 32 objects, 600 frames, etc.)
 - **Title framing:** for front-facing title cards use text `rotation_euler_deg: [90,0,0]`, camera looking along +Y (e.g. location `[0,-7.5,1]`, rotation `[90,0,0]`, focal ~40). Too-close cameras crop letters. Copy `testdata/compile/title_small.json` as a starting plate.
@@ -43,7 +43,7 @@ Environment: set `MOBLEND_BLENDER` if Blender is not on `PATH`. Supported family
 
 ## Placement, contact, and framing
 
-All `form` `cube`, `form` `cylinder`, and `asset` `base_cube` objects have **unscaled height `1.0` m centered at their local origin** (`z ∈ [-0.5, +0.5]`). After scaling by `scale: [sx, sy, sz]`, the transformed height is `sz` and the transformed **half-height is `0.5 * sz`**. A `form` `plane` lies flat at `z = location.z`. A `column_chart` places bars along the X axis at `y = location.y` with all bar bases resting at `z = location.z`.
+All `form` `cube`, `form` `cylinder`, `form` `triangular_prism`, and `asset` `base_cube` objects have **unscaled height `1.0` m centered at their local origin** (`z ∈ [-0.5, +0.5]`). After scaling by `scale: [sx, sy, sz]`, the transformed height is `sz` and the transformed **half-height is `0.5 * sz`**. A `triangular_prism` is upright along Z with two horizontal equilateral triangular caps (circumradius `0.5` m) at `z = -0.5` and `z = +0.5` and three vertical planar quad sides (6 vertices, 9 edges, 5 faces). A `form` `plane` lies flat at `z = location.z`. A `column_chart` places bars along the X axis at `y = location.y` with all bar bases resting at `z = location.z`.
 
 ### 1. Product on a plinth (exact contact)
 
@@ -115,6 +115,7 @@ Examples: `examples/projects/title_modular/`, `examples/projects/three_shots/`.
 - `examples/pedestal.json` — form + `base_cube` product
 - `examples/chart.json` — `column_chart` with `params.values` (0..1) and `bar_count`
 - `examples/transparent_disk.json` — centered red disk on transparent RGBA background (`scene.film_transparent: true`)
+- `examples/triangular_prism.json` — editable upright cyan triangular prism (`form: "triangular_prism"`)
 - `examples/projects/title_modular/` — modular title paired with flat fixture
 - `examples/projects/three_shots/` — intro/product/outro sharing `shared.module.json`
 

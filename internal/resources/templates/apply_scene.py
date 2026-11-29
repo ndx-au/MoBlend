@@ -118,6 +118,29 @@ def make_form(form: str, name: str) -> bpy.types.Object:
         obj = bpy.context.active_object
         obj.name = name
         return obj
+    if form == "triangular_prism":
+        mesh = bpy.data.meshes.new(name + "Mesh")
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        hx = 0.4330127018922193  # sqrt(3) / 4 (circumradius 0.5)
+        verts = [
+            (0.0, 0.5, -0.5),
+            (-hx, -0.25, -0.5),
+            (hx, -0.25, -0.5),
+            (0.0, 0.5, 0.5),
+            (-hx, -0.25, 0.5),
+            (hx, -0.25, 0.5),
+        ]
+        faces = [
+            (0, 2, 1),
+            (3, 4, 5),
+            (0, 1, 4, 3),
+            (1, 2, 5, 4),
+            (2, 0, 3, 5),
+        ]
+        mesh.from_pydata(verts, [], faces)
+        mesh.update()
+        return obj
     raise RuntimeError(f"unsupported form {form}")
 
 
