@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "asset_pack_version": "0.1.0",
+  "scene": {
+    "frame_start": 1,
+    "frame_end": 12,
+    "fps": 24,
+    "resolution": [1280, 720],
+    "samples": 32,
+    "world_color": "#1B2028"
+  },
+  "camera": {
+    "id": "cam",
+    "location": [0, -5.8, 1.15],
+    "rotation_euler_deg": [83, 0, 0],
+    "focal_length_mm": 50
+  },
+  "lights": [
+    {
+      "id": "key",
+      "type": "AREA",
+      "location": [3.5, -4.5, 4.0],
+      "rotation_euler_deg": [52, 0, 35],
+      "energy": 550,
+      "color": "#FFF9F0",
+      "size": 3.0
+    },
+    {
+      "id": "fill",
+      "type": "AREA",
+      "location": [-3.5, -4.0, 2.2],
+      "rotation_euler_deg": [72, 0, -35],
+      "energy": 220,
+      "color": "#DCEBFF",
+      "size": 3.5
+    }
+  ],
+  "objects": [
+    {
+      "id": "floor",
+      "type": "form",
+      "form": "plane",
+      "location": [0, 0, 0],
+      "scale": [10, 10, 1],
+      "material": { "base_color": "#B8C0CC", "roughness": 0.75 }
+    },
+    {
+      "id": "block_left",
+      "type": "form",
+      "form": "cube",
+      "location": [-1.4, 0, 0.6],
+      "scale": [0.6, 0.6, 1.2],
+      "material": { "base_color": "#9B2226", "roughness": 0.35 }
+    },
+    {
+      "id": "block_center",
+      "type": "form",
+      "form": "cube",
+      "location": [0, 0, 0.25],
+      "scale": [0.6, 0.6, 0.5],
+      "material": { "base_color": "#52796F", "roughness": 0.35 }
+    },
+    {
+      "id": "block_right",
+      "type": "form",
+      "form": "cube",
+      "location": [1.4, 0, 0.425],
+      "scale": [0.6, 0.6, 0.85],
+      "material": { "base_color": "#CA6702", "roughness": 0.35 }
+    }
+  ]
+}

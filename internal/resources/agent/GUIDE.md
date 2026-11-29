@@ -37,8 +37,53 @@ Environment: set `MOBLEND_BLENDER` if Blender is not on `PATH`. Supported family
 - Animation: tracks with `step|linear|ease_in_out` on approved properties
 - Limits: see schema / Phase 1 CONTEXT (max 32 objects, 600 frames, etc.)
 - **Title framing:** for front-facing title cards use text `rotation_euler_deg: [90,0,0]`, camera looking along +Y (e.g. location `[0,-7.5,1]`, rotation `[90,0,0]`, focal ~40). Too-close cameras crop letters. Copy `testdata/compile/title_small.json` as a starting plate.
-- **Pedestal:** keep `base_cube` above the cylinder (`location.z` ≈ `0.7` with plinth scale z `0.2`); pull the camera back so the product is fully in frame.
-- **Charts:** bar heights/`bar_count` bind to Geometry Nodes; mesh tint from `material.base_color` on GN instances may not read as solid colour in preview (known limitation — treat values/count as the structural oracle).
+- **Pedestal:** derive exact contact from `plinth_top_z + 0.5 * product.scale.z` (see worked placement below); pull the camera back so the product and plinth are fully in frame.
+- **Charts:** bar heights/`bar_count` bind to Geometry Nodes; mesh tint from `material.base_color` on GN instances may not read as solid colour in preview (known limitation — treat values/count as the structural oracle). Use a straight-on, near-level camera (`z_rot = 0`, pitch `82..88°`) to preserve a common apparent baseline.
+
+## Placement, contact, and framing
+
+All `form` `cube`, `form` `cylinder`, and `asset` `base_cube` objects have **unscaled height `1.0` m centered at their local origin** (`z ∈ [-0.5, +0.5]`). After scaling by `scale: [sx, sy, sz]`, the transformed height is `sz` and the transformed **half-height is `0.5 * sz`**. A `form` `plane` lies flat at `z = location.z`. A `column_chart` places bars along the X axis at `y = location.y` with all bar bases resting at `z = location.z`.
+
+### 1. Product on a plinth (exact contact)
+
+Never guess `location.z`. Compute the plinth top and add the product's transformed half-height:
+
+```text
+plinth_top_z     = plinth.location.z + 0.5 * plinth.scale.z
+product.location.z = plinth_top_z + 0.5 * product.scale.z
+```
+
+Worked example (`docs/reviews/p02-s01/worked_plinth_contact.json`, floor at `z = 0`):
+- `plinth` (`form: cylinder`): `scale: [1.4, 1.4, 0.24]` → half-height `0.12`, so `location: [0, 0, 0.12]` puts its bottom on `z = 0` and its top at `z = 0.24`.
+- `product` (`asset_id: base_cube`): `scale: [0.64, 0.64, 0.64]` → half-height `0.32`, so `location: [0, 0, 0.56]` (`0.24 + 0.32`).
+- Camera: `location: [3.4, -3.4, 2.0]`, `rotation_euler_deg: [68, 0, 45]`, `focal_length_mm: 45`. Inspect the preview to confirm zero gap between product and plinth and full framing with breathing room.
+
+### 2. Blocks of different heights on a shared support plane
+
+When placing multiple blocks (`form: cube` or `asset_id: base_cube`) on a shared floor at `z = floor_z`, each block's center height depends on its own `scale.z`:
+
+```text
+block.location.z = floor_z + 0.5 * block.scale.z
+```
+
+Worked example (`docs/reviews/p02-s01/worked_shared_baseline.json`, `floor` plane at `z = 0`):
+- Left block: `scale: [0.6, 0.6, 1.2]` → `location: [-1.4, 0, 0.6]` (`0 + 0.5 * 1.2`)
+- Center block: `scale: [0.6, 0.6, 0.5]` → `location: [0, 0, 0.25]` (`0 + 0.5 * 0.5`)
+- Right block: `scale: [0.6, 0.6, 0.85]` → `location: [1.4, 0, 0.425]` (`0 + 0.5 * 0.85`)
+- Camera check: keep all blocks at the same `y` (`y = 0`) and frame straight-on (`location: [0, -5.8, 1.15]`, `rotation_euler_deg: [83, 0, 0]`, `focal_length_mm: 50`). In the rendered image, verify that all bottom edges lie on one horizontal line with contact shadows touching each base.
+
+### 3. Chart camera framing and common baseline
+
+To keep bar bases aligned on one apparent horizontal baseline and make heights immediately comparable:
+- Keep `rotation_euler_deg` yaw at `0` (`[pitch, 0, 0]`) and use a near-level pitch (`82..88°`, where `90°` is horizontal). Steep downward pitch foreshortens bars and shifts bases visually; oblique yaw breaks horizontal baseline alignment.
+- Place the camera centered on the chart's X span and pulled back far enough to leave margin on all sides.
+- Light with an off-axis key light and a softer opposite-side fill light so front/top/side faces separate cleanly from the background and from neighboring bars.
+
+Worked example (`docs/reviews/p02-s01/worked_chart_framing.json`):
+- `floor` (`form: plane`) at `location: [0, 0, 0]`, `scale: [12, 12, 1]` provides a visible ground reference.
+- `chart` (`asset_id: column_chart`) at `location: [0, 0, 0]`, `params: { "bar_count": 5, "bar_width": 0.42, "values": [0.3, 0.85, 0.45, 0.95, 0.6] }`.
+- Camera: `location: [0, -6.4, 1.35]`, `rotation_euler_deg: [84, 0, 0]`, `focal_length_mm: 50`.
+- Preview check: verify all five bars sit flush on the same horizontal line, gaps between bars are clearly visible, and height order matches `values`.
 
 ## Projects and modules (multi-file)
 

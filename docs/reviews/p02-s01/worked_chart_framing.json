@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "asset_pack_version": "0.1.0",
+  "scene": {
+    "frame_start": 1,
+    "frame_end": 12,
+    "fps": 24,
+    "resolution": [1280, 720],
+    "samples": 32,
+    "world_color": "#161B22"
+  },
+  "camera": {
+    "id": "cam",
+    "location": [0, -6.4, 1.35],
+    "rotation_euler_deg": [84, 0, 0],
+    "focal_length_mm": 50
+  },
+  "lights": [
+    {
+      "id": "key",
+      "type": "AREA",
+      "location": [3.5, -4.5, 4.0],
+      "rotation_euler_deg": [55, 0, 32],
+      "energy": 650,
+      "color": "#FFFFFF",
+      "size": 3.5
+    },
+    {
+      "id": "fill",
+      "type": "AREA",
+      "location": [-4.0, -4.0, 2.2],
+      "rotation_euler_deg": [70, 0, -38],
+      "energy": 260,
+      "color": "#D6E6FF",
+      "size": 3.5
+    }
+  ],
+  "objects": [
+    {
+      "id": "floor",
+      "type": "form",
+      "form": "plane",
+      "location": [0, 0, 0],
+      "scale": [12, 12, 1],
+      "material": { "base_color": "#232A36", "roughness": 0.7 }
+    },
+    {
+      "id": "chart",
+      "type": "asset",
+      "asset_id": "column_chart",
+      "location": [0, 0, 0],
+      "material": { "base_color": "#58A6FF", "roughness": 0.35 },
+      "params": {
+        "bar_count": 5,
+        "bar_width": 0.42,
+        "values": [0.3, 0.85, 0.45, 0.95, 0.6]
+      }
+    }
+  ]
+}

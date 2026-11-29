@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "asset_pack_version": "0.1.0",
+  "scene": {
+    "frame_start": 1,
+    "frame_end": 12,
+    "fps": 24,
+    "resolution": [1280, 720],
+    "samples": 32,
+    "world_color": "#141820"
+  },
+  "camera": {
+    "id": "cam",
+    "location": [3.4, -3.4, 2.0],
+    "rotation_euler_deg": [68, 0, 45],
+    "focal_length_mm": 45
+  },
+  "lights": [
+    {
+      "id": "key",
+      "type": "AREA",
+      "location": [3.0, -2.5, 4.0],
+      "rotation_euler_deg": [50, 0, 40],
+      "energy": 480,
+      "color": "#FFF7EC",
+      "size": 2.5
+    },
+    {
+      "id": "fill",
+      "type": "AREA",
+      "location": [-3.0, -3.0, 2.0],
+      "rotation_euler_deg": [70, 0, -45],
+      "energy": 180,
+      "color": "#DCEBFF",
+      "size": 3.0
+    }
+  ],
+  "objects": [
+    {
+      "id": "floor",
+      "type": "form",
+      "form": "plane",
+      "location": [0, 0, 0],
+      "scale": [8, 8, 1],
+      "material": { "base_color": "#2B303A", "roughness": 0.7 }
+    },
+    {
+      "id": "plinth",
+      "type": "form",
+      "form": "cylinder",
+      "location": [0, 0, 0.12],
+      "scale": [1.4, 1.4, 0.24],
+      "material": { "base_color": "#1E222A", "roughness": 0.45 }
+    },
+    {
+      "id": "product",
+      "type": "asset",
+      "asset_id": "base_cube",
+      "location": [0, 0, 0.56],
+      "scale": [0.64, 0.64, 0.64],
+      "material": { "base_color": "#2A9D8F", "roughness": 0.3 }
+    }
+  ]
+}
