@@ -5,11 +5,24 @@ import (
 	"fmt"
 )
 
+// AssetInput describes one declared input parameter on a catalogue asset.
+type AssetInput struct {
+	Name       string   `json:"name"`
+	ValueType  string   `json:"value_type"`
+	Unit       string   `json:"unit,omitempty"`
+	Min        *float64 `json:"min,omitempty"`
+	Max        *float64 `json:"max,omitempty"`
+	Default    any      `json:"default,omitempty"`
+	Binding    string   `json:"binding,omitempty"`
+	Animatable bool     `json:"animatable"`
+}
+
 // Asset is one catalogue entry (exact-ID lookup).
 type Asset struct {
 	ID     string
 	Type   string
 	Status string
+	Inputs []AssetInput
 }
 
 // Catalogue is the embedded exact-ID asset table.
@@ -21,9 +34,10 @@ type Catalogue struct {
 type catalogueFile struct {
 	AssetPackVersion string `json:"asset_pack_version"`
 	Assets           []struct {
-		ID     string `json:"id"`
-		Type   string `json:"type"`
-		Status string `json:"status"`
+		ID     string       `json:"id"`
+		Type   string       `json:"type"`
+		Status string       `json:"status"`
+		Inputs []AssetInput `json:"inputs"`
 	} `json:"assets"`
 }
 
@@ -49,6 +63,7 @@ func LoadCatalogue() (Catalogue, error) {
 			ID:     a.ID,
 			Type:   a.Type,
 			Status: a.Status,
+			Inputs: a.Inputs,
 		}
 	}
 	return out, nil

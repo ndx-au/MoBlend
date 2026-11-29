@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"sort"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/ndx-au/MoBlend/internal/diag"
@@ -15,6 +17,10 @@ var (
 	idRe  = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]*$`)
 	hexRe = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
 )
+
+func validID(id string) bool {
+	return len(id) >= 1 && len(id) <= 64 && idRe.MatchString(id)
+}
 
 // Result is a normalized declaration plus any non-fatal notes (none in v1).
 type Result struct {
@@ -73,6 +79,18 @@ func Validate(d spec.Declaration, cat resources.Catalogue) (Result, error) {
 func checkScene(d spec.Declaration) diag.ErrorList {
 	var errs diag.ErrorList
 	s := d.Scene
+	if s.FrameStart < 0 {
+		errs = append(errs, diag.Diagnostic{
+			Code: "SEM_FRAME_RANGE", Stage: "semantic", Pointer: "/scene/frame_start",
+			Message: "frame_start must be >= 0",
+		})
+	}
+	if s.FrameEnd < 0 {
+		errs = append(errs, diag.Diagnostic{
+			Code: "SEM_FRAME_RANGE", Stage: "semantic", Pointer: "/scene/frame_end",
+			Message: "frame_end must be >= 0",
+		})
+	}
 	if s.FrameEnd < s.FrameStart {
 		errs = append(errs, diag.Diagnostic{
 			Code: "SEM_FRAME_RANGE", Stage: "semantic", Pointer: "/scene/frame_end",
@@ -118,7 +136,7 @@ func checkScene(d spec.Declaration) diag.ErrorList {
 
 func checkCamera(d spec.Declaration) diag.ErrorList {
 	var errs diag.ErrorList
-	if !idRe.MatchString(d.Camera.ID) {
+	if !validID(d.Camera.ID) {
 		errs = append(errs, diag.Diagnostic{
 			Code: "SEM_ID", Stage: "semantic", Pointer: "/camera/id",
 			Message: "invalid id",
@@ -147,7 +165,7 @@ func checkLights(d spec.Declaration) diag.ErrorList {
 	seen := map[string]struct{}{d.Camera.ID: {}}
 	for i, l := range d.Lights {
 		p := fmt.Sprintf("/lights/%d", i)
-		if !idRe.MatchString(l.ID) {
+		if !validID(l.ID) {
 			errs = append(errs, diag.Diagnostic{
 				Code: "SEM_ID", Stage: "semantic", Pointer: p + "/id", Message: "invalid id",
 			})
@@ -179,6 +197,15 @@ func checkLights(d spec.Declaration) diag.ErrorList {
 				Message: "color must be #RRGGBB",
 			})
 		}
+		if l.Size != nil {
+			sz := *l.Size
+			if sz <= 0 || math.IsNaN(sz) || math.IsInf(sz, 0) {
+				errs = append(errs, diag.Diagnostic{
+					Code: "SEM_LIGHT_SIZE", Stage: "semantic", Pointer: p + "/size",
+					Message: "size must be > 0",
+				})
+			}
+		}
 	}
 	return errs
 }
@@ -203,7 +230,7 @@ func checkObjects(d spec.Declaration, cat resources.Catalogue) diag.ErrorList {
 	}
 	for i, o := range d.Objects {
 		p := fmt.Sprintf("/objects/%d", i)
-		if !idRe.MatchString(o.ID) {
+		if !validID(o.ID) {
 			errs = append(errs, diag.Diagnostic{
 				Code: "SEM_ID", Stage: "semantic", Pointer: p + "/id", Message: "invalid id",
 			})
@@ -247,15 +274,16 @@ func checkObjects(d spec.Declaration, cat resources.Catalogue) diag.ErrorList {
 				})
 				break
 			}
-			if _, ok := cat.ByID[o.AssetID]; !ok {
+			asset, ok := cat.ByID[o.AssetID]
+			if !ok {
 				errs = append(errs, diag.Diagnostic{
 					Code: "CAT_UNKNOWN_ASSET", Stage: "semantic", Pointer: p + "/asset_id",
 					Message: fmt.Sprintf("unknown asset_id %q", o.AssetID),
 					Hint:    "use blendctl assets list",
 				})
+			} else {
+				errs = append(errs, checkAssetParams(p, asset, o.Params)...)
 			}
-			// reserved_phase3 assets (e.g. column_chart) may appear in declarations;
-			// pack binding is enforced at compile/render time in later phases.
 		default:
 			errs = append(errs, diag.Diagnostic{
 				Code: "SEM_OBJECT_TYPE", Stage: "semantic", Pointer: p + "/type",
@@ -279,6 +307,150 @@ func checkObjects(d spec.Declaration, cat resources.Catalogue) diag.ErrorList {
 		}
 	}
 	return errs
+}
+
+func checkAssetParams(objPtr string, asset resources.Asset, params map[string]any) diag.ErrorList {
+	if len(params) == 0 {
+		return nil
+	}
+	var errs diag.ErrorList
+	byName := make(map[string]resources.AssetInput, len(asset.Inputs))
+	for _, inp := range asset.Inputs {
+		byName[inp.Name] = inp
+	}
+	keys := make([]string, 0, len(params))
+	for k := range params {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	for _, k := range keys {
+		pp := fmt.Sprintf("%s/params/%s", objPtr, escapePointer(k))
+		inp, ok := byName[k]
+		if !ok {
+			errs = append(errs, diag.Diagnostic{
+				Code:    "CAT_UNKNOWN_PARAM",
+				Stage:   "semantic",
+				Pointer: pp,
+				Message: fmt.Sprintf("unknown param %q for asset %q", k, asset.ID),
+			})
+			continue
+		}
+		v := params[k]
+		switch inp.ValueType {
+		case "integer":
+			f, ok := asFiniteNumber(v)
+			if !ok || math.Trunc(f) != f {
+				errs = append(errs, diag.Diagnostic{
+					Code:    "CAT_PARAM_TYPE",
+					Stage:   "semantic",
+					Pointer: pp,
+					Message: fmt.Sprintf("param %q must be an integer", k),
+				})
+				continue
+			}
+			errs = append(errs, checkBounds(pp, k, f, inp.Min, inp.Max)...)
+		case "number":
+			f, ok := asFiniteNumber(v)
+			if !ok {
+				errs = append(errs, diag.Diagnostic{
+					Code:    "CAT_PARAM_TYPE",
+					Stage:   "semantic",
+					Pointer: pp,
+					Message: fmt.Sprintf("param %q must be a number", k),
+				})
+				continue
+			}
+			errs = append(errs, checkBounds(pp, k, f, inp.Min, inp.Max)...)
+		case "number_array":
+			arr, ok := v.([]any)
+			if !ok {
+				errs = append(errs, diag.Diagnostic{
+					Code:    "CAT_PARAM_TYPE",
+					Stage:   "semantic",
+					Pointer: pp,
+					Message: fmt.Sprintf("param %q must be an array of numbers", k),
+				})
+				continue
+			}
+			for i, elem := range arr {
+				ep := fmt.Sprintf("%s/%d", pp, i)
+				f, ok := asFiniteNumber(elem)
+				if !ok {
+					errs = append(errs, diag.Diagnostic{
+						Code:    "CAT_PARAM_TYPE",
+						Stage:   "semantic",
+						Pointer: ep,
+						Message: fmt.Sprintf("element %d of param %q must be a number", i, k),
+					})
+					continue
+				}
+				errs = append(errs, checkBounds(ep, k, f, inp.Min, inp.Max)...)
+			}
+		case "string":
+			if _, ok := v.(string); !ok {
+				errs = append(errs, diag.Diagnostic{
+					Code:    "CAT_PARAM_TYPE",
+					Stage:   "semantic",
+					Pointer: pp,
+					Message: fmt.Sprintf("param %q must be a string", k),
+				})
+			}
+		case "boolean":
+			if _, ok := v.(bool); !ok {
+				errs = append(errs, diag.Diagnostic{
+					Code:    "CAT_PARAM_TYPE",
+					Stage:   "semantic",
+					Pointer: pp,
+					Message: fmt.Sprintf("param %q must be a boolean", k),
+				})
+			}
+		}
+	}
+	return errs
+}
+
+func asFiniteNumber(v any) (float64, bool) {
+	switch n := v.(type) {
+	case float64:
+		if math.IsNaN(n) || math.IsInf(n, 0) {
+			return 0, false
+		}
+		return n, true
+	case int:
+		return float64(n), true
+	case int64:
+		return float64(n), true
+	default:
+		return 0, false
+	}
+}
+
+func checkBounds(ptr, name string, f float64, minVal, maxVal *float64) diag.ErrorList {
+	var errs diag.ErrorList
+	if minVal != nil && f < *minVal {
+		errs = append(errs, diag.Diagnostic{
+			Code:    "CAT_PARAM_RANGE",
+			Stage:   "semantic",
+			Pointer: ptr,
+			Message: fmt.Sprintf("param %q value %v is below minimum %v", name, f, *minVal),
+		})
+	}
+	if maxVal != nil && f > *maxVal {
+		errs = append(errs, diag.Diagnostic{
+			Code:    "CAT_PARAM_RANGE",
+			Stage:   "semantic",
+			Pointer: ptr,
+			Message: fmt.Sprintf("param %q value %v exceeds maximum %v", name, f, *maxVal),
+		})
+	}
+	return errs
+}
+
+func escapePointer(s string) string {
+	s = strings.ReplaceAll(s, "~", "~0")
+	s = strings.ReplaceAll(s, "/", "~1")
+	return s
 }
 
 func checkAnimation(d spec.Declaration) diag.ErrorList {

@@ -52,5 +52,8 @@ func validateModuleContract(raw []byte, mf ModuleFile, source string) error {
 		}
 		seen[im.Alias] = true
 	}
+	if err := spec.CheckModuleJSON(raw, mf.Kind == "entry"); err != nil {
+		return withSource(err, source)
+	}
 	return nil
 }

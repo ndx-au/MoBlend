@@ -69,6 +69,9 @@ func Parse(data []byte) (Declaration, error) {
 			Message: msg,
 		}}
 	}
+	if err := checkDeclarationJSON(raw); err != nil {
+		return Declaration{}, err
+	}
 	return d, nil
 }
 
