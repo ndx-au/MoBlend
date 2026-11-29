@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-11-29T20:28:07+00:00",
-  "roadmap_sha256": "87eb16b4bb7efa9928043aa2cc4af8d898cfede5135f0464b1b3de767fe2f511",
+  "reconciled_at": "2026-11-29T20:52:55+00:00",
+  "roadmap_sha256": "19882a5000838bd43bcfe11fed16e1c64034628a01c9444aa4bb09d722dfd537",
   "phases": [
     {
       "id": "P00",
@@ -258,7 +258,7 @@
     },
     {
       "id": "P05",
-      "status": "active",
+      "status": "completed",
       "required_slices": [
         {
           "id": "P05-S01",
@@ -267,10 +267,12 @@
           "dependencies": [
             "P04-S03"
           ],
-          "evidence_links": [],
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-11-29T20:27:25Z"
+          "evidence_links": [
+            "https://github.com/ndx-au/MoBlend/issues/18#issuecomment-7262282237"
+          ],
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-11-29T20:41:35Z"
         },
         {
           "id": "P05-S02",
@@ -279,10 +281,12 @@
           "dependencies": [
             "P05-S01"
           ],
-          "evidence_links": [],
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-11-29T20:27:27Z"
+          "evidence_links": [
+            "https://github.com/ndx-au/MoBlend/issues/19#issuecomment-7262389015"
+          ],
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-11-29T20:49:44Z"
         },
         {
           "id": "P05-S03",
@@ -292,13 +296,15 @@
             "P05-S01",
             "P05-S02"
           ],
-          "evidence_links": [],
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-11-29T20:27:28Z"
+          "evidence_links": [
+            "https://github.com/ndx-au/MoBlend/issues/20#issuecomment-7262422967"
+          ],
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-11-29T20:52:19Z"
         }
       ],
-      "integrated_gate": "pending"
+      "integrated_gate": "passed"
     }
   ]
 }
