@@ -52,6 +52,20 @@ P01 passed with 9/12 first submissions and 12/12 final submissions accepted for 
 
 **P02 passed on 2026-11-29.** On the six fresh placement and framing pairs, the revised guide (`528a1f4`) earned 6/6 first-pass visual acceptances versus 0/6 for the P01 guide (`8c97792`), while both arms reached 6/6 final acceptances. [Independent blind review and paired results](https://github.com/ndx-au/MoBlend-tests/tree/70ac2f0/p02/results)
 
+### P03 — Render transparent PNGs for compositing
+
+**Entry.** P02 passed. P01’s U01 brief asked for a red disk surrounded by transparent pixels in every PNG. The direct Blender arm delivered it, while the MoBlend author reported the opaque-background limitation. This phase takes that measured gap into the existing Linux preview and render workflow. The independent harness will reuse the brief and preserve its original P01 score. [P01 capability controls](https://github.com/ndx-au/MoBlend-tests/tree/dc4863e/p01/results)
+
+**Scope.** Authors can opt into transparent film with `scene.film_transparent`. Omission preserves opaque output. The setting applies to standalone scenes and project entries, including selected shots. Material transparency, additional primitives and other platforms remain deferred.
+
+| Workslice | Depends on | Verifiable outcome |
+|---|---|---|
+| [P03-S01](https://github.com/ndx-au/MoBlend/issues/12) · Declare transparent film in the scene contract | P02 passed | The shipped schemas, validator and deterministic compilation agree on true, false and omission. Invalid values fail before Blender launches. |
+| [P03-S02](https://github.com/ndx-au/MoBlend/issues/13) · Render compositable PNGs through preview and render | P03-S01 | A guide example delivers transparent preview and sequence PNGs and a reopenable scene. Opaque defaults and sibling shots retain their behavior. |
+| [P03-S03](https://github.com/ndx-au/MoBlend/issues/14) · Independently qualify transparent output from the Linux package | P03-S01, P03-S02 | A reviewer reruns the contract and production checks through one extracted archive and publishes evidence in MoBlend-tests. |
+
+**Exit gate.** On Linux amd64 and Blender 5.3.0, the packaged workflow must deliver a visible red disk. Its preview, all 24 sequence frames and a frame rendered from the reopened scene must have zero alpha at all four corners and full alpha at the red center. Omitted and false must render opaque. Require complete manifests, exact frame inventory, isolated selected-shot output and reproducible compilation. S03 owns the independent decision and known-bad controls, including an opaque background, an empty transparent frame, a missing frame and an invalid declaration.
+
 ### Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
