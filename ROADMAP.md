@@ -26,9 +26,16 @@ Entry requires the alpha source, a Linux amd64 runner and Blender 5.3.0. Scope c
 
 ### P01 — Measure agent authoring and revision
 
-Entry requires P00 acceptance and access to an agreed model and harness. Freeze 12 supported briefs plus unsupported controls, a visual rubric and paired direct-Blender and MoBlend instructions. Use the same model, budget and revision policy. Gate on at least 10/12 visually accepted MoBlend outcomes within two revisions, correct rejection of unsupported briefs, independent scoring, and measured tokens and elapsed time through visual acceptance. Include failed attempts and report uncertainty. Publish the observed comparison even if it disfavors MoBlend. Plan slices at phase entry.
+Both arms use Codex CLI with model `gpt-6.2-sol` and `model_reasoning_effort="medium"`. Allow an initial attempt and at most two repairs per brief. The MoBlend arm uses blendctl at qualified revision 8c97792. The direct arm uses Blender MCP with blender-core and blender-geometry-nodes. Start every case and arm in an isolated workspace with a fresh scene. Freeze 12 supported briefs plus unsupported controls, a visual rubric and paired direct-Blender and MoBlend instructions. Use the same model, budget and revision policy. Gate on at least 10/12 visually accepted MoBlend outcomes within two revisions, correct rejection of unsupported briefs, independent scoring, and measured tokens and elapsed time through visual acceptance. Include failed attempts and report uncertainty. Publish the observed comparison even if it disfavors MoBlend.
 
 Use [MoBlend-tests](https://github.com/ndx-au/MoBlend-tests) as the external authoring harness. Freeze briefs before either workflow sees them. For each paired run, capture model and harness versions, inputs, first-pass result, repair turns, tool feedback, total input/output tokens, elapsed time and independent visual verdict. Include guide loading and image review in the measurement. Score unsupported or partially supported briefs separately and retain failed attempts. Report paired differences as well as completion counts so an inexpensive failed render cannot count as a saving. Use these results to choose the next asset or language feature.
+
+| Workslice | Depends on |
+|---|---|
+| [P01-S01](https://github.com/ndx-au/MoBlend/issues/6) · Freeze the briefs and visual scoring rubric | None |
+| [P01-S02](https://github.com/ndx-au/MoBlend/issues/7) · Verify arm isolation and usage accounting | None |
+| [P01-S03](https://github.com/ndx-au/MoBlend/issues/8) · Run the paired authoring evaluation | P01-S01, P01-S02 |
+| [P01-S04](https://github.com/ndx-au/MoBlend/issues/9) · Independently score outputs and report paired results | P01-S03 |
 
 ### Repository ownership
 
