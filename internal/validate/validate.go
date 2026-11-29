@@ -259,7 +259,7 @@ func checkObjects(d spec.Declaration, cat resources.Catalogue) diag.ErrorList {
 			}
 		case "form":
 			switch o.Form {
-			case "cube", "plane", "cylinder":
+			case "cube", "plane", "cylinder", "triangular_prism":
 			default:
 				errs = append(errs, diag.Diagnostic{
 					Code: "SEM_FORM", Stage: "semantic", Pointer: p + "/form",

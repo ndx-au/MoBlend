@@ -118,7 +118,7 @@
         "scale": { "$ref": "#/$defs/vec3" },
         "material": { "$ref": "#/$defs/material" },
         "text": { "type": "string", "minLength": 1, "maxLength": 256 },
-        "form": { "type": "string", "enum": ["cube", "plane", "cylinder"] },
+        "form": { "type": "string", "enum": ["cube", "plane", "cylinder", "triangular_prism"] },
         "asset_id": { "type": "string", "minLength": 1 },
         "params": {
           "type": "object",
