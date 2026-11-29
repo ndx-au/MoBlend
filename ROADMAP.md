@@ -80,6 +80,8 @@ P01 passed with 9/12 first submissions and 12/12 final submissions accepted for 
 
 **Exit gate.** Require complete preview and 24-frame sequence output from the packaged example. Review frames 1, 12 and 24 for color, framing and legible prism shape. In the reopened scene require a connected, closed prism mesh with six vertices, nine edges, two triangular caps and three planar quad sides, then verify a saved vertex edit. S03 owns the decision, including contract and cylinder regression checks. A split side must fail topology even if it looks identical, a skewed prism must fail vertical alignment even with correct counts, and a wrong-color prism must fail the visual rubric.
 
+**P04 passed on 2026-11-30.** Independent black-box qualification of the Linux amd64 package (`8b68b88`, archive SHA-256 `af4c2b75...`) on Blender 5.3.0 (`02f0899d78e3`) verified contract parity, deterministic compilation, modular shot & cylinder regression, cyan prism framing across frames 1/12/24, closed manifold `6v/9e/5f` topology, vertex-edit persistence, and all seven known-bad controls. [Independent qualification report and frames](https://github.com/ndx-au/MoBlend-tests/tree/df6acec/p04/results)
+
 ### Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
