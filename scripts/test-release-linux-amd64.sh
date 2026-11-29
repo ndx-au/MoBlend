@@ -8,10 +8,12 @@ mkdir "$WORK/source"
 tar --exclude=.git --exclude=dist -C "$ROOT" -cf - . | tar -xf - -C "$WORK/source"
 cd "$WORK/source"
 git init -q -b main
-git config user.name 'MoBlend packaging test'
-git config user.email 'packaging-test@example.invalid'
-git config commit.gpgsign false
-git config tag.gpgsign false
+if ! git config user.name >/dev/null 2>&1; then
+  git config user.name 'MoBlend packaging test'
+fi
+if ! git config user.email >/dev/null 2>&1; then
+  git config user.email 'packaging-test@example.invalid'
+fi
 git config core.hooksPath /dev/null
 git add -A
 git commit -qm 'Packaging acceptance fixture'
@@ -25,7 +27,7 @@ expect_failure() {
 expect_failure env VERSION='../escape' "$SCRIPT" --out "$WORK/invalid"
 expect_failure env VERSION='0.2.0-alpha.01' "$SCRIPT" --out "$WORK/leading-zero"
 expect_failure env VERSION='0.2.0-alpha.1' "$SCRIPT" --release --out "$WORK/missing-tag"
-git tag v0.2.0-alpha.1
+git -c tag.gpgsign=false tag --no-sign v0.2.0-alpha.1
 expect_failure env VERSION='0.2.0-alpha.1' "$SCRIPT" --release --out "$WORK/lightweight"
 git tag -d v0.2.0-alpha.1 >/dev/null
 git tag -a v0.2.0-alpha.1 -m 'Packaging acceptance tag'
