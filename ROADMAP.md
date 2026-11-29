@@ -37,6 +37,8 @@ Use [MoBlend-tests](https://github.com/ndx-au/MoBlend-tests) as the external aut
 | [P01-S03](https://github.com/ndx-au/MoBlend/issues/8) · Run the paired authoring evaluation | P01-S01, P01-S02 |
 | [P01-S04](https://github.com/ndx-au/MoBlend/issues/9) · Independently score outputs and report paired results | P01-S03 |
 
+**P01 passed on 2026-11-29.** Both arms delivered 12/12 supported briefs within two repairs and handled both controls correctly. First-pass acceptance was 9/12 for MoBlend and 12/12 for direct Blender. Across supported briefs, total tokens were essentially tied and MoBlend used 26% less authoring time on this host. [Independent results and paired differences](https://github.com/ndx-au/MoBlend-tests/tree/dc4863e/p01/results)
+
 ### Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.

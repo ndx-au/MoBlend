@@ -17,7 +17,7 @@ The intended savings come from several parts of the authoring loop:
 - **Targeted repairs:** structured validation errors identify the source file and field to fix before a render is attempted.
 - **Smaller revisions:** edit an owned module or selected shot while preserving the rest of the production.
 
-These choices aim to reduce total model token usage across authoring and repair, not merely the size of the first response. Guides, schemas, tool feedback and image inspection still contribute to context and cost. Actual savings depend on the model, harness, task and comparison workflow; a controlled token-cost benchmark has not yet established the size of the benefit.
+These choices aim to reduce total model token usage across authoring and repair, not merely the size of the first response. Guides, schemas, tool feedback and image inspection still contribute to context and cost. In a paired Linux study using Codex CLI and GPT-6.2-Sol at medium reasoning, both workflows delivered all 12 supported briefs. Total tokens were within 0.07% of one another. MoBlend used 761 seconds of authoring time versus 1,032 seconds for direct Blender MCP on that host. [Study results and limits](https://github.com/ndx-au/MoBlend-tests/tree/dc4863e/p01/results)
 
 The same explicit, validated declarations can reduce hidden-state and sequencing errors while making revisions easier to inspect. [Declarative interfaces for LLMs and the design of MoBlend](docs/DECLARATIVE-INTERFACES-FOR-LLMS.md) develops the argument, its limits and how to evaluate it.
 
