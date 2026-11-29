@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "asset_pack_version": "0.1.0",
+  "scene": {
+    "frame_start": 1,
+    "frame_end": 24,
+    "fps": 24,
+    "resolution": [480, 270],
+    "samples": 24,
+    "world_color": "#1A1A1A",
+    "film_transparent": true
+  },
+  "camera": {
+    "id": "cam",
+    "location": [0, -5.0, 0],
+    "rotation_euler_deg": [90, 0, 0],
+    "focal_length_mm": 50
+  },
+  "lights": [
+    {
+      "id": "key",
+      "type": "AREA",
+      "location": [1.5, -4.5, 2.0],
+      "rotation_euler_deg": [68, 0, 18],
+      "energy": 450,
+      "color": "#FFFFFF",
+      "size": 3.0
+    },
+    {
+      "id": "fill",
+      "type": "AREA",
+      "location": [-2.0, -4.0, -1.0],
+      "rotation_euler_deg": [105, 0, -25],
+      "energy": 180,
+      "color": "#FFE8E8",
+      "size": 3.0
+    }
+  ],
+  "objects": [
+    {
+      "id": "red_disk",
+      "type": "form",
+      "form": "cylinder",
+      "location": [0, 0, 0],
+      "rotation_euler_deg": [90, 0, 0],
+      "scale": [1.6, 1.6, 0.08],
+      "material": { "base_color": "#D62828", "roughness": 0.35 }
+    }
+  ]
+}

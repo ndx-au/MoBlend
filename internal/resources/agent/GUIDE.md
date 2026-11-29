@@ -32,6 +32,7 @@ Environment: set `MOBLEND_BLENDER` if Blender is not on `PATH`. Supported family
 ## Declaration essentials
 
 - Required: `schema_version` (`1.0.0`), `asset_pack_version` (`0.1.0`), `scene`, `camera`, `objects`
+- Optional transparent background: set `scene.film_transparent: true` to output RGBA PNGs with transparent background (`alpha = 0` outside geometry, `alpha = 255` on solid geometry) while preserving `world_color` lighting. Omit or set `false` for opaque RGB PNGs. See `examples/transparent_disk.json`.
 - Units: metres, degrees at JSON boundary, colours `#RRGGBB`
 - Object types: `text`, `form` (`cube|plane|cylinder`), `asset` (`base_cube`, `column_chart`)
 - Animation: tracks with `step|linear|ease_in_out` on approved properties
@@ -113,6 +114,7 @@ Examples: `examples/projects/title_modular/`, `examples/projects/three_shots/`.
 - `examples/title.json` — text title reveal
 - `examples/pedestal.json` — form + `base_cube` product
 - `examples/chart.json` — `column_chart` with `params.values` (0..1) and `bar_count`
+- `examples/transparent_disk.json` — centered red disk on transparent RGBA background (`scene.film_transparent: true`)
 - `examples/projects/title_modular/` — modular title paired with flat fixture
 - `examples/projects/three_shots/` — intro/product/outro sharing `shared.module.json`
 

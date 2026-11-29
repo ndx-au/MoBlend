@@ -250,7 +250,10 @@ def configure_scene(scene, sc: dict) -> None:
     scene.cycles.device = "CPU"
     scene.cycles.samples = int(sc["samples"])
     scene.cycles.use_denoising = False
+    film_transparent = bool(sc.get("film_transparent", False))
+    scene.render.film_transparent = film_transparent
     scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA" if film_transparent else "RGB"
     scene.view_settings.view_transform = "Standard"
     if sc.get("world_color"):
         world = bpy.data.worlds.new("MoBlendWorld")
