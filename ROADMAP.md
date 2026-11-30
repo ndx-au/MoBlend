@@ -106,6 +106,15 @@ The [overhaul audit](docs/overhaul-audit.md) extends the PRD’s production-outp
 
 **Gate.** An independent reviewer runs preview and full render of the toy-plane welcome scene with the selected Blender executable. Verify effective engine and samples against Blender output, the manifest and the reopened scene. Verify default Cycles on an older declaration. Every advertised artifact must exist. Reproduce the old missing-executable fallback with a valid Blender on PATH, malformed frame acceptance, wrong schema and wrong manifest frame as failing controls. Exercise a signed positive package fixture and a rejected lightweight-tag fixture under the repository signing policy.
 
+**Qualification fixture.** The frozen toy-plane welcome declaration has 240 frames at 24 fps and 1920×1080. Record native engine and sample choices separately from the authored fixture. [Frozen declaration](https://github.com/ndx-au/MoBlend-tests/blob/b2bc476450e51b02ce3144463817b9d0c9ec4e52/test_002/v2/scene.json)
+
+| Workslice | Depends on | Acceptance scope |
+|---|---|---|
+| [P06-S01](https://github.com/ndx-au/MoBlend/issues/21) · Make packaged CLI input and render provenance accurate | P05 passed | Correct executable precedence, frame and schema parsing, effective preview frame and artifact inventory. |
+| [P06-S02](https://github.com/ndx-au/MoBlend/issues/22) · Support EEVEE and report effective render settings | P06-S01 | Carry declared engine and effective samples into Blender, the manifest and the saved scene. |
+| [P06-S03](https://github.com/ndx-au/MoBlend/issues/23) · Qualify release packaging under signing policy and harden CI checkout | P05 passed | Verify signed release fixtures, lightweight-tag rejection, pinned Blender and read-only CI checkouts. |
+| [P06-S04](https://github.com/ndx-au/MoBlend/issues/24) · Independently qualify the packaged welcome render | P06-S01, P06-S02, P06-S03 | Re-run the full HD welcome timeline and decisive controls on one independently tested package. |
+
 ### P07 — Recover a long render and revise a segment
 
 **Entry.** P06 passed. Add a render-specific time budget, durable frame progress and validated sequence reuse. Identify frames by render inputs, including scene, dependencies, pack, engine, settings and Blender build. Resume an interrupted job from a new process. Make reuse across an edit explicit and limited to frames proven unaffected.

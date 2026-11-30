@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-11-30T09:10:17+00:00",
-  "roadmap_sha256": "2a3d9270b333338dfb485e09c1e040a62bc2c4fe2d2d632f8b404aec2ddc8319",
+  "reconciled_at": "2026-11-30T10:14:55+00:00",
+  "roadmap_sha256": "fde2387dc106ee2d4bb9a78cb795328b173e5bde06a4c05664925dbcbcddfda1",
   "phases": [
     {
       "id": "P00",
@@ -308,8 +308,55 @@
     },
     {
       "id": "P06",
-      "status": "unplanned",
-      "required_slices": [],
+      "status": "planned",
+      "required_slices": [
+        {
+          "id": "P06-S01",
+          "issue": 21,
+          "url": "https://github.com/ndx-au/MoBlend/issues/21",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-11-30T10:13:35Z",
+          "evidence_links": [],
+          "dependencies": []
+        },
+        {
+          "id": "P06-S02",
+          "issue": 22,
+          "url": "https://github.com/ndx-au/MoBlend/issues/22",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-11-30T10:13:44Z",
+          "evidence_links": [],
+          "dependencies": [
+            "P06-S01"
+          ]
+        },
+        {
+          "id": "P06-S03",
+          "issue": 23,
+          "url": "https://github.com/ndx-au/MoBlend/issues/23",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-11-30T10:13:46Z",
+          "evidence_links": [],
+          "dependencies": []
+        },
+        {
+          "id": "P06-S04",
+          "issue": 24,
+          "url": "https://github.com/ndx-au/MoBlend/issues/24",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-11-30T10:14:46Z",
+          "evidence_links": [],
+          "dependencies": [
+            "P06-S01",
+            "P06-S02",
+            "P06-S03"
+          ]
+        }
+      ],
       "integrated_gate": "pending"
     },
     {
