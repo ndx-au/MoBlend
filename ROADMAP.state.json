@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-11-30T11:08:06+00:00",
-  "roadmap_sha256": "b904fc7ef511c63c31b2e72049beed7d6ee23003637829b1e36100bbf50a2c2c",
+  "reconciled_at": "2026-11-30T11:09:07+00:00",
+  "roadmap_sha256": "1a8b9caf031ed405afec615ee2e2aecdf2aa0462180db737881760b351c3e26d",
   "phases": [
     {
       "id": "P00",
@@ -515,8 +515,67 @@
     },
     {
       "id": "P09",
-      "status": "unplanned",
-      "required_slices": [],
+      "status": "planned",
+      "required_slices": [
+        {
+          "id": "P09-S01",
+          "issue": 33,
+          "url": "https://github.com/ndx-au/MoBlend/issues/33",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-11-30T11:08:52Z",
+          "evidence_links": [],
+          "dependencies": []
+        },
+        {
+          "id": "P09-S02",
+          "issue": 34,
+          "url": "https://github.com/ndx-au/MoBlend/issues/34",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-11-30T11:08:54Z",
+          "evidence_links": [],
+          "dependencies": []
+        },
+        {
+          "id": "P09-S03",
+          "issue": 35,
+          "url": "https://github.com/ndx-au/MoBlend/issues/35",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-11-30T11:08:57Z",
+          "evidence_links": [],
+          "dependencies": [
+            "P09-S02"
+          ]
+        },
+        {
+          "id": "P09-S04",
+          "issue": 36,
+          "url": "https://github.com/ndx-au/MoBlend/issues/36",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-11-30T11:09:00Z",
+          "evidence_links": [],
+          "dependencies": []
+        },
+        {
+          "id": "P09-S05",
+          "issue": 37,
+          "url": "https://github.com/ndx-au/MoBlend/issues/37",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-11-30T11:09:02Z",
+          "evidence_links": [],
+          "dependencies": [
+            "P08-S04",
+            "P09-S01",
+            "P09-S02",
+            "P09-S03",
+            "P09-S04"
+          ]
+        }
+      ],
       "integrated_gate": "pending"
     }
   ]

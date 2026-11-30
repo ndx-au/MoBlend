@@ -161,6 +161,18 @@ On disposable project copies exercise both answers and no reply. Retention must 
 
 **Gate.** Reopen the delivered scene at a fresh path offline and verify the map still resolves. Compare diffuse illumination and reflective highlights at two rotations, with a missing map and flat world as controls. Review the six welcome cuts against their lighting brief. Compare track counts, edit effort and representative images against the frozen voxel baseline. An inert group pivot or incorrectly synchronized wave must fail the motion review. Record the baseline workload and GPU concurrency for timing claims.
 
+**Entry status at composition.** P08’s independent delivery gate remains open. Lighting, validation and motion implementation can proceed against the qualified render contracts. The P09 independent closeout requires P08’s passed gate. [P08 independent gate](https://github.com/ndx-au/MoBlend/issues/32)
+
+**Qualification fixture.** Review lighting on the original and revised toy, block landscape and voxel cuts. Compare the grouped relay and repeated-block wave with the frozen revised voxel scene. [Frozen welcome corpus](https://github.com/ndx-au/MoBlend-tests/tree/b2bc476450e51b02ce3144463817b9d0c9ec4e52)
+
+| Workslice | Depends on | Acceptance scope |
+|---|---|---|
+| [P09-S01](https://github.com/ndx-au/MoBlend/issues/33) · Ship one licensed HDRI for offline scene lighting | None | Discover and select a pinned map, control lighting, and reopen after relocation. |
+| [P09-S02](https://github.com/ndx-au/MoBlend/issues/34) · Expose object and animation-track budgets in validation | None | Report usage and caps through scene and project validation; test exact boundaries. |
+| [P09-S03](https://github.com/ndx-au/MoBlend/issues/35) · Qualify the eight-piece relay with an editable group pivot | P09-S02 | Reduce relay tracks with a bounded group and measure motion against the frozen cut. |
+| [P09-S04](https://github.com/ndx-au/MoBlend/issues/36) · Qualify the 108-pylon wave with a generic repeated-block asset | None | Replace nine chart workarounds with block banks and retain their geometry and timing. |
+| [P09-S05](https://github.com/ndx-au/MoBlend/issues/37) · Independently qualify welcome lighting and voxel motion | P08-S04, P09-S01, P09-S02, P09-S03, P09-S04 | Review six cuts, offline reopen, budgets, motion controls and preservation evidence. |
+
 ## Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
