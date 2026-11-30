@@ -43,7 +43,8 @@ See [GitHub's release model](https://docs.github.com/en/repositories/releasing-p
 Required build tools: Linux amd64, installed Go meeting go.mod, Bash, Git, GNU tar,
 gzip, find and sha256sum/coreutils. No Node/npm, GoReleaser or publishing CLI is
 required. The script disables module downloads; install the Go toolchain first.
-Blender is required only for `--verify-render` or later runtime use.
+The optional `--verify-render` check requires Blender and jq at packaging time.
+Blender is required at runtime.
 
 Run from the repository root (or invoke the script by its absolute path):
 
@@ -82,7 +83,10 @@ travel with the package. Blender is installed separately, not bundled.
 
 `SHA256SUMS` covers the archive and unpacked executable. `BUILD-INFO.txt` records
 mode, version, commit, dirty status, Go toolchain, source timestamp, schema/pack,
-Blender compatibility and whether this packaging run verified a render.
+Blender compatibility and whether this packaging run verified a render. A
+verified archive records the Blender build from the completed preview manifest.
+A build without `--verify-render` records `render_check=not_run` and
+`blender_tested_build=not_tested`.
 Tagged packaging does not imply every release gate was run.
 
 File ordering, ownership, permissions, archive timestamps and gzip metadata are

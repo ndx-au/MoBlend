@@ -21,7 +21,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf -- "$WORK"' EXIT
 
 printf '=== Build and extract snapshot package ===\n'
-"$ROOT/scripts/release-linux-amd64.sh" --snapshot --out "$WORK/pkg"
+MOBLEND_BLENDER="$BLENDER_BIN" "$ROOT/scripts/release-linux-amd64.sh" --snapshot --verify-render --out "$WORK/pkg"
 TARBALL=("$WORK/pkg"/blendctl_*_linux_amd64.tar.gz)
 (cd "$WORK/pkg" && sha256sum -c SHA256SUMS)
 
@@ -36,8 +36,15 @@ printf '=== Fresh-directory quick start & short sequence render ===\n'
   ./blendctl validate examples/title.json --json
   ./blendctl validate examples/pedestal.json --json
   ./blendctl validate examples/chart.json --json
-  ./blendctl render testdata/compile/title_render_tiny.json --blender "$BLENDER_BIN" --out "$WORK/render_out"
+  ./blendctl render testdata/compile/title_render_tiny.json --blender "$BLENDER_BIN" --out "$WORK/render_out" \
+    | tee "$WORK/render-result.json"
 )
+manifest="$(jq -er .manifest "$WORK/render-result.json")"
+version="$(jq -er '.blender.version | ltrimstr("Blender ")' "$manifest")"
+hash="$(jq -r '.blender.build_hash // "(build hash unavailable)"' "$manifest")"
+grep -Fqx 'render_check=passed' "${PKG_DIR[0]}/BUILD-INFO.txt"
+grep -Fqx "blender_tested_build=$version $hash" "${PKG_DIR[0]}/BUILD-INFO.txt"
+printf 'Archive Blender verification agrees with the extracted-package render.\n'
 
 BLEND_FILES=("$WORK/render_out"/moblend-job-*/out/scene.blend)
 if [[ ! -f "${BLEND_FILES[0]}" ]]; then

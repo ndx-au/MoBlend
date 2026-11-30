@@ -59,6 +59,8 @@ PACKAGE="$WORK/extracted/$STEM"
 [[ -f "$PACKAGE/testdata/compile/title_render_tiny.json" ]]
 grep -qx 'mode=release' "$PACKAGE/BUILD-INFO.txt"
 grep -qx 'dirty=false' "$PACKAGE/BUILD-INFO.txt"
+grep -qx 'render_check=not_run' "$PACKAGE/BUILD-INFO.txt"
+grep -qx 'blender_tested_build=not_tested' "$PACKAGE/BUILD-INFO.txt"
 "$PACKAGE/blendctl" version | grep -q 'blendctl 0.2.0-alpha.1 schema=1.0.0 pack=0.1.0'
 "$PACKAGE/blendctl" validate "$PACKAGE/examples/title.json" --json
 # Tag drift, dirty tracked source, and snapshot identity are independent boundaries.
@@ -70,4 +72,6 @@ VERSION=0.2.0-alpha.1 "$SCRIPT" --snapshot --out "$WORK/snapshot"
 snapshot_info=("$WORK/snapshot"/blendctl_*/BUILD-INFO.txt)
 grep -qx 'mode=snapshot' "${snapshot_info[0]}"
 grep -q '^version=0.2.0-alpha.1+git\..*\.dirty$' "${snapshot_info[0]}"
+grep -qx 'render_check=not_run' "${snapshot_info[0]}"
+grep -qx 'blender_tested_build=not_tested' "${snapshot_info[0]}"
 printf 'Packaging acceptance: PASS (real build/extract, reproducibility, checksums, versions, clean/tag/output guards)\n'

@@ -10,7 +10,7 @@ Usage: [VERSION=0.2.0-alpha.1] scripts/release-linux-amd64.sh [options]
   --release        Require VERSION, clean source and annotated vVERSION at HEAD
   --snapshot       Build a labelled development snapshot (default)
   --out DIR        New package destination; must not already exist
-  --verify-render  Run doctor and bundled tiny preview before packaging
+  --verify-render  Verify a bundled tiny preview and record its Blender build
   --help           Show this help
 
 Outputs: unpacked blendctl_VERSION_linux_amd64/, matching .tar.gz,
@@ -33,6 +33,9 @@ while (($#)); do
 done
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || fail 'build/run this script on Linux amd64'
 for tool in go git tar gzip sha256sum find; do command -v "$tool" >/dev/null || fail "missing prerequisite: $tool"; done
+if [[ "$VERIFY_RENDER" == 1 ]]; then
+  command -v jq >/dev/null || fail 'missing prerequisite for --verify-render: jq'
+fi
 [[ "$(tar --version)" == *'GNU tar'* ]] || fail 'GNU tar is required'
 
 COMMIT="$(git rev-parse HEAD)"
@@ -107,9 +110,9 @@ cat > "$PACKAGE/README.txt" <<'README'
 MoBlend — Linux amd64
 
 Install: copy blendctl onto your PATH, or use ./blendctl from this directory.
-Prerequisite: Blender 5.3 family, separately installed; the currently tested
-build is 5.3.0 Beta 7e7c173d45c8. Other Blender builds are not established by
-this package. Set MOBLEND_BLENDER to its executable if it is not on PATH.
+Prerequisite: Blender 5.3 family, separately installed. BUILD-INFO.txt records
+whether this archive ran a render check and identifies the build used when it
+did. Set MOBLEND_BLENDER to its executable if it is not on PATH.
 No Go, Node/npm, separate Python, model account or network is needed to run.
 
   ./blendctl version
@@ -131,11 +134,19 @@ SCHEMA_VERSION="${BASH_REMATCH[1]}"
 PACK_VERSION="${BASH_REMATCH[1]}"
 "$PACKAGE/blendctl" validate "$PACKAGE/examples/title.json" --json
 RENDER_CHECK=not_run
+BLENDER_TESTED_BUILD=not_tested
 if [[ "$VERIFY_RENDER" == 1 ]]; then
-  "$PACKAGE/blendctl" doctor
   mkdir "$STAGE/render-check"
   "$PACKAGE/blendctl" preview "$PACKAGE/testdata/compile/title_render_tiny.json" \
     --frame 1 --out "$STAGE/render-check" > "$STAGE/render-result.json"
+  RENDER_MANIFEST="$(jq -er '.manifest | strings | select(length > 0)' "$STAGE/render-result.json")" \
+    || fail 'preview did not report a manifest'
+  BLENDER_TESTED_BUILD="$(jq -er '
+    select(.status == "complete" and .mode == "preview")
+    | .blender
+    | (.version | strings | select(test("^Blender 5\\.3(\\.| |$)") and test("[[:cntrl:]]") == false) | ltrimstr("Blender "))
+      + (if .build_hash then " " + (.build_hash | strings | select(test("^[[:alnum:]]+$"))) else " (build hash unavailable)" end)
+  ' "$RENDER_MANIFEST")" || fail 'preview manifest did not identify a completed Blender build'
   RENDER_CHECK=passed
 fi
 cat > "$PACKAGE/BUILD-INFO.txt" <<INFO
@@ -149,7 +160,7 @@ platform=linux/amd64
 schema_version=${SCHEMA_VERSION}
 asset_pack_version=${PACK_VERSION}
 blender_family=5.3
-blender_tested_build=5.3.0 Beta 7e7c173d45c8
+blender_tested_build=${BLENDER_TESTED_BUILD}
 render_check=${RENDER_CHECK}
 project_license=${PROJECT_LICENSE}
 INFO
