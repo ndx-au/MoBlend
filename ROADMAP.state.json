@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-11-30T10:33:58+00:00",
-  "roadmap_sha256": "47249df8bc1708c14fe98a3f00debf5b1d19c6c6c5db086ddb1acdcb468a000d",
+  "reconciled_at": "2026-11-30T10:35:57+00:00",
+  "roadmap_sha256": "cffa0782de7ed510b494237bc4babaa085bdd317ed3516b8634a305c5b8f7873",
   "phases": [
     {
       "id": "P00",
@@ -308,7 +308,7 @@
     },
     {
       "id": "P06",
-      "status": "planned",
+      "status": "completed",
       "required_slices": [
         {
           "id": "P06-S01",
@@ -342,11 +342,12 @@
           "url": "https://github.com/ndx-au/MoBlend/issues/23",
           "state": "closed",
           "state_reason": "completed",
-          "updated_at": "2026-11-30T10:32:30Z",
+          "updated_at": "2026-11-30T10:35:23Z",
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/23#issuecomment-7275543594",
             "https://github.com/ndx-au/MoBlend/issues/23#issuecomment-7275641111",
-            "https://github.com/ndx-au/MoBlend/issues/23#issuecomment-7275740431"
+            "https://github.com/ndx-au/MoBlend/issues/23#issuecomment-7275740431",
+            "https://github.com/ndx-au/MoBlend/issues/23#issuecomment-7275807765"
           ],
           "dependencies": []
         },
@@ -354,13 +355,14 @@
           "id": "P06-S04",
           "issue": 24,
           "url": "https://github.com/ndx-au/MoBlend/issues/24",
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-11-30T10:32:32Z",
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-11-30T10:35:26Z",
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/24#issuecomment-7275545096",
             "https://github.com/ndx-au/MoBlend/issues/24#issuecomment-7275642092",
-            "https://github.com/ndx-au/MoBlend/issues/24#issuecomment-7275741704"
+            "https://github.com/ndx-au/MoBlend/issues/24#issuecomment-7275741704",
+            "https://github.com/ndx-au/MoBlend/issues/24#issuecomment-7275808359"
           ],
           "dependencies": [
             "P06-S01",
@@ -369,7 +371,7 @@
           ]
         }
       ],
-      "integrated_gate": "pending"
+      "integrated_gate": "passed"
     },
     {
       "id": "P07",

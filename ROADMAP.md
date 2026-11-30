@@ -115,13 +115,13 @@ The [overhaul audit](docs/overhaul-audit.md) extends the PRD’s production-outp
 | [P06-S03](https://github.com/ndx-au/MoBlend/issues/23) · Qualify release packaging under signing policy and harden CI checkout | P05 passed | Verify signed release fixtures, lightweight-tag rejection, pinned Blender and read-only CI checkouts. |
 | [P06-S04](https://github.com/ndx-au/MoBlend/issues/24) · Independently qualify the packaged welcome render | P06-S01, P06-S02, P06-S03 | Re-run the full HD welcome timeline and decisive controls on one independently tested package. |
 
+**P06 passed on 2026-11-30.** Independent Linux amd64 qualification of `f1b932d` verified the 240-frame native EEVEE welcome render, selected Blender provenance, recovered archive metadata and signed packaging. [Pass 2 evidence](https://github.com/ndx-au/MoBlend-tests/blob/c8e3f0ea2940fb2e30c86710775433f48ac91554/p06/results/pass2/gate-report.md)
+
 ### P07 — Recover a long render and revise a segment
 
 **Entry.** P06 passed. Add a render-specific time budget, durable frame progress and validated sequence reuse. Identify frames by render inputs, including scene, dependencies, pack, engine, settings and Blender build. Resume an interrupted job from a new process. Make reuse across an edit explicit and limited to frames proven unaffected.
 
 **Gate.** On a frozen welcome cut, interrupt after a recorded frame, restart and finish with the expected sequence and a complete manifest. Make a bounded title edit, render the affected segment and compare the assembled sequence with a clean full reference on the same host. Verify reuse outside the segment using render records. A corrupt frame, changed shared setting or edit affecting an allegedly reusable frame must trigger regeneration or invalidate reuse. Skipping recovery on the interrupted sequence must fail completion.
-
-**Entry status at composition.** P06’s packaged renderer completed the native HD sequence and passed its render checks. Its independent package gate remains open for the metadata recheck. Technical recovery work can proceed on the verified renderer. Independent P07 closeout requires P06’s passed gate. [P06 independent gate](https://github.com/ndx-au/MoBlend/issues/24)
 
 **Qualification fixture.** Use the 240-frame 1080p welcome declaration, then edit the title material on frames 217–235 without changing the camera or pose. Compare all 240 decoded frames of the assembled edit against a clean full render on the same host. [Frozen declaration](https://github.com/ndx-au/MoBlend-tests/blob/b2bc476450e51b02ce3144463817b9d0c9ec4e52/test_002/v2/scene.json)
 
