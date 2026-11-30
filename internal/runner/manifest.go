@@ -24,7 +24,7 @@ type Manifest struct {
 }
 
 // WriteSuccessManifest writes out/manifest.json for a completed job.
-func WriteSuccessManifest(outDir string, mode string, blenderPath string, versionLine string, decl spec.Declaration, outputs map[string]any) error {
+func WriteSuccessManifest(outDir string, mode string, doc DoctorReport, decl spec.Declaration, outputs map[string]any) error {
 	sha, err := resources.BasePackSHA256()
 	if err != nil {
 		return err
@@ -36,8 +36,8 @@ func WriteSuccessManifest(outDir string, mode string, blenderPath string, versio
 		PackSHA256:       sha,
 		Mode:             mode,
 		Blender: map[string]any{
-			"path":    blenderPath,
-			"version": versionLine,
+			"path":    doc.BlenderPath,
+			"version": doc.VersionLine,
 		},
 		Settings: map[string]any{
 			"frame_start": decl.Scene.FrameStart,
@@ -50,6 +50,9 @@ func WriteSuccessManifest(outDir string, mode string, blenderPath string, versio
 		},
 		Outputs:     outputs,
 		CompletedAt: time.Now().UTC().Format(time.RFC3339),
+	}
+	if doc.BuildHash != "" {
+		m.Blender["build_hash"] = doc.BuildHash
 	}
 	data, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {

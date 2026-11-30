@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -13,12 +15,15 @@ import (
 // SupportedBlenderFamily is the major.minor gate for Phase 4 doctor.
 const SupportedBlenderFamily = "5.3"
 
+var buildHashRe = regexp.MustCompile(`(?m)^\s*build hash:\s*(\S+)`)
+
 var versionLineRe = regexp.MustCompile(`(?m)^Blender\s+(\d+\.\d+(?:\.\d+)?(?:\s+\w+)?)`)
 
 // DoctorReport is machine-readable environment status.
 type DoctorReport struct {
 	OK          bool   `json:"ok"`
 	BlenderPath string `json:"blender_path,omitempty"`
+	BuildHash   string `json:"build_hash,omitempty"`
 	VersionLine string `json:"version_line,omitempty"`
 	Family      string `json:"family_required"`
 	ErrorCode   string `json:"error_code,omitempty"`
@@ -40,10 +45,20 @@ func Doctor(ctx context.Context, blender string) (DoctorReport, error) {
 		}
 	}
 	rep.BlenderPath = blender
+	path, err := exec.LookPath(blender)
+	if err == nil {
+		path, err = filepath.Abs(path)
+	}
+	if err != nil {
+		rep.ErrorCode = "ENV_BLENDER_UNUSABLE"
+		rep.Message = fmt.Sprintf("blender --version failed: %v", err)
+		return rep, fmt.Errorf("blender --version failed: %w", err)
+	}
+	rep.BlenderPath = path
 
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	result, err := runCommand(ctx, blender, []string{"--version"}, "", nil)
+	result, err := runCommand(ctx, path, []string{"--version"}, "", nil)
 	if err != nil {
 		rep.ErrorCode = "ENV_BLENDER_UNUSABLE"
 		rep.Message = fmt.Sprintf("blender --version failed: %v", err)
@@ -51,6 +66,9 @@ func Doctor(ctx context.Context, blender string) (DoctorReport, error) {
 	}
 	text := result.Stdout
 	rep.VersionLine = firstLine(text)
+	if hash := buildHashRe.FindStringSubmatch(text); hash != nil {
+		rep.BuildHash = hash[1]
+	}
 	family := parseFamily(text)
 	if family == "" {
 		rep.ErrorCode = "ENV_BLENDER_VERSION_PARSE"

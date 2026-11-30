@@ -15,22 +15,23 @@ import (
 
 // ApplyOptions runs a compiled declaration against a pristine pack extract.
 type ApplyOptions struct {
-	Blender     string
-	Parent      string
-	Artifacts   compile.Artifacts
-	Decl        spec.Declaration
-	Mode        string // preview (default) or render
-	RenderFrame int
-	Timeout     time.Duration
-	Resolved    *project.Resolved // optional load-time provenance written before success
+	Blender        string
+	Parent         string
+	Artifacts      compile.Artifacts
+	Decl           spec.Declaration
+	Mode           string // preview (default) or render
+	RenderFrame    int
+	FrameSpecified bool // distinguish an explicit frame 0 from omission
+	Timeout        time.Duration
+	Resolved       *project.Resolved // optional load-time provenance written before success
 }
 
 // ApplyResult paths from a successful apply/render.
 type ApplyResult struct {
 	Shot     string   `json:"shot,omitempty"`
 	JobDir   string   `json:"job_dir"`
-	Blend    string   `json:"blend"`
-	PNG      string   `json:"png"`
+	Blend    string   `json:"blend,omitempty"`
+	PNG      string   `json:"png,omitempty"`
 	Frames   []string `json:"frames,omitempty"`
 	Manifest string   `json:"manifest,omitempty"`
 	Args     []string `json:"args,omitempty"`
@@ -40,14 +41,6 @@ type ApplyResult struct {
 func RunApply(ctx context.Context, opt ApplyOptions) (result ApplyResult, runErr error) {
 	if opt.Timeout == 0 {
 		opt.Timeout = 5 * time.Minute
-	}
-	blender := opt.Blender
-	if blender == "" {
-		var err error
-		blender, err = ResolveBlender()
-		if err != nil {
-			return ApplyResult{}, err
-		}
 	}
 	jobDir, err := JobDir(opt.Parent)
 	if err != nil {
@@ -98,14 +91,19 @@ func RunApply(ctx context.Context, opt ApplyOptions) (result ApplyResult, runErr
 		"--pack", packPath,
 		"--mode", mode,
 	}
-	if opt.RenderFrame != 0 {
-		extra = append(extra, "--render-frame", fmt.Sprintf("%d", opt.RenderFrame))
+	frame := opt.RenderFrame
+	if mode == "preview" {
+		if !opt.FrameSpecified && frame == 0 {
+			frame = opt.Decl.Scene.FrameStart
+		}
+		extra = append(extra, "--render-frame", fmt.Sprintf("%d", frame))
 	}
 
-	doc, err := Doctor(ctx, blender)
+	doc, err := Doctor(ctx, opt.Blender)
 	if err != nil {
 		return ApplyResult{}, err
 	}
+	blender := doc.BlenderPath
 	res, err := Run(ctx, Options{
 		Blender: blender,
 		Python:  script,
@@ -118,7 +116,6 @@ func RunApply(ctx context.Context, opt ApplyOptions) (result ApplyResult, runErr
 		JobDir: jobDir,
 		Shot:   shot,
 		Blend:  filepath.Join(outDir, "scene.blend"),
-		PNG:    filepath.Join(outDir, "preview.png"),
 		Args:   res.Args,
 	}
 	if err != nil {
@@ -143,8 +140,11 @@ func RunApply(ctx context.Context, opt ApplyOptions) (result ApplyResult, runErr
 			}
 			out.Frames = append(out.Frames, path)
 		}
-	} else if err := validatePNG(out.PNG, opt.Decl.Scene.Resolution); err != nil {
-		return out, fmt.Errorf("invalid preview png: %w", err)
+	} else {
+		out.PNG = filepath.Join(outDir, "preview.png")
+		if err := validatePNG(out.PNG, opt.Decl.Scene.Resolution); err != nil {
+			return out, fmt.Errorf("invalid preview png: %w", err)
+		}
 	}
 
 	if st, err := os.Stat(out.Blend); err != nil || !st.Mode().IsRegular() || st.Size() == 0 {
@@ -164,13 +164,13 @@ func RunApply(ctx context.Context, opt ApplyOptions) (result ApplyResult, runErr
 		outputs["frames_dir"] = "frames"
 	} else {
 		outputs["preview"] = "preview.png"
-		outputs["frame"] = opt.RenderFrame
+		outputs["frame"] = frame
 	}
 	if opt.Resolved != nil {
 		outputs["shot"] = shot
 		outputs["dependencies"] = "dependencies.json"
 	}
-	if err := WriteSuccessManifest(outDir, mode, blender, doc.VersionLine, opt.Decl, outputs); err != nil {
+	if err := WriteSuccessManifest(outDir, mode, doc, opt.Decl, outputs); err != nil {
 		return out, err
 	}
 	out.Manifest = filepath.Join(outDir, "manifest.json")

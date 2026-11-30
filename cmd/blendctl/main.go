@@ -9,6 +9,8 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime/debug"
+	"strconv"
+	"strings"
 	"syscall"
 
 	"github.com/ndx-au/MoBlend/internal/compile"
@@ -40,11 +42,13 @@ func main() {
 		}
 		fmt.Println(sum)
 	case "schema":
-		kind := "scene"
-		if len(os.Args) > 2 && !hasFlag(os.Args[2:], "--json") {
-			if k := firstNonFlag(os.Args[2:]); k != "" {
-				kind = k
-			}
+		_, kind, err := parseCommandOptions(os.Args[2:], map[string]bool{"--json": false})
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "schema: %v\n", err)
+			os.Exit(1)
+		}
+		if kind == "" {
+			kind = "scene"
 		}
 		data, err := resources.SchemaKindJSON(kind)
 		if err != nil {
@@ -112,7 +116,7 @@ func usage() {
 Usage:
   blendctl version
   blendctl pack-sha256
-  blendctl schema [scene|project|module]
+  blendctl schema [scene|project|module] [--json]
   blendctl assets list [--json]
   blendctl assets describe <asset-id> [--json]
   blendctl validate <scene-or-project.json> [--json] [--shot ID | --all-shots]
@@ -120,8 +124,8 @@ Usage:
   blendctl inspect <project.json> [--json]
   blendctl doctor [--json] [--blender PATH]
   blendctl guide
-  blendctl preview <scene-or-project.json> [--frame N] [--out DIR] [--shot ID]
-  blendctl render <scene-or-project.json> [--out DIR] [--shot ID]
+  blendctl preview <scene-or-project.json> [--frame N] [--out DIR] [--shot ID] [--blender PATH]
+  blendctl render <scene-or-project.json> [--out DIR] [--shot ID] [--blender PATH]
   blendctl smoke [--out DIR]
 
 Environment:
@@ -358,11 +362,19 @@ func cmdInspect(args []string) error {
 }
 
 func cmdDoctor(args []string) int {
-	blender := flagValue(args, "--blender")
+	options, operand, err := parseCommandOptions(args, map[string]bool{"--blender": true, "--json": false})
+	if err != nil || operand != "" {
+		if err == nil {
+			err = fmt.Errorf("unexpected argument %q", operand)
+		}
+		fmt.Fprintf(os.Stderr, "doctor: %v\n", err)
+		return 2
+	}
+	blender := options["--blender"]
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	rep, err := runner.Doctor(ctx, blender)
-	if hasFlag(args, "--json") {
+	if _, jsonOutput := options["--json"]; jsonOutput {
 		os.Stdout.Write(runner.DoctorJSON(rep))
 	} else if err != nil {
 		fmt.Fprintln(os.Stderr, err.Error())
@@ -387,11 +399,26 @@ func cmdRender(args []string) error {
 }
 
 func cmdApply(args []string, mode, usage string) error {
-	path := firstNonFlag(args)
+	flags := map[string]bool{"--blender": true, "--out": true, "--shot": true}
+	if mode == "preview" {
+		flags["--frame"] = true
+	}
+	options, path, err := parseCommandOptions(args, flags)
+	if err != nil {
+		return err
+	}
 	if path == "" {
 		return fmt.Errorf("%s", usage)
 	}
-	lr, err := project.LoadSceneOrProject(path, flagValue(args, "--shot"))
+	frame := 0
+	frameValue, frameSpecified := options["--frame"]
+	if frameSpecified {
+		frame, err = strconv.Atoi(frameValue)
+		if err != nil {
+			return fmt.Errorf("bad --frame %q: expected an integer", frameValue)
+		}
+	}
+	lr, err := project.LoadSceneOrProject(path, options["--shot"])
 	if err != nil {
 		return err
 	}
@@ -399,30 +426,70 @@ func cmdApply(args []string, mode, usage string) error {
 	if err != nil {
 		return err
 	}
-	outParent, err := outputParent(flagValue(args, "--out"), lr.Shot)
+	outParent, err := outputParent(options["--out"], lr.Shot)
 	if err != nil {
 		return err
-	}
-	frame := 0
-	if v := flagValue(args, "--frame"); v != "" {
-		if _, err := fmt.Sscanf(v, "%d", &frame); err != nil {
-			return fmt.Errorf("bad --frame: %w", err)
-		}
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	res, err := runner.RunApply(ctx, runner.ApplyOptions{
-		Parent:      outParent,
-		Resolved:    lr.Resolved,
-		Artifacts:   art,
-		Decl:        lr.Decl,
-		Mode:        mode,
-		RenderFrame: frame,
+		Blender:        options["--blender"],
+		Parent:         outParent,
+		Resolved:       lr.Resolved,
+		Artifacts:      art,
+		Decl:           lr.Decl,
+		Mode:           mode,
+		RenderFrame:    frame,
+		FrameSpecified: frameSpecified,
 	})
 	if encErr := encodeJSON(res); encErr != nil && err == nil {
 		return encErr
 	}
 	return err
+}
+
+// parseCommandOptions accepts flag/operand order used by the public CLI. A
+// true entry in flags requires a value. Use -- to terminate flag parsing.
+func parseCommandOptions(args []string, flags map[string]bool) (map[string]string, string, error) {
+	options := make(map[string]string)
+	operand := ""
+	for len(args) > 0 {
+		arg := args[0]
+		args = args[1:]
+		if arg == "--" && flags != nil {
+			flags = nil
+			continue
+		}
+		if flags == nil || !strings.HasPrefix(arg, "-") {
+			if arg == "" || operand != "" {
+				return nil, "", fmt.Errorf("unexpected argument %q", arg)
+			}
+			operand = arg
+			continue
+		}
+		name, value, inline := strings.Cut(arg, "=")
+		requiresValue, allowed := flags[name]
+		if !allowed {
+			return nil, "", fmt.Errorf("unknown option %q", name)
+		}
+		if _, duplicate := options[name]; duplicate {
+			return nil, "", fmt.Errorf("duplicate option %q", name)
+		}
+		if requiresValue && !inline {
+			if len(args) == 0 || strings.HasPrefix(args[0], "--") {
+				return nil, "", fmt.Errorf("%s requires a value", name)
+			}
+			value, args = args[0], args[1:]
+		}
+		if requiresValue && value == "" {
+			return nil, "", fmt.Errorf("%s requires a value", name)
+		}
+		if !requiresValue && inline {
+			return nil, "", fmt.Errorf("%s does not take a value", name)
+		}
+		options[name] = value
+	}
+	return options, operand, nil
 }
 
 func flagValue(args []string, name string) string {
