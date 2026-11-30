@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-11-29T20:52:55+00:00",
-  "roadmap_sha256": "19882a5000838bd43bcfe11fed16e1c64034628a01c9444aa4bb09d722dfd537",
+  "reconciled_at": "2026-11-30T09:10:17+00:00",
+  "roadmap_sha256": "2a3d9270b333338dfb485e09c1e040a62bc2c4fe2d2d632f8b404aec2ddc8319",
   "phases": [
     {
       "id": "P00",
@@ -305,6 +305,30 @@
         }
       ],
       "integrated_gate": "passed"
+    },
+    {
+      "id": "P06",
+      "status": "unplanned",
+      "required_slices": [],
+      "integrated_gate": "pending"
+    },
+    {
+      "id": "P07",
+      "status": "unplanned",
+      "required_slices": [],
+      "integrated_gate": "pending"
+    },
+    {
+      "id": "P08",
+      "status": "unplanned",
+      "required_slices": [],
+      "integrated_gate": "pending"
+    },
+    {
+      "id": "P09",
+      "status": "unplanned",
+      "required_slices": [],
+      "integrated_gate": "pending"
     }
   ]
 }

@@ -96,7 +96,39 @@ P01 passed with 9/12 first submissions and 12/12 final submissions accepted for 
 
 **P05 passed on 2026-11-30.** Independent black-box replay and visual scoring of the Linux amd64 package (`8b68b88`, archive SHA-256 `af4c2b75...`) on Blender 5.3.0 (`02f0899d78e3`) with `gpt-6.2-sol` (`medium`) delivered 6/6 final acceptances and 6/6 preserved workspaces (0 unauthorized edits, 0 sibling canonical compile diffs, 0 sibling pixel diffs) in 378.19s total author time (63.03s mean, 1,930,353 input / 1,790,208 cached input / 11,166 output tokens), with 7/7 decisive controls verified. [Independent gate report and comparison plate](https://github.com/ndx-au/MoBlend-tests/blob/2638c3f/p05/results/gate_report.md)
 
-### Repository ownership
+## M010 — Deliver and revise a finished welcome film
+
+The [overhaul audit](docs/overhaul-audit.md) extends the PRD’s production-output and revision goals through a named movie and its storage handoff. P00–P05 supply the qualified Linux baseline. The welcome films add three external fixtures with different frame rates and a common lighting requirement. MoBlend-tests will freeze their declarations, expected frame ranges and visual rubrics before qualification. These phases retain offline Blender, editable source and the existing PNG workflow. Distributed scheduling and additional operating systems are outside this milestone.
+
+### P06 — Trust the packaged render and its settings
+
+**Entry.** P05 passed. Reproduce the audit’s CLI and qualification findings on the packaged baseline. Repair executable selection, strict frame and schema option parsing, effective preview-frame reporting and mode-specific artifact paths. Repair the packaging signing fixture and tighten CI checkout permissions. Add EEVEE selection alongside the existing Cycles default.
+
+**Gate.** An independent reviewer runs preview and full render of the toy-plane welcome scene with the selected Blender executable. Verify effective engine and samples against Blender output, the manifest and the reopened scene. Verify default Cycles on an older declaration. Every advertised artifact must exist. Reproduce the old missing-executable fallback with a valid Blender on PATH, malformed frame acceptance, wrong schema and wrong manifest frame as failing controls. Exercise a signed positive package fixture and a rejected lightweight-tag fixture under the repository signing policy.
+
+### P07 — Recover a long render and revise a segment
+
+**Entry.** P06 passed. Add a render-specific time budget, durable frame progress and validated sequence reuse. Identify frames by render inputs, including scene, dependencies, pack, engine, settings and Blender build. Resume an interrupted job from a new process. Make reuse across an edit explicit and limited to frames proven unaffected.
+
+**Gate.** On a frozen welcome cut, interrupt after a recorded frame, restart and finish with the expected sequence and a complete manifest. Make a bounded title edit, render the affected segment and compare the assembled sequence with a clean full reference on the same host. Verify reuse outside the segment using render records. A corrupt frame, changed shared setting or edit affecting an allegedly reusable frame must trigger regeneration or invalidate reuse. Skipping recovery on the interrupted sequence must fail completion.
+
+### P08 — Deliver the movie and account for project storage
+
+**Entry.** P07 passed. Export a named, silent H.264 movie using optional local FFmpeg. Verify the complete stream before publishing it. At the end of **every video**, including agent workflows using an external encoder, report the absolute movie path, measured project and output roots, total allocated project space, the movie size, intermediate frame count and size, and estimated reclaimable space. Count shared files once. Identify any unmeasured locations. Ask whether the user wants to prune the listed intermediates and explain the effect on future segment edits.
+
+**Prune workflow.** Provide a read-only inventory and candidate list in the CLI. Use a portable `moblend-prune` agent skill to present the list and obtain explicit approval for the specific video and files. Keep frames by default. Limit deletion to verified job-owned intermediates for that delivery. Keep the movie, declarations, editable scene, dependent assets and manifests. Protect active jobs, other cuts and user files. Recheck ownership and active use before applying the approved list. Report actual space recovered, remaining project size and frame availability, including after a partial cleanup or retry.
+
+**Gate.** Independently deliver the three welcome films into one screenings directory and verify distinct names, silent 1080p video, ten-second duration and 240/200/120 decoded frames at 24/20/12 fps. Reject a missing input frame and a truncated movie. Review opening, transformation and title hold in the decoded exports. For each handoff, compare reported space with an independent filesystem inventory, including earlier jobs and shared files, and observe the prune question.
+
+On disposable project copies exercise both answers and no reply. Retention must preserve the P07 segment-edit workflow. After approval, compare the removed paths with the approved list, measure the space delta, decode the movie and reopen the editable scene. A later export must identify or regenerate missing frames. Include an unrelated PNG, a symlink leading outside the project, and a job that becomes active after inventory. Each must survive pruning. Repeat a partially completed prune and verify the final inventory and byte report.
+
+### P09 — Qualify lighting and complex motion
+
+**Entry.** P08 passed. Add one licensed catalogue HDRI with rotation and strength. Expose object and animation-track budgets in validation. Evaluate a bounded group pivot and repeated geometry on the existing eight-piece relay and 108-pylon wave before considering higher limits.
+
+**Gate.** Reopen the delivered scene at a fresh path offline and verify the map still resolves. Compare diffuse illumination and reflective highlights at two rotations, with a missing map and flat world as controls. Review the six welcome cuts against their lighting brief. Compare track counts, edit effort and representative images against the frozen voxel baseline. An inert group pivot or incorrectly synchronized wave must fail the motion review. Record the baseline workload and GPU concurrency for timing claims.
+
+## Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
 

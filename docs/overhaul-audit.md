@@ -45,15 +45,23 @@ All three local v2 declarations passed the audited CLI's validation. Against the
 4. **Complex motion.** Every welcome scene used the 32-object allowance. The voxel revision achieved 108 pylons with nine chart instances but spent 52 of 64 tracks. Expose budget use first. Evaluate bounded group pivots and repeated geometry on the eight-piece relay before expanding limits. [Current limits](../internal/spec/types.go)
 5. **Qualification and ownership.** Deterministic compilation, fresh processes and sibling-preservation tests already justify the architecture. Effective render settings cross Go and Python independently. Make the resolved settings one contract, retain actual runtime observations, and test them through the packaged binary. Reserve engine-speed and token-saving claims for paired measurements.
 
+### Disk use at video handoff
+
+The three ten-second welcome cuts give a baseline for this requirement. On the audit host, the 240 toy-plane PNGs occupied 448.1 MiB, the 200 cavern PNGs occupied 338.2 MiB and the 120 voxel PNGs occupied 158.4 MiB. Together the final sequences used **944.8 MiB**. The three screenings MP4s occupied **12.1 MiB**. These are allocated file blocks (Linux `st_blocks × 512`) for the final PNG files in each case’s `out/v2/frames` or `out/v2/eevee-frames` and the movies in `screenings/welcome-v2`. Earlier cuts, previews, scenes and logs add to the project footprint.
+
+Every agent video handoff should name the movie, identify the project and output roots measured, and report total project space, this video’s intermediate PNG count and size, and the estimated space recoverable by pruning. Retention has concrete editing value. If the title changes only during the last second, an author can reuse eligible earlier frames and assemble a new movie. Pruning those frames makes a later full export require regenerating them.
+
+Ask after **every** delivered video whether the user wants to keep the sequence or prune the listed intermediates. Keep them on a decline or no reply. A portable `moblend-prune` skill could present the inventory and decision, backed by one ownership-aware CLI operation that previews eligible files, rechecks them before deletion and reports actual space recovered. Protect sources, editable scenes and their dependencies, published movies, manifests, active jobs and unrelated files. Record frame availability after pruning so resume and re-export can explain any regeneration required.
+
 ## Low-hanging fruit (highest ROI first)
 
 1. **Small, CLI and runner.** Fix the ignored executable, preview frame and phantom path together with the two-frame controls above. Every later acceptance run depends on trustworthy output.
-2. **Small, author handoff.** Standardize distinct movie basenames and copyable absolute paths in one screenings directory. The harness has already demonstrated this resolves viewer confusion.
+2. **Small, author handoff.** Standardize distinct movie basenames and copyable absolute paths in one screenings directory. Include a read-only disk-use summary and the keep-or-prune question in every agent video handoff, including externally encoded deliveries.
 3. **Small, render operations.** Expose a positive render timeout with a documented default and include the job directory in startup feedback. This lets operators budget long jobs before resume support lands.
 4. **Small, authoring.** Report object and track usage together in validation JSON. Verify the voxel declaration reports 32/32 and 52/64.
 
 ## Proposed upgrade themes (for roadmap planning)
 
 - **Trust the packaged render.** Repair CLI/manifest provenance, qualify selected-engine preview, full render and reopened scene on one frozen welcome cut. Use a mismatched executable and mismatched saved engine as controls.
-- **Finish a production delivery.** Interrupt a known job, resume in a new process, change its scene to invalidate reuse, and reject a missing frame and truncated export. Deliver all three distinct movies through the CLI. Review opening, transformation and settled title from decoded output. Fix GPU concurrency and report queue time separately for any timing comparison.
+- **Finish a production delivery.** Interrupt a known job, resume in a new process, change its scene to invalidate reuse, and reject a missing frame and truncated export. Deliver all three distinct movies through the CLI. Review opening, transformation and settled title from decoded output. Qualify the storage report, a retained-frame segment edit and an explicitly approved prune on a disposable copy. Fix GPU concurrency and report queue time separately for any timing comparison.
 - **Meet the visual brief.** Qualify one offline HDRI across all six compositions, then compare group and repeat controls against the current voxel timing and images. Keep this visual gate distinct from successful delivery.
