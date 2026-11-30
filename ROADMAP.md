@@ -171,6 +171,8 @@ On disposable project copies exercise both answers and no reply. Retention must 
 | [P09-S04](https://github.com/ndx-au/MoBlend/issues/36) · Qualify the 108-pylon wave with a generic repeated-block asset | None | Replace nine chart workarounds with block banks and retain their geometry and timing. |
 | [P09-S05](https://github.com/ndx-au/MoBlend/issues/37) · Independently qualify welcome lighting and voxel motion | P08-S04, P09-S01, P09-S02, P09-S03, P09-S04 | Review six cuts, offline reopen, budgets, motion controls and preservation evidence. |
 
+**P09 passed on 2026-11-30.** Independent qualification on signed candidate `a520c33` used Blender 5.3.0 build `02f0899d78e3`. The reviewer confirmed offline packed HDRI, six sampled lighting decisions, resolved budgets, 960 world-position comparisons, 108 blocks with staggered peaks, and a fully decoded 120-frame combined sequence. The phase controls failed on flat/missing lighting, an incorrect budget, an inert pivot, a shortened bank and synchronized peaks. [Independent report and replay](https://github.com/ndx-au/MoBlend-tests/blob/ffc5c3910a0c2c514484ec2807ff2b2579ba79da/p09/results/pass1/gate-report.md)
+
 ## Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
