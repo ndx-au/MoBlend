@@ -2,6 +2,7 @@ package runner
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"time"
@@ -23,8 +24,37 @@ type Manifest struct {
 	CompletedAt      string         `json:"completed_at"`
 }
 
+const renderSettingsName = "render_settings.json"
+
+type renderSettings struct {
+	Engine      string `json:"engine"`
+	Samples     int    `json:"samples"`
+	Device      string `json:"device,omitempty"`
+	GPUBackend  string `json:"gpu_backend,omitempty"`
+	GPURenderer string `json:"gpu_renderer,omitempty"`
+}
+
+func readRenderSettings(outDir string, scene spec.Scene) (renderSettings, error) {
+	var settings renderSettings
+	raw, err := os.ReadFile(filepath.Join(outDir, renderSettingsName))
+	if err != nil {
+		return settings, err
+	}
+	if err := json.Unmarshal(raw, &settings); err != nil {
+		return settings, err
+	}
+	if settings.Engine != scene.RenderEngine() || settings.Samples != scene.Samples {
+		return settings, fmt.Errorf("Blender reported engine=%s samples=%d, expected engine=%s samples=%d",
+			settings.Engine, settings.Samples, scene.RenderEngine(), scene.Samples)
+	}
+	if settings.Engine == spec.EngineCycles && settings.Device != "CPU" {
+		return settings, fmt.Errorf("Blender reported Cycles device %q, expected CPU", settings.Device)
+	}
+	return settings, nil
+}
+
 // WriteSuccessManifest writes out/manifest.json for a completed job.
-func WriteSuccessManifest(outDir string, mode string, doc DoctorReport, decl spec.Declaration, outputs map[string]any) error {
+func WriteSuccessManifest(outDir string, mode string, doc DoctorReport, decl spec.Declaration, effective renderSettings, outputs map[string]any) error {
 	sha, err := resources.BasePackSHA256()
 	if err != nil {
 		return err
@@ -44,12 +74,20 @@ func WriteSuccessManifest(outDir string, mode string, doc DoctorReport, decl spe
 			"frame_end":   decl.Scene.FrameEnd,
 			"fps":         decl.Scene.FPS,
 			"resolution":  decl.Scene.Resolution,
-			"samples":     decl.Scene.Samples,
-			"engine":      "CYCLES",
-			"device":      "CPU",
+			"samples":     effective.Samples,
+			"engine":      effective.Engine,
 		},
 		Outputs:     outputs,
 		CompletedAt: time.Now().UTC().Format(time.RFC3339),
+	}
+	if effective.Device != "" {
+		m.Settings["device"] = effective.Device
+	}
+	if effective.GPUBackend != "" {
+		m.Settings["gpu_backend"] = effective.GPUBackend
+	}
+	if effective.GPURenderer != "" {
+		m.Settings["gpu_renderer"] = effective.GPURenderer
 	}
 	if doc.BuildHash != "" {
 		m.Blender["build_hash"] = doc.BuildHash

@@ -155,9 +155,14 @@ func RunApply(ctx context.Context, opt ApplyOptions) (result ApplyResult, runErr
 			return out, err
 		}
 	}
+	effective, err := readRenderSettings(outDir, opt.Decl.Scene)
+	if err != nil {
+		return out, fmt.Errorf("verify Blender render settings: %w", err)
+	}
 	outputs := map[string]any{
-		"blend": "scene.blend",
-		"mode":  mode,
+		"render_settings": renderSettingsName,
+		"blend":           "scene.blend",
+		"mode":            mode,
 	}
 	if mode == "render" {
 		outputs["frame_count"] = len(out.Frames)
@@ -170,7 +175,7 @@ func RunApply(ctx context.Context, opt ApplyOptions) (result ApplyResult, runErr
 		outputs["shot"] = shot
 		outputs["dependencies"] = "dependencies.json"
 	}
-	if err := WriteSuccessManifest(outDir, mode, doc, opt.Decl, outputs); err != nil {
+	if err := WriteSuccessManifest(outDir, mode, doc, opt.Decl, effective, outputs); err != nil {
 		return out, err
 	}
 	out.Manifest = filepath.Join(outDir, "manifest.json")

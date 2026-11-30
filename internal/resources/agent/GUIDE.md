@@ -29,6 +29,9 @@ blendctl guide
 
 Environment: set `MOBLEND_BLENDER` if Blender is not on `PATH`. Supported family: Blender **5.3**.
 
+Set `scene.engine` to `"BLENDER_EEVEE"` to render with EEVEE on a Blender-compatible GPU. Omission selects CPU Cycles. `scene.samples` configures the selected engine in preview and full render. Reopen `scene.blend` to inspect the saved settings and use `manifest.json` and `render_settings.json` to check the settings Blender used. For long renders, set a positive `--timeout` such as `20m`. The default process timeout is five minutes.
+
+
 ## Declaration essentials
 
 - Required: `schema_version` (`1.0.0`), `asset_pack_version` (`0.1.0`), `scene`, `camera`, `objects`

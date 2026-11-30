@@ -30,15 +30,29 @@ type Declaration struct {
 	Animation        []Track  `json:"animation,omitempty"`
 }
 
+const (
+	EngineCycles = "CYCLES"
+	EngineEEVEE  = "BLENDER_EEVEE"
+)
+
 // Scene holds render/timeline settings.
 type Scene struct {
 	FrameStart      int    `json:"frame_start"`
 	FrameEnd        int    `json:"frame_end"`
 	FPS             int    `json:"fps"`
 	Resolution      [2]int `json:"resolution"`
+	Engine          string `json:"engine,omitempty"`
 	Samples         int    `json:"samples"`
 	WorldColor      string `json:"world_color,omitempty"`
 	FilmTransparent bool   `json:"film_transparent,omitempty"`
+}
+
+// RenderEngine is the Blender engine used when no engine was declared.
+func (s Scene) RenderEngine() string {
+	if s.Engine == "" {
+		return EngineCycles
+	}
+	return s.Engine
 }
 
 // Camera is the single active camera.

@@ -296,10 +296,14 @@ def configure_scene(scene, sc: dict) -> None:
     scene.render.resolution_x = int(sc["resolution"][0])
     scene.render.resolution_y = int(sc["resolution"][1])
     scene.render.resolution_percentage = 100
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
-    scene.cycles.samples = int(sc["samples"])
-    scene.cycles.use_denoising = False
+    scene.render.engine = sc.get("engine", "CYCLES")
+    if scene.render.engine == "BLENDER_EEVEE":
+        scene.eevee.taa_render_samples = int(sc["samples"])
+        scene.eevee.time_limit = 0
+    else:
+        scene.cycles.device = "CPU"
+        scene.cycles.samples = int(sc["samples"])
+        scene.cycles.use_denoising = False
     film_transparent = bool(sc.get("film_transparent", False))
     scene.render.film_transparent = film_transparent
     scene.render.image_settings.file_format = "PNG"
@@ -312,6 +316,21 @@ def configure_scene(scene, sc: dict) -> None:
         bg = world.node_tree.nodes.get("Background")
         if bg:
             bg.inputs[0].default_value = srgb_hex_to_linear(sc["world_color"])
+
+
+def write_render_settings(scene, path: Path) -> None:
+    engine = scene.render.engine
+    settings = {"engine": engine}
+    if engine == "BLENDER_EEVEE":
+        import gpu
+
+        settings["samples"] = scene.eevee.taa_render_samples
+        settings["gpu_backend"] = gpu.platform.backend_type_get()
+        settings["gpu_renderer"] = gpu.platform.renderer_get()
+    else:
+        settings["samples"] = scene.cycles.samples
+        settings["device"] = scene.cycles.device
+    path.write_text(json.dumps(settings) + "\n", encoding="utf-8")
 
 
 def iter_action_fcurves(action, slot=None):
@@ -478,6 +497,8 @@ def main() -> None:
             "APPLY_OK "
             + json.dumps({"blend": str(blend_out), "png": str(png), "frame": frame, "mode": "preview"})
         )
+
+    write_render_settings(scene, job_dir / "render_settings.json")
 
 
 if __name__ == "__main__":

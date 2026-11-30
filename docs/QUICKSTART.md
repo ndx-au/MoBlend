@@ -48,7 +48,12 @@ Try the other packaged examples too:
 - `examples/transparent_disk.json` — RGBA transparent background (`scene.film_transparent: true`)
 - `examples/triangular_prism.json` — editable upright `triangular_prism`
 
+Set `scene.engine` to `"BLENDER_EEVEE"` for EEVEE with a Blender-compatible GPU. Omission selects CPU Cycles. `scene.samples` configures the selected engine. The editable scene retains these settings, and the completion manifest and its `render_settings.json` report the values Blender used.
+
+
 ## 5. Render a full PNG sequence
+
+Use `--blender /path/to/blender` to select the executable for doctor, preview or render. For longer renders use `--timeout 20m` or another positive duration. The default process timeout is five minutes.
 
 ```bash
 blendctl render examples/title.json --out /tmp/moblend-render

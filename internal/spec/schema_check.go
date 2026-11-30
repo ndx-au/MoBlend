@@ -88,6 +88,15 @@ func checkSceneJSON(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
 	if v, ok := obj["fps"]; ok {
 		checkInt(errs, v, ptr+"/fps")
 	}
+	if rawEngine, ok := obj["engine"]; ok {
+		var engine string
+		if err := json.Unmarshal(rawEngine, &engine); err != nil || (engine != EngineCycles && engine != EngineEEVEE) {
+			*errs = append(*errs, diag.Diagnostic{
+				Code: "SPEC_SCHEMA", Stage: "schema", Pointer: ptr + "/engine",
+				Message: "engine must be CYCLES or BLENDER_EEVEE",
+			})
+		}
+	}
 	if v, ok := obj["samples"]; ok {
 		checkInt(errs, v, ptr+"/samples")
 	}

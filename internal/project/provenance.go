@@ -44,7 +44,7 @@ func BuildDependencyManifest(r Resolved) (DependencyManifest, error) {
 		return DependencyManifest{}, err
 	}
 	dataSum := sha256.Sum256(canon)
-	return DependencyManifest{
+	manifest := DependencyManifest{
 		Shot:             r.Shot,
 		SchemaVersion:    r.Decl.SchemaVersion,
 		AssetPackVersion: r.Decl.AssetPackVersion,
@@ -57,11 +57,14 @@ func BuildDependencyManifest(r Resolved) (DependencyManifest, error) {
 			"fps":         r.Decl.Scene.FPS,
 			"resolution":  r.Decl.Scene.Resolution,
 			"samples":     r.Decl.Scene.Samples,
-			"engine":      "CYCLES",
-			"device":      "CPU",
+			"engine":      r.Decl.Scene.RenderEngine(),
 		},
 		RecordedAt: time.Now().UTC().Format(time.RFC3339),
-	}, nil
+	}
+	if r.Decl.Scene.RenderEngine() == spec.EngineCycles {
+		manifest.Effective["device"] = "CPU"
+	}
+	return manifest, nil
 }
 
 // WriteDependencyManifest writes dependencies.json beside other job artifacts.

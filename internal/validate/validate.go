@@ -119,6 +119,12 @@ func checkScene(d spec.Declaration) diag.ErrorList {
 			})
 		}
 	}
+	if engine := s.RenderEngine(); engine != spec.EngineCycles && engine != spec.EngineEEVEE {
+		errs = append(errs, diag.Diagnostic{
+			Code: "SEM_RENDER_ENGINE", Stage: "semantic", Pointer: "/scene/engine",
+			Message: "engine must be CYCLES or BLENDER_EEVEE",
+		})
+	}
 	if s.Samples < 1 || s.Samples > spec.MaxSamples {
 		errs = append(errs, diag.Diagnostic{
 			Code: "LIM_SAMPLES", Stage: "semantic", Pointer: "/scene/samples",
@@ -613,6 +619,9 @@ func checkKeyValue(ptr, prop string, v any) diag.ErrorList {
 }
 
 func normalize(d spec.Declaration) spec.Declaration {
+	if d.Scene.Engine == spec.EngineCycles {
+		d.Scene.Engine = ""
+	}
 	if d.Scene.WorldColor == "" {
 		d.Scene.WorldColor = "#1A1A1A"
 	}

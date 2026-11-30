@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/ndx-au/MoBlend/internal/compile"
 	"github.com/ndx-au/MoBlend/internal/diag"
@@ -125,7 +126,7 @@ Usage:
   blendctl doctor [--json] [--blender PATH]
   blendctl guide
   blendctl preview <scene-or-project.json> [--frame N] [--out DIR] [--shot ID] [--blender PATH]
-  blendctl render <scene-or-project.json> [--out DIR] [--shot ID] [--blender PATH]
+  blendctl render <scene-or-project.json> [--out DIR] [--shot ID] [--blender PATH] [--timeout DURATION]
   blendctl smoke [--out DIR]
 
 Environment:
@@ -402,6 +403,8 @@ func cmdApply(args []string, mode, usage string) error {
 	flags := map[string]bool{"--blender": true, "--out": true, "--shot": true}
 	if mode == "preview" {
 		flags["--frame"] = true
+	} else {
+		flags["--timeout"] = true
 	}
 	options, path, err := parseCommandOptions(args, flags)
 	if err != nil {
@@ -409,6 +412,13 @@ func cmdApply(args []string, mode, usage string) error {
 	}
 	if path == "" {
 		return fmt.Errorf("%s", usage)
+	}
+	var timeout time.Duration
+	if value := options["--timeout"]; value != "" {
+		timeout, err = time.ParseDuration(value)
+		if err != nil || timeout <= 0 {
+			return fmt.Errorf("bad --timeout %q: expected a positive duration such as 15m", value)
+		}
 	}
 	frame := 0
 	frameValue, frameSpecified := options["--frame"]
@@ -441,6 +451,7 @@ func cmdApply(args []string, mode, usage string) error {
 		Mode:           mode,
 		RenderFrame:    frame,
 		FrameSpecified: frameSpecified,
+		Timeout:        timeout,
 	})
 	if encErr := encodeJSON(res); encErr != nil && err == nil {
 		return encErr
