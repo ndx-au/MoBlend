@@ -8,15 +8,10 @@ mkdir "$WORK/source"
 tar --exclude=.git --exclude=dist -C "$ROOT" -cf - . | tar -xf - -C "$WORK/source"
 cd "$WORK/source"
 git init -q -b main
-if ! git config user.name >/dev/null 2>&1; then
-  git config user.name 'MoBlend packaging test'
-fi
-if ! git config user.email >/dev/null 2>&1; then
-  git config user.email 'packaging-test@example.invalid'
-fi
 git config core.hooksPath /dev/null
 git add -A
-git commit -qm 'Packaging acceptance fixture'
+git commit -q -S -m 'Packaging acceptance fixture'
+git verify-commit HEAD
 SCRIPT="$WORK/source/scripts/release-linux-amd64.sh"
 expect_failure() {
   if "$@" > "$WORK/expected-failure.log" 2>&1; then
@@ -27,10 +22,26 @@ expect_failure() {
 expect_failure env VERSION='../escape' "$SCRIPT" --out "$WORK/invalid"
 expect_failure env VERSION='0.2.0-alpha.01' "$SCRIPT" --out "$WORK/leading-zero"
 expect_failure env VERSION='0.2.0-alpha.1' "$SCRIPT" --release --out "$WORK/missing-tag"
-git -c tag.gpgsign=false tag --no-sign v0.2.0-alpha.1
-expect_failure env VERSION='0.2.0-alpha.1' "$SCRIPT" --release --out "$WORK/lightweight"
-git tag -d v0.2.0-alpha.1 >/dev/null
-git tag -a v0.2.0-alpha.1 -m 'Packaging acceptance tag'
+tag=v0.2.0-alpha.1
+tag_ref="refs/tags/$tag"
+git tag -s "$tag" -m 'Packaging acceptance tag'
+git verify-tag "$tag"
+# Model a lightweight tag by querying the type of the same signed commit.
+# The fixture forwards every other Git invocation to the real executable.
+mkdir "$WORK/lightweight-bin"
+cat > "$WORK/lightweight-bin/git" <<'GIT_WRAPPER'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ $# == 3 && "$1" == cat-file && "$2" == -t && "$3" == "$FIXTURE_TAG_REF" ]]; then
+  exec "$FIXTURE_REAL_GIT" cat-file -t "$FIXTURE_SIGNED_COMMIT"
+fi
+exec "$FIXTURE_REAL_GIT" "$@"
+GIT_WRAPPER
+chmod +x "$WORK/lightweight-bin/git"
+expect_failure env FIXTURE_REAL_GIT="$(command -v git)" FIXTURE_TAG_REF="$tag_ref" \
+  FIXTURE_SIGNED_COMMIT="$(git rev-parse "$tag_ref^{commit}")" PATH="$WORK/lightweight-bin:$PATH" \
+  VERSION=0.2.0-alpha.1 "$SCRIPT" --release --out "$WORK/lightweight"
+grep -F "missing annotated tag $tag" "$WORK/expected-failure.log"
 touch dirty-untracked
 expect_failure env VERSION='0.2.0-alpha.1' "$SCRIPT" --release --out "$WORK/dirty"
 rm dirty-untracked
@@ -39,7 +50,7 @@ VERSION=0.2.0-alpha.1 "$SCRIPT" --release --out "$WORK/release-b"
 STEM=blendctl_0.2.0-alpha.1_linux_amd64
 cmp "$WORK/release-a/$STEM.tar.gz" "$WORK/release-b/$STEM.tar.gz"
 expect_failure env VERSION='0.2.0-alpha.1' "$SCRIPT" --release --out "$WORK/release-a"
-(cd "$WORK/release-a" && sha256sum -c SHA256SUMS)
+(cd "$WORK/release-a" && sha256sum -c SHA256SUMS && cat SHA256SUMS)
 mkdir "$WORK/extracted"
 tar -xzf "$WORK/release-a/$STEM.tar.gz" -C "$WORK/extracted"
 PACKAGE="$WORK/extracted/$STEM"
@@ -51,7 +62,7 @@ grep -qx 'dirty=false' "$PACKAGE/BUILD-INFO.txt"
 "$PACKAGE/blendctl" version | grep -q 'blendctl 0.2.0-alpha.1 schema=1.0.0 pack=0.1.0'
 "$PACKAGE/blendctl" validate "$PACKAGE/examples/title.json" --json
 # Tag drift, dirty tracked source, and snapshot identity are independent boundaries.
-git commit --allow-empty -qm 'New untagged commit'
+git commit --allow-empty -q -S -m 'New untagged commit'
 expect_failure env VERSION='0.2.0-alpha.1' "$SCRIPT" --release --out "$WORK/tag-drift"
 printf '\n' >> docs/LIMITATIONS.md
 expect_failure env VERSION='0.2.0-alpha.1' "$SCRIPT" --release --out "$WORK/tracked-dirty"

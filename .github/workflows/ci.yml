@@ -4,11 +4,16 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   go:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@v5
         with:
           go-version: "1.25.x"
@@ -28,6 +33,8 @@ jobs:
       labels: [ndx-linux]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: qualify linux package and blender
         run: ./scripts/qualify-linux-amd64.sh
       - name: missing-blender control fails qualification

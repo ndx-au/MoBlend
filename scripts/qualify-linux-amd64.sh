@@ -55,5 +55,14 @@ if "${PKG_DIR[0]}/blendctl" doctor --blender /nonexistent/blender --json >"$WORK
   printf 'QUALIFY_FAIL: missing-Blender control unexpectedly passed\n' >&2
   exit 1
 fi
+if "${PKG_DIR[0]}/blendctl" render "${PKG_DIR[0]}/testdata/compile/title_render_tiny.json" \
+    --blender /nonexistent/blender --out "$WORK/missing_render" >"$WORK/missing_render.log" 2>&1; then
+  printf 'QUALIFY_FAIL: render accepted a missing explicit Blender\n' >&2
+  exit 1
+fi
+if [[ -n "$(find "$WORK/missing_render" -type f \( -name manifest.json -o -name '*.png' \) -print)" ]]; then
+  printf 'QUALIFY_FAIL: missing Blender produced render artifacts\n' >&2
+  exit 1
+fi
 printf 'Missing-Blender control failed as expected.\n'
 printf 'Linux qualification: PASS\n'
