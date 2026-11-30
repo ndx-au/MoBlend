@@ -132,6 +132,8 @@ The [overhaul audit](docs/overhaul-audit.md) extends the PRD’s production-outp
 | [P07-S03](https://github.com/ndx-au/MoBlend/issues/27) · Reuse proven unchanged frames during a bounded title edit | P07-S01, P07-S02 | Assemble a fresh edited job with verified frame provenance and a clean full reference. |
 | [P07-S04](https://github.com/ndx-au/MoBlend/issues/28) · Independently qualify render recovery and segment revision | P07-S01, P07-S02, P07-S03, P06-S04 | Repeat both real native render gates and seeded failure controls. |
 
+**Gate passed.** The extracted snapshot at `dc6cf51` recovered an interrupted render with a verified 240-frame inventory. The bounded title edit rendered frames 217–235 and reused 221 frames. All 240 decoded frames matched an independent clean render. The corrupted-frame, identity, lock and seeded boundary controls behaved as expected. [Independent gate evidence](https://github.com/ndx-au/MoBlend-tests/blob/1275f9f62833c9a2b630eff8355cfdc49fdcf39b/p07/results/pass1/gate-report.md)
+
 ### P08 — Deliver the movie and account for project storage
 
 **Entry.** P07 passed. Export a named, silent H.264 movie using optional local FFmpeg. Verify the complete stream before publishing it. At the end of **every video**, including agent workflows using an external encoder, report the absolute movie path, measured project and output roots, total allocated project space, the movie size, intermediate frame count and size, and estimated reclaimable space. Count shared files once. Identify any unmeasured locations. Ask whether the user wants to prune the listed intermediates and explain the effect on future segment edits.
