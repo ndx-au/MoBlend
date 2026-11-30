@@ -97,6 +97,21 @@ func main() {
 			fmt.Fprintf(os.Stderr, "render: %v\n", err)
 			os.Exit(1)
 		}
+	case "export":
+		if err := cmdExport(os.Args[2:]); err != nil {
+			fmt.Fprintf(os.Stderr, "export: %v\n", err)
+			os.Exit(1)
+		}
+	case "storage":
+		if err := cmdStorage(os.Args[2:]); err != nil {
+			fmt.Fprintf(os.Stderr, "storage: %v\n", err)
+			os.Exit(1)
+		}
+	case "prune":
+		if err := cmdPrune(os.Args[2:]); err != nil {
+			fmt.Fprintf(os.Stderr, "prune: %v\n", err)
+			os.Exit(1)
+		}
 	case "inspect":
 		if err := cmdInspect(os.Args[2:]); err != nil {
 			fmt.Fprintf(os.Stderr, "inspect: %v\n", err)
@@ -127,6 +142,10 @@ Usage:
   blendctl guide
   blendctl preview <scene-or-project.json> [--frame N] [--out DIR] [--shot ID] [--blender PATH]
   blendctl render <scene-or-project.json> [--out DIR] [--shot ID] [--blender PATH] [--timeout DURATION] [--resume JOB | --reuse-from JOB]
+  blendctl export JOB --out MOVIE.mp4
+  blendctl storage MOVIE --project DIR [--output DIR] [--job JOB | --frames-dir DIR]
+  blendctl prune MOVIE --project DIR [--output DIR] [--job JOB]
+  blendctl prune --apply PLAN.json --approve SHA256
   blendctl smoke [--out DIR]
 
 Environment:

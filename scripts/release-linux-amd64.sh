@@ -93,6 +93,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOFLAGS= GOWORK=off GOPROXY=off GOSUMDB=of
   go build -trimpath -buildvcs=false -ldflags "-s -w -X main.version=${BUILD_VERSION}" \
   -o "$PACKAGE/blendctl" ./cmd/blendctl
 cp agent/GUIDE.md "$PACKAGE/GUIDE.md"
+cp -R skills "$PACKAGE/skills"
 cp -R examples "$PACKAGE/examples"
 cp testdata/compile/title_small.json "$PACKAGE/testdata/compile/title_small.json"
 cp testdata/compile/title_render_tiny.json "$PACKAGE/testdata/compile/title_render_tiny.json"
@@ -121,7 +122,7 @@ No Go, Node/npm, separate Python, model account or network is needed to run.
   ./blendctl preview testdata/compile/title_render_tiny.json --frame 1 --out /tmp/moblend-preview
 
 Inspect the returned job paths; only a complete manifest establishes success.
-GUIDE.md and docs/ explain declarations, limits, troubleshooting and releases.
+GUIDE.md, skills/ and docs/ explain declarations, limits, troubleshooting and releases.
 Schemas, catalogue, fonts and first-party Blender assets are embedded.
 DejaVuSans.LICENSE and DejaVuSans.NOTICE cover the embedded third-party font.
 BUILD-INFO.txt identifies this package and its verification scope.

@@ -100,3 +100,36 @@ evaluated color is unchanged, copies them into a fresh job and renders every
 affected frame. A mismatched dependency or unsupported edit produces a
 diagnostic. Even for a supported edit, use the same renderer and host. The
 manifest reports the frame IDs rendered and reused on that run.
+
+## 7. Deliver a video and review intermediate storage
+
+Use the `job_dir` from a completed render. Install FFmpeg with libx264 and
+FFprobe locally for export. Choose an existing destination directory and a new
+filename. H.264 delivery uses even width and height and produces silent video
+with no alpha channel.
+
+```bash
+blendctl export "$job" --out "$project/screenings/title.mp4"
+blendctl storage "$project/screenings/title.mp4" --project "$project" --job "$job"
+blendctl prune "$project/screenings/title.mp4" --project "$project" --job "$job" > "$plan"
+```
+
+Export verifies the frames, encoded stream and decoded frame count before it
+publishes the movie with its `.moblend-export.json` receipt. If an export stops
+before publication, a receipt may exist alone. Retry with the same path and
+encoder to finish an identical export, or choose a new destination. An existing
+movie and matching receipt are returned as delivered. Other existing
+destinations are preserved.
+
+On Linux, storage counts allocated filesystem blocks across the project and
+optional `--output DIR` roots. It counts each inode once and reports exclusions.
+For an external movie, use `--frames-dir DIR` when the intermediates are known.
+Where the CLI cannot verify ownership, it reports size without crediting a
+frame for pruning.
+
+Keep frames to enable later segment edits. The prune command above only lists
+candidates. To apply the reviewed list, pass that plan and its
+`approval_sha256` to `blendctl prune --apply "$plan" --approve "$sha"`.
+The apply report lists removed, retained and already absent paths, along with
+the remaining allocation and frame availability. A retry uses the same list.
+Resume rendering to restore missing frames before a fresh export.

@@ -10,6 +10,7 @@ Turn a brief into supported declarative motion graphics, an editable Blender sce
 Companion skills for focused workflows:
 - `moblend-shot-revision` — revising one shot in an existing multi-shot project while preserving sibling shots.
 - `moblend-visual-qa` — inspecting rendered PNGs for contact, framing, transparency, charts, and motion.
+- `moblend-prune` — reporting storage and confirming intermediate-frame retention after video delivery.
 - `moblend-debugging` — triaging `validate --json` errors, Runbook (`scene_data.json`) diffs, and Blender runner issues.
 
 ## Establish the available tool contract
@@ -89,3 +90,5 @@ For a whole-production deliverable, list shots and render the requested ones exp
 Use reported job paths; outputs can be nested in generated job and shot directories. Verify command exit, completion manifest, editable `.blend`, requested frame count/range and image dimensions. Failed or partial jobs must not inherit a previous job's success. Preserve project/module sources and relevant dependency/source-map artifacts with the handoff.
 
 Report what was delivered, actual source/output locations, shots/frames checked and any remaining limitations or blocked review. Distinguish authored, validated, compiled, rendered and visually inspected results. Do not claim cross-platform support or pixel identity that was not tested.
+
+For a requested movie, export the completed render job with `blendctl export JOB --out MOVIE.mp4` when the local FFmpeg tools are available. For every video handoff, including a movie encoded externally, run the [moblend-prune workflow](../moblend-prune/SKILL.md) to report storage and ask whether to keep or prune the intermediates.

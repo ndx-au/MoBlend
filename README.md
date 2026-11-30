@@ -95,13 +95,14 @@ Portable agent skills under [`skills/`](skills/) separate agent workflows from h
 | [moblend-authoring](skills/moblend-authoring/SKILL.md) | End-to-end scene/project authoring, validation, preview, and rendering |
 | [moblend-shot-revision](skills/moblend-shot-revision/SKILL.md) | Revising one shot in an existing multi-shot project while preserving siblings |
 | [moblend-visual-qa](skills/moblend-visual-qa/SKILL.md) | Inspecting PNGs for contact, framing, alpha corners, charts, and motion |
+| [moblend-prune](skills/moblend-prune/SKILL.md) | Reporting storage and confirming any prune after video delivery |
 | [moblend-debugging](skills/moblend-debugging/SKILL.md) | Triaging `validate --json` diagnostics, Runbook (`scene_data.json`), and runner failures |
 
 Copy or link any skill directory under `skills/` into your harness's skill location, or point your agent directly at the `SKILL.md` files. The installed `blendctl` CLI remains the source of truth for schemas, asset controls, and limits (`blendctl guide`).
 
 ## What v1 does not do
 
-Arbitrary Python/`bpy`, user `.blend` import, RAG/fuzzy search, physics/rigs/custom node graphs, video/FFmpeg, MCP, or a GUI. See `docs/LIMITATIONS.md`.
+Arbitrary Python/`bpy`, user `.blend` import, RAG/fuzzy search, physics/rigs/custom node graphs, audio mixing, MCP, or a GUI. See `docs/LIMITATIONS.md`.
 
 ## Development
 

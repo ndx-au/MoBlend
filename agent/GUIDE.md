@@ -35,6 +35,10 @@ Use `blendctl render scene.json --resume JOB --timeout 20m` to continue an inter
 
 Use `blendctl render edited.json --reuse-from JOB --out render/` to start a fresh job after changing one text object's step-interpolated base color track. The original completed job remains available. Other scene settings and animation tracks must agree. The manifest lists rendered and reused frame IDs, and the progress record identifies each reused frame's source job digest. Use a fresh full render for other kinds of edits.
 
+Use `blendctl export JOB --out MOVIE.mp4` to publish a silent H.264 movie from a complete sequence. Export requires local FFmpeg with libx264 and FFprobe. The export receipt binds the movie to the verified frame inventory.
+
+At every video handoff, including external encodes, measure the project with `blendctl storage MOVIE --project DIR`. Pass `--job JOB` for a native export or `--frames-dir DIR` for known external intermediates. Report the measured roots and storage, then ask whether to keep or prune the intermediates. Load the packaged `skills/moblend-prune/SKILL.md` for the approval workflow. Use `blendctl prune` to preview candidates and apply only the exact plan the user approves.
+
 
 ## Declaration essentials
 
@@ -149,7 +153,7 @@ Machine diagnostics go to stdout with `--json`. Project diagnostics include `sou
 - Arbitrary Python / bpy paths / user `.blend` loading
 - RAG / fuzzy asset search / marketplace downloads
 - Physics, rigs, Grease Pencil authoring, custom node graphs
-- Video/FFmpeg encoding, MCP server, GUI
+- Audio, multi-shot movie assembly, MCP server, GUI
 - Multiple cameras, parenting hierarchies, HDRI worlds beyond `world_color`
 - Parameterized module instances, remote imports, incremental build cache
 
@@ -164,7 +168,7 @@ Machine diagnostics go to stdout with `--json`. Project diagnostics include `sou
 
 Shot IDs must match `^[A-Za-z][A-Za-z0-9_]*$`. Compile, preview and render allocate unique jobs under the output parent, including when the sole shot is selected by default. An escaping shot-directory symlink is rejected.
 
-Only `manifest.json` with status `complete` establishes rendering success. PNGs or `.blend` alone may be partial artifacts from a failed job; render success requires the exact inclusive expected frame set. Failures retain `manifest.failed.json`. Job directories are retained for diagnosis; remove unwanted jobs manually after inspection.
+Only `manifest.json` with status `complete` establishes rendering success. PNGs or `.blend` alone may be partial artifacts from a failed job; render success requires the exact inclusive expected frame set. Failures retain `manifest.failed.json`. Job directories are retained for diagnosis and editing.
 
 Dependency hashes describe bytes read during load, including the manifest, and never re-read project files after rendering. Coordinate edits before starting jobs: this is a per-file snapshot, not an atomic snapshot across concurrent filesystem edits. The loader follows the containment-checked real path; adversarial directory replacement races remain outside the v1 execution-hygiene guarantee.
 
