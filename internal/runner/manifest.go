@@ -81,6 +81,16 @@ func WriteSuccessManifest(outDir string, mode string, doc DoctorReport, decl spe
 		Outputs:     outputs,
 		CompletedAt: time.Now().UTC().Format(time.RFC3339),
 	}
+	if hdri := decl.Scene.WorldHDRI; hdri != nil {
+		asset, err := resources.WorldHDRIResource(hdri.AssetID)
+		if err != nil {
+			return err
+		}
+		m.Settings["world_hdri"] = map[string]any{
+			"asset_id": hdri.AssetID, "sha256": asset.SHA256,
+			"rotation_deg": hdri.Rotation, "strength": hdri.Strength,
+		}
+	}
 	if effective.Device != "" {
 		m.Settings["device"] = effective.Device
 	}

@@ -97,7 +97,7 @@ cp -R skills "$PACKAGE/skills"
 cp -R examples "$PACKAGE/examples"
 cp testdata/compile/title_small.json "$PACKAGE/testdata/compile/title_small.json"
 cp testdata/compile/title_render_tiny.json "$PACKAGE/testdata/compile/title_render_tiny.json"
-cp docs/QUICKSTART.md docs/LIMITATIONS.md docs/TROUBLESHOOTING.md docs/RELEASING.md "$PACKAGE/docs/"
+cp docs/QUICKSTART.md docs/HDRI.md docs/LIMITATIONS.md docs/TROUBLESHOOTING.md docs/RELEASING.md "$PACKAGE/docs/"
 cp internal/resources/fonts/DejaVuSans.LICENSE internal/resources/fonts/DejaVuSans.NOTICE "$PACKAGE/"
 PROJECT_LICENSE=not_declared
 shopt -s nullglob

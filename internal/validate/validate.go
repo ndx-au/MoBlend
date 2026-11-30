@@ -64,10 +64,11 @@ func Validate(d spec.Declaration, cat resources.Catalogue) (Result, error) {
 		})
 	}
 
-	errs = append(errs, checkScene(d)...)
+	errs = append(errs, checkScene(d, cat)...)
 	errs = append(errs, checkCamera(d)...)
 	errs = append(errs, checkLights(d)...)
 	errs = append(errs, checkObjects(d, cat)...)
+	errs = append(errs, checkGroups(d)...)
 	errs = append(errs, checkAnimation(d)...)
 
 	if len(errs) > 0 {
@@ -76,7 +77,7 @@ func Validate(d spec.Declaration, cat resources.Catalogue) (Result, error) {
 	return Result{Decl: normalize(d)}, nil
 }
 
-func checkScene(d spec.Declaration) diag.ErrorList {
+func checkScene(d spec.Declaration, cat resources.Catalogue) diag.ErrorList {
 	var errs diag.ErrorList
 	s := d.Scene
 	if s.FrameStart < 0 {
@@ -136,6 +137,31 @@ func checkScene(d spec.Declaration) diag.ErrorList {
 			Code: "SEM_COLOR", Stage: "semantic", Pointer: "/scene/world_color",
 			Message: "world_color must be #RRGGBB",
 		})
+	}
+	if hdri := s.WorldHDRI; hdri != nil {
+		const ptr = "/scene/world_hdri"
+		asset := cat.ByID[hdri.AssetID]
+		if _, err := resources.WorldHDRIBytes(asset); err != nil {
+			errs = append(errs, diag.Diagnostic{
+				Code: "CAT_WORLD_HDRI", Stage: "semantic", Pointer: ptr + "/asset_id",
+				Message: fmt.Sprintf("unavailable world HDRI %q", hdri.AssetID),
+			})
+		}
+		if _, finite := asFiniteNumber(hdri.Rotation); !finite || hdri.Rotation < -360 || hdri.Rotation > 360 {
+			errs = append(errs, diag.Diagnostic{
+				Code: "SEM_WORLD_ROTATION", Stage: "semantic", Pointer: ptr + "/rotation_deg",
+				Message: "rotation_deg must be finite and in [-360, 360]",
+			})
+		}
+		if hdri.Strength != nil {
+			value, finite := asFiniteNumber(*hdri.Strength)
+			if !finite || value < 0 || value > 16 {
+				errs = append(errs, diag.Diagnostic{
+					Code: "SEM_WORLD_STRENGTH", Stage: "semantic", Pointer: ptr + "/strength",
+					Message: "strength must be finite and in [0, 16]",
+				})
+			}
+		}
 	}
 	return errs
 }
@@ -227,7 +253,7 @@ func checkObjects(d spec.Declaration, cat resources.Catalogue) diag.ErrorList {
 	if len(d.Objects) > spec.MaxObjects {
 		errs = append(errs, diag.Diagnostic{
 			Code: "LIM_OBJECTS", Stage: "semantic", Pointer: "/objects",
-			Message: fmt.Sprintf("more than %d objects", spec.MaxObjects),
+			Message: fmt.Sprintf("object usage %d exceeds maximum %d", len(d.Objects), spec.MaxObjects),
 		})
 	}
 	seen := map[string]struct{}{d.Camera.ID: {}}
@@ -281,7 +307,7 @@ func checkObjects(d spec.Declaration, cat resources.Catalogue) diag.ErrorList {
 				break
 			}
 			asset, ok := cat.ByID[o.AssetID]
-			if !ok {
+			if !ok || asset.Type == "world_hdri" {
 				errs = append(errs, diag.Diagnostic{
 					Code: "CAT_UNKNOWN_ASSET", Stage: "semantic", Pointer: p + "/asset_id",
 					Message: fmt.Sprintf("unknown asset_id %q", o.AssetID),
@@ -429,6 +455,20 @@ func checkAssetParams(objPtr string, asset resources.Asset, params map[string]an
 			}
 		}
 	}
+	if asset.ID == "block_row" {
+		if heights, ok := params["heights"].([]any); ok {
+			count := float64(5)
+			if value, ok := asFiniteNumber(params["count"]); ok {
+				count = value
+			}
+			if count != float64(len(heights)) {
+				errs = append(errs, diag.Diagnostic{
+					Code: "CAT_PARAM_LENGTH", Stage: "semantic", Pointer: objPtr + "/params/heights",
+					Message: "heights must contain one value per block",
+				})
+			}
+		}
+	}
 	return errs
 }
 
@@ -475,12 +515,79 @@ func escapePointer(s string) string {
 	return s
 }
 
+func checkGroups(d spec.Declaration) diag.ErrorList {
+	var errs diag.ErrorList
+	add := func(code, ptr, message string) {
+		errs = append(errs, diag.Diagnostic{Code: code, Stage: "semantic", Pointer: ptr, Message: message})
+	}
+	if len(d.Groups) > spec.MaxGroups {
+		add("LIM_GROUPS", "/groups", fmt.Sprintf("group usage %d exceeds maximum %d", len(d.Groups), spec.MaxGroups))
+	}
+	ids := map[string]bool{d.Camera.ID: true}
+	for _, light := range d.Lights {
+		ids[light.ID] = true
+	}
+	objects := map[string]bool{}
+	for _, obj := range d.Objects {
+		ids[obj.ID] = true
+		objects[obj.ID] = true
+	}
+	parents := map[string]string{}
+	for i, g := range d.Groups {
+		p := fmt.Sprintf("/groups/%d", i)
+		if !validID(g.ID) {
+			add("SEM_ID", p+"/id", "invalid id")
+		}
+		if ids[g.ID] {
+			add("SEM_DUPLICATE_ID", p+"/id", fmt.Sprintf("duplicate id %q", g.ID))
+		}
+		ids[g.ID] = true
+		if len(g.Members) < 1 || len(g.Members) > spec.MaxObjects {
+			add("SEM_GROUP_MEMBERS", p+"/members", fmt.Sprintf("group requires 1 to %d object members", spec.MaxObjects))
+		}
+		for j, id := range g.Members {
+			ptr := fmt.Sprintf("%s/members/%d", p, j)
+			if !objects[id] {
+				add("SEM_GROUP_MEMBER", ptr, fmt.Sprintf("%q is not an object", id))
+				continue
+			}
+			if parent, exists := parents[id]; exists {
+				add("SEM_GROUP_OVERLAP", ptr, fmt.Sprintf("object %q already belongs to group %q", id, parent))
+			}
+			parents[id] = g.ID
+		}
+		if g.Location != nil {
+			for j, value := range g.Location {
+				errs = append(errs, checkGroupComponent(fmt.Sprintf("%s/location/%d", p, j), "location", value)...)
+			}
+		}
+		if g.RotationEulerDeg != nil {
+			for j, value := range g.RotationEulerDeg {
+				errs = append(errs, checkGroupComponent(fmt.Sprintf("%s/rotation_euler_deg/%d", p, j), "rotation_euler_deg", value)...)
+			}
+		}
+	}
+	return errs
+}
+
+func checkGroupComponent(pointer, property string, value float64) diag.ErrorList {
+	limit := 1e6
+	if property == "rotation_euler_deg" {
+		limit = 3600
+	}
+	if _, finite := asFiniteNumber(value); finite && math.Abs(value) <= limit {
+		return nil
+	}
+	return diag.ErrorList{{Code: "SEM_GROUP_TRANSFORM", Stage: "semantic", Pointer: pointer,
+		Message: fmt.Sprintf("group %s component must be finite and within ±%g", property, limit)}}
+}
+
 func checkAnimation(d spec.Declaration) diag.ErrorList {
 	var errs diag.ErrorList
 	if len(d.Animation) > spec.MaxTracks {
 		errs = append(errs, diag.Diagnostic{
 			Code: "LIM_TRACKS", Stage: "semantic", Pointer: "/animation",
-			Message: "too many animation tracks",
+			Message: fmt.Sprintf("animation track usage %d exceeds maximum %d", len(d.Animation), spec.MaxTracks),
 		})
 	}
 	ids := map[string]struct{}{d.Camera.ID: {}}
@@ -491,6 +598,11 @@ func checkAnimation(d spec.Declaration) diag.ErrorList {
 	for _, o := range d.Objects {
 		ids[o.ID] = struct{}{}
 		objectIDs[o.ID] = struct{}{}
+	}
+	groupIDs := map[string]bool{}
+	for _, g := range d.Groups {
+		ids[g.ID] = struct{}{}
+		groupIDs[g.ID] = true
 	}
 	type trackKey struct{ target, prop, param string }
 	seenTracks := map[trackKey]struct{}{}
@@ -513,7 +625,12 @@ func checkAnimation(d spec.Declaration) diag.ErrorList {
 				Message: fmt.Sprintf("unsupported animation property %q", t.Property),
 			})
 		}
-		if targetExists && strings.HasPrefix(t.Property, "material.") {
+		if groupIDs[t.TargetID] && (t.ParamName != "" || (t.Property != "location" && t.Property != "rotation_euler_deg")) {
+			errs = append(errs, diag.Diagnostic{
+				Code: "SEM_GROUP_TRACK", Stage: "semantic", Pointer: p + "/property",
+				Message: "group tracks support only location and rotation_euler_deg",
+			})
+		} else if targetExists && strings.HasPrefix(t.Property, "material.") {
 			if _, isObj := objectIDs[t.TargetID]; !isObj {
 				errs = append(errs, diag.Diagnostic{
 					Code: "SEM_TRACK_TARGET_PROPERTY", Stage: "semantic", Pointer: p + "/target_id",
@@ -557,6 +674,15 @@ func checkAnimation(d spec.Declaration) diag.ErrorList {
 			frames[k.Frame] = struct{}{}
 			if validProp {
 				errs = append(errs, checkKeyValue(kp+"/value", t.Property, k.Value)...)
+				if groupIDs[t.TargetID] && (t.Property == "location" || t.Property == "rotation_euler_deg") {
+					if components, ok := k.Value.([]any); ok {
+						for axis, component := range components {
+							if number, finite := asFiniteNumber(component); finite {
+								errs = append(errs, checkGroupComponent(fmt.Sprintf("%s/value/%d", kp, axis), t.Property, number)...)
+							}
+						}
+					}
+				}
 			}
 		}
 		tk := trackKey{t.TargetID, t.Property, t.ParamName}
@@ -621,6 +747,14 @@ func checkKeyValue(ptr, prop string, v any) diag.ErrorList {
 func normalize(d spec.Declaration) spec.Declaration {
 	if d.Scene.Engine == spec.EngineCycles {
 		d.Scene.Engine = ""
+	}
+	if hdri := d.Scene.WorldHDRI; hdri != nil {
+		resolved := *hdri
+		if resolved.Strength == nil {
+			strength := 1.0
+			resolved.Strength = &strength
+		}
+		d.Scene.WorldHDRI = &resolved
 	}
 	if d.Scene.WorldColor == "" {
 		d.Scene.WorldColor = "#1A1A1A"

@@ -43,11 +43,14 @@ At every video handoff, including external encodes, measure the project with `bl
 ## Declaration essentials
 
 - Required: `schema_version` (`1.0.0`), `asset_pack_version` (`0.1.0`), `scene`, `camera`, `objects`
-- Optional transparent background: set `scene.film_transparent: true` to output RGBA PNGs with transparent background (`alpha = 0` outside geometry, `alpha = 255` on solid geometry) while preserving `world_color` lighting. Omit or set `false` for opaque RGB PNGs. See `examples/transparent_disk.json`.
+- Optional transparent background: set `scene.film_transparent: true` to output RGBA PNGs with transparent background (`alpha = 0` outside geometry, `alpha = 255` on solid geometry) while preserving world lighting. Omit or set `false` for opaque RGB PNGs. See `examples/transparent_disk.json`.
 - Units: metres, degrees at JSON boundary, colours `#RRGGBB`
-- Object types: `text`, `form` (`cube|plane|cylinder|triangular_prism`), `asset` (`base_cube`, `column_chart`)
+- Object types: `text`, `form` (`cube|plane|cylinder|triangular_prism`), `asset` (`base_cube`, `column_chart`, `block_row`)
 - Animation: tracks with `step|linear|ease_in_out` on approved properties
-- Limits: see schema / Phase 1 CONTEXT (max 32 objects, 600 frames, etc.)
+- Optional `scene.world_hdri`: `{"asset_id":"quarry_04_puresky","rotation_deg":90,"strength":0.75}`. Rotation is −360…360° (default 0) around Z. Strength is 0…16 (default 1). The map takes precedence over `world_color` and is packed into the saved Blend. Inspect it with `blendctl assets describe quarry_04_puresky`.
+- Optional `groups`: `[{"id":"relay","members":["beam","pin"],"location":[0,2,1]}]`. Each object may belong to one group. Its transforms are local to that pivot. A group can animate `location` and `rotation_euler_deg`. Groups are single level, with an identity rotation and origin position by default.
+- `block_row`: use `params` with `count` (1–12, default 5), one `heights` value per block (0–1 m, default 1 each), `width` (0.05–2 m, default 0.4), and `spacing` (0.05–8 m, default 0.6). Spacing is center to center along X. Assign material at object level.
+- Limits: 32 objects, 8 groups, 64 animation tracks including group tracks, and 600 frames. `validate --json` reports object, group and track budgets. Selected project shots report their resolved counts, and `--all-shots` includes one budget per shot.
 - **Title framing:** for front-facing title cards use text `rotation_euler_deg: [90,0,0]`, camera looking along +Y (e.g. location `[0,-7.5,1]`, rotation `[90,0,0]`, focal ~40). Too-close cameras crop letters. Copy `testdata/compile/title_small.json` as a starting plate.
 - **Pedestal:** derive exact contact from `plinth_top_z + 0.5 * product.scale.z` (see worked placement below); pull the camera back so the product and plinth are fully in frame.
 - **Charts:** bar heights/`bar_count` bind to Geometry Nodes; mesh tint from `material.base_color` on GN instances may not read as solid colour in preview (known limitation — treat values/count as the structural oracle). Use a straight-on, near-level camera (`z_rot = 0`, pitch `82..88°`) to preserve a common apparent baseline.
@@ -102,8 +105,8 @@ Worked example (`docs/reviews/p02-s01/worked_chart_framing.json`):
 Use when separate agents own different parts of a production. Detection is by `kind`/`project_version`, never by filename.
 
 - **Project manifest** (`kind: project`, `project_version: 1.0.0`): lists `entry`, explicit `modules[{id,path}]`, optional `shots[{id,entry}]`.
-- **Entry** (`kind: entry`): owns `schema_version`, `asset_pack_version`, `scene`, `camera`; may declare objects/lights/animation and `imports`.
-- **Module** (`kind: module`): objects/lights/animation and `imports` only.
+- **Entry** (`kind: entry`): owns `schema_version`, `asset_pack_version`, `scene`, `camera`; may declare objects/lights/groups/animation and `imports`.
+- **Module** (`kind: module`): objects/lights/groups/animation and `imports` only.
 - **Namespaces**: each file has `namespace` (`^[A-Za-z][A-Za-z0-9]*$`). Resolved IDs are `{namespace}__{local}`.
 - **Import aliases**: unique within each file; duplicate aliases are errors. The entry camera keeps its bare ID for camera animation.
 - **Cross-module refs**: `{alias}:{local_id}` after an explicit import; same-file refs stay bare local IDs. Do not write resolved `namespace__id` strings to bypass imports.
@@ -138,7 +141,7 @@ Examples: `examples/projects/title_modular/`, `examples/projects/three_shots/`.
 | `SPEC_UNKNOWN_FIELD` | Extra field | Remove unknown keys |
 | `SPEC_SCHEMA_VERSION` | Wrong schema | Use `1.0.0` |
 | `CAT_UNKNOWN_ASSET` | Bad `asset_id` | `assets list` |
-| `SEM_DUPLICATE_ID` | ID clash | Unique ids across camera/lights/objects |
+| `SEM_DUPLICATE_ID` | ID clash | Unique ids across camera/lights/objects/groups |
 | `PROJ_CYCLE` / `PROJ_PATH_ESCAPE` | Bad module graph/path | Fix imports; keep paths inside the project root |
 | `MOD_DUP_IMPORT_ALIAS` | Alias reused in one file | Give each imported module a distinct alias |
 | `MOD_ENTRY_ONLY` | Entry settings in a module | Move scene/camera/version fields to the entry |
@@ -154,7 +157,7 @@ Machine diagnostics go to stdout with `--json`. Project diagnostics include `sou
 - RAG / fuzzy asset search / marketplace downloads
 - Physics, rigs, Grease Pencil authoring, custom node graphs
 - Audio, multi-shot movie assembly, MCP server, GUI
-- Multiple cameras, parenting hierarchies, HDRI worlds beyond `world_color`
+- Multiple cameras, nested groups, arbitrary environment files
 - Parameterized module instances, remote imports, incremental build cache
 
 ## Repair loop

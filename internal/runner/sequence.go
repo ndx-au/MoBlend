@@ -24,15 +24,16 @@ const sequenceProgressName = "sequence_progress.json"
 
 // SequenceIdentity separates render inputs from output locations and time budgets.
 type SequenceIdentity struct {
-	RunbookSHA256 string               `json:"runbook_sha256"`
-	ScriptSHA256  string               `json:"script_sha256"`
-	PackSHA256    string               `json:"pack_sha256"`
-	FontSHA256    string               `json:"font_sha256"`
-	HostSHA256    string               `json:"host_sha256"`
-	Dependencies  []project.FileDigest `json:"dependencies,omitempty"`
-	Shot          string               `json:"shot,omitempty"`
-	Blender       DoctorReport         `json:"blender"`
-	Workload      spec.Scene           `json:"workload"`
+	RunbookSHA256   string               `json:"runbook_sha256"`
+	ScriptSHA256    string               `json:"script_sha256"`
+	PackSHA256      string               `json:"pack_sha256"`
+	FontSHA256      string               `json:"font_sha256"`
+	HostSHA256      string               `json:"host_sha256"`
+	Dependencies    []project.FileDigest `json:"dependencies,omitempty"`
+	Shot            string               `json:"shot,omitempty"`
+	Blender         DoctorReport         `json:"blender"`
+	WorldHDRISHA256 string               `json:"world_hdri_sha256,omitempty"`
+	Workload        spec.Scene           `json:"workload"`
 }
 
 // FrameRecord binds a complete decoded image to its frame and, for cross-edit
@@ -76,6 +77,13 @@ func identifySequence(opt ApplyOptions, doc DoctorReport) (SequenceProgress, err
 		PackSHA256: pack, FontSHA256: font,
 		Blender: doc, Workload: opt.Decl.Scene,
 		HostSHA256: hashBytes([]byte(runtime.GOOS + "\x00" + runtime.GOARCH + "\x00" + host + "\x00" + string(machineID))),
+	}
+	if hdri := opt.Decl.Scene.WorldHDRI; hdri != nil {
+		asset, err := resources.WorldHDRIResource(hdri.AssetID)
+		if err != nil {
+			return progress, err
+		}
+		identity.WorldHDRISHA256 = asset.SHA256
 	}
 	if opt.Resolved != nil {
 		identity.Shot = opt.Resolved.Shot
@@ -360,6 +368,9 @@ func verifyJobInputs(jobDir string, opt ApplyOptions, identity SequenceIdentity)
 		{filepath.Join(jobDir, "out", opt.Artifacts.ScriptName), identity.ScriptSHA256},
 		{filepath.Join(jobDir, "base.blend"), identity.PackSHA256},
 		{filepath.Join(fonts, "DejaVuSans.ttf"), identity.FontSHA256},
+	}
+	if identity.WorldHDRISHA256 != "" {
+		files = append(files, struct{ path, hash string }{filepath.Join(jobDir, resources.WorldHDRIFile), identity.WorldHDRISHA256})
 	}
 	for _, file := range files {
 		actual, err := hashRegularFile(file.path)

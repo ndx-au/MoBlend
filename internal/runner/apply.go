@@ -125,7 +125,7 @@ func RunApply(ctx context.Context, opt ApplyOptions) (out ApplyResult, runErr er
 			}
 		}
 	} else {
-		if err := prepareJob(jobDir, opt.Artifacts); err != nil {
+		if err := prepareJob(jobDir, opt.Artifacts, opt.Decl.Scene); err != nil {
 			return out, err
 		}
 	}
@@ -140,6 +140,13 @@ func RunApply(ctx context.Context, opt ApplyOptions) (out ApplyResult, runErr er
 		"--font", filepath.Join(jobDir, "fonts", "DejaVuSans.ttf"),
 		"--pack", filepath.Join(jobDir, "base.blend"),
 		"--mode", mode,
+	}
+	if hdri := opt.Decl.Scene.WorldHDRI; hdri != nil {
+		asset, err := resources.WorldHDRIResource(hdri.AssetID)
+		if err != nil {
+			return out, err
+		}
+		extra = append(extra, "--world-hdri", filepath.Join(jobDir, resources.WorldHDRIFile), "--world-hdri-sha256", asset.SHA256)
 	}
 	if render {
 		framesDir := filepath.Join(outDir, "frames")
@@ -291,7 +298,12 @@ func RunApply(ctx context.Context, opt ApplyOptions) (out ApplyResult, runErr er
 	return out, nil
 }
 
-func prepareJob(jobDir string, art compile.Artifacts) error {
+func prepareJob(jobDir string, art compile.Artifacts, scene spec.Scene) error {
+	if hdri := scene.WorldHDRI; hdri != nil {
+		if err := resources.ExtractWorldHDRI(jobDir, hdri.AssetID); err != nil {
+			return err
+		}
+	}
 	if _, err := resources.ExtractBasePack(jobDir); err != nil {
 		return err
 	}

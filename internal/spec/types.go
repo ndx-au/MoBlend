@@ -10,6 +10,7 @@ const AssetPackVersion = "0.1.0"
 const (
 	MaxDeclarationBytes = 256 * 1024
 	MaxObjects          = 32
+	MaxGroups           = 8
 	MaxLights           = 8
 	MaxTextRunes        = 256
 	MaxFrameSpan        = 600
@@ -27,6 +28,7 @@ type Declaration struct {
 	Camera           Camera   `json:"camera"`
 	Lights           []Light  `json:"lights,omitempty"`
 	Objects          []Object `json:"objects"`
+	Groups           []Group  `json:"groups,omitempty"`
 	Animation        []Track  `json:"animation,omitempty"`
 }
 
@@ -37,14 +39,30 @@ const (
 
 // Scene holds render/timeline settings.
 type Scene struct {
-	FrameStart      int    `json:"frame_start"`
-	FrameEnd        int    `json:"frame_end"`
-	FPS             int    `json:"fps"`
-	Resolution      [2]int `json:"resolution"`
-	Engine          string `json:"engine,omitempty"`
-	Samples         int    `json:"samples"`
-	WorldColor      string `json:"world_color,omitempty"`
-	FilmTransparent bool   `json:"film_transparent,omitempty"`
+	FrameStart      int        `json:"frame_start"`
+	FrameEnd        int        `json:"frame_end"`
+	FPS             int        `json:"fps"`
+	Resolution      [2]int     `json:"resolution"`
+	Engine          string     `json:"engine,omitempty"`
+	Samples         int        `json:"samples"`
+	WorldColor      string     `json:"world_color,omitempty"`
+	WorldHDRI       *WorldHDRI `json:"world_hdri,omitempty"`
+	FilmTransparent bool       `json:"film_transparent,omitempty"`
+}
+
+// WorldHDRI selects a package-owned environment and its lighting controls.
+type WorldHDRI struct {
+	AssetID  string   `json:"asset_id"`
+	Rotation float64  `json:"rotation_deg,omitempty"`
+	Strength *float64 `json:"strength,omitempty"`
+}
+
+// Group is an editable rigid parent. Member object transforms are local to it.
+type Group struct {
+	ID               string      `json:"id"`
+	Members          []string    `json:"members"`
+	Location         *[3]float64 `json:"location,omitempty"`
+	RotationEulerDeg *[3]float64 `json:"rotation_euler_deg,omitempty"`
 }
 
 // RenderEngine is the Blender engine used when no engine was declared.

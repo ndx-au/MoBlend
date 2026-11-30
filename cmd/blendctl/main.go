@@ -238,6 +238,33 @@ func cmdAssets(args []string) error {
 	}
 }
 
+type budgetUsage struct {
+	Used    int `json:"used"`
+	Maximum int `json:"maximum"`
+}
+
+type validationBudget struct {
+	Objects         budgetUsage `json:"objects"`
+	AnimationTracks budgetUsage `json:"animation_tracks"`
+	Groups          budgetUsage `json:"groups"`
+}
+
+func measureBudget(d spec.Declaration) validationBudget {
+	return validationBudget{
+		Objects:         budgetUsage{Used: len(d.Objects), Maximum: spec.MaxObjects},
+		AnimationTracks: budgetUsage{Used: len(d.Animation), Maximum: spec.MaxTracks},
+		Groups:          budgetUsage{Used: len(d.Groups), Maximum: spec.MaxGroups},
+	}
+}
+
+func printBudget(shot string, budget validationBudget) {
+	if shot != "" {
+		fmt.Printf("shot %s: ", shot)
+	}
+	fmt.Printf("objects %d/%d, animation tracks %d/%d, groups %d/%d\n", budget.Objects.Used, budget.Objects.Maximum,
+		budget.AnimationTracks.Used, budget.AnimationTracks.Maximum, budget.Groups.Used, budget.Groups.Maximum)
+}
+
 func cmdValidate(args []string) error {
 	path := firstNonFlag(args)
 	if path == "" {
@@ -246,6 +273,9 @@ func cmdValidate(args []string) error {
 	}
 	wantJSON := hasFlag(args, "--json")
 	shot := flagValue(args, "--shot")
+	if hasFlag(args, "--all-shots") && shot != "" {
+		return fmt.Errorf("--shot and --all-shots are mutually exclusive")
+	}
 	if hasFlag(args, "--all-shots") {
 		return cmdValidateAllShots(path, wantJSON)
 	}
@@ -271,9 +301,11 @@ func cmdValidate(args []string) error {
 			"project":        lr.IsProject,
 			"shot":           lr.Shot,
 			"files":          lr.Files,
+			"budget":         measureBudget(lr.Decl),
 		})
 	}
 	fmt.Println("OK")
+	printBudget(lr.Shot, measureBudget(lr.Decl))
 	return nil
 }
 
@@ -283,12 +315,21 @@ func cmdValidateAllShots(path string, wantJSON bool) error {
 		return err
 	}
 	if len(shots) == 0 {
-		_, err := project.LoadSceneOrProject(path, "")
-		return err
+		args := []string{path}
+		if wantJSON {
+			args = append(args, "--json")
+		}
+		return cmdValidate(args)
 	}
+	type shotBudget struct {
+		Shot   string           `json:"shot"`
+		Budget validationBudget `json:"budget"`
+	}
+	budgets := make([]shotBudget, 0, len(shots))
 	var all diag.ErrorList
 	for _, s := range shots {
-		if _, err := project.LoadAndResolveShot(path, s.ID); err != nil {
+		resolved, err := project.LoadAndResolveShot(path, s.ID)
+		if err != nil {
 			if el, ok := err.(diag.ErrorList); ok {
 				for i := range el {
 					el[i].Hint = "shot " + s.ID + ": " + el[i].Hint
@@ -297,6 +338,8 @@ func cmdValidateAllShots(path string, wantJSON bool) error {
 			} else {
 				all = append(all, diag.Diagnostic{Code: "SHOT_VALIDATE", Stage: "semantic", Message: err.Error(), Hint: "shot " + s.ID})
 			}
+		} else {
+			budgets = append(budgets, shotBudget{Shot: s.ID, Budget: measureBudget(resolved.Decl)})
 		}
 	}
 	// Once every selected closure passes, check orphan listed graph inputs too.
@@ -320,9 +363,12 @@ func cmdValidateAllShots(path string, wantJSON bool) error {
 		return all
 	}
 	if wantJSON {
-		return encodeJSON(map[string]any{"ok": true, "shots": len(shots)})
+		return encodeJSON(map[string]any{"ok": true, "shots": len(shots), "shot_budgets": budgets})
 	}
 	fmt.Println("OK")
+	for _, shot := range budgets {
+		printBudget(shot.Shot, shot.Budget)
+	}
 	return nil
 }
 

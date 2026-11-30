@@ -50,6 +50,12 @@ Try the other packaged examples too:
 
 Set `scene.engine` to `"BLENDER_EEVEE"` for EEVEE with a Blender-compatible GPU. Omission selects CPU Cycles. `scene.samples` configures the selected engine. The editable scene retains these settings, and the completion manifest and its `render_settings.json` report the values Blender used.
 
+Use the installed HDRI for world lighting and inspect its packed image in the editable scene. [HDRI settings and asset notice](HDRI.md)
+
+`blendctl validate scene.json --json` reports how many of the 32 object, 8 group and 64 animation-track slots the resolved declaration uses. Pass `--all-shots` to see each project shot's budget.
+
+Use `groups` to give several objects one editable pivot. A group's members use local transforms, and the group accepts location and rotation animation. Use the `block_row` asset for a bank of 1 to 12 rectangular blocks with an editable material, width, spacing and height per block. Its exact controls are listed by `blendctl assets describe block_row`.
+
 
 ## 5. Render a full PNG sequence
 

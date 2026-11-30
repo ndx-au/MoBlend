@@ -21,10 +21,11 @@ type AssetInput struct {
 
 // Asset is one catalogue entry (exact-ID lookup).
 type Asset struct {
-	ID     string
-	Type   string
-	Status string
-	Inputs []AssetInput
+	Resource *WorldResource
+	ID       string
+	Type     string
+	Status   string
+	Inputs   []AssetInput
 }
 
 // Catalogue is the embedded exact-ID asset table.
@@ -33,13 +34,21 @@ type Catalogue struct {
 	ByID        map[string]Asset
 }
 
+// WorldResource is the package identity of a catalogue HDRI.
+type WorldResource struct {
+	SHA256  string `json:"sha256"`
+	License string `json:"license"`
+	Source  string `json:"source"`
+}
+
 type catalogueFile struct {
 	AssetPackVersion string `json:"asset_pack_version"`
 	Assets           []struct {
-		ID     string       `json:"id"`
-		Type   string       `json:"type"`
-		Status string       `json:"status"`
-		Inputs []AssetInput `json:"inputs"`
+		ID       string         `json:"id"`
+		Type     string         `json:"type"`
+		Status   string         `json:"status"`
+		Resource *WorldResource `json:"resource,omitempty"`
+		Inputs   []AssetInput   `json:"inputs"`
 	} `json:"assets"`
 }
 
@@ -62,10 +71,11 @@ func LoadCatalogue() (Catalogue, error) {
 			return Catalogue{}, fmt.Errorf("catalogue asset missing id")
 		}
 		out.ByID[a.ID] = Asset{
-			ID:     a.ID,
-			Type:   a.Type,
-			Status: a.Status,
-			Inputs: a.Inputs,
+			Resource: a.Resource,
+			ID:       a.ID,
+			Type:     a.Type,
+			Status:   a.Status,
+			Inputs:   a.Inputs,
 		}
 	}
 	return out, nil

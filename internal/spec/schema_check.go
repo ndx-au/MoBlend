@@ -30,6 +30,9 @@ func checkDeclarationJSON(raw map[string]json.RawMessage) error {
 	if v, ok := raw["objects"]; ok {
 		checkObjectsJSON(&errs, v, "/objects")
 	}
+	if v, ok := raw["groups"]; ok {
+		checkGroupsJSON(&errs, v, "/groups")
+	}
 	if v, ok := raw["animation"]; ok {
 		checkAnimationJSON(&errs, v, "/animation")
 	}
@@ -61,6 +64,9 @@ func CheckModuleJSON(data []byte, isEntry bool) error {
 	}
 	if v, ok := raw["objects"]; ok {
 		checkObjectsJSON(&errs, v, "/objects")
+	}
+	if v, ok := raw["groups"]; ok {
+		checkGroupsJSON(&errs, v, "/groups")
 	}
 	if v, ok := raw["animation"]; ok {
 		checkAnimationJSON(&errs, v, "/animation")
@@ -102,6 +108,17 @@ func checkSceneJSON(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
 	}
 	if v, ok := obj["resolution"]; ok {
 		checkIntArrayLen(errs, v, ptr+"/resolution", 2)
+	}
+	if v, ok := obj["world_hdri"]; ok {
+		ptr := ptr + "/world_hdri"
+		if hdri, ok := decodeObject(errs, v, ptr); ok {
+			requireKeys(errs, hdri, ptr, []string{"asset_id"})
+			for _, field := range []string{"rotation_deg", "strength"} {
+				if v, ok := hdri[field]; ok {
+					checkNumber(errs, v, ptr+"/"+field)
+				}
+			}
+		}
 	}
 	if v, ok := obj["film_transparent"]; ok {
 		checkBool(errs, v, ptr+"/film_transparent")
@@ -148,6 +165,29 @@ func checkLightsJSON(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
 		}
 		if v, ok := obj["size"]; ok {
 			checkNumber(errs, v, lp+"/size")
+		}
+	}
+}
+
+func checkGroupsJSON(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
+	items, ok := decodeArray(errs, raw, ptr)
+	if !ok {
+		return
+	}
+	for i, item := range items {
+		gp := fmt.Sprintf("%s/%d", ptr, i)
+		obj, ok := decodeObject(errs, item, gp)
+		if !ok {
+			continue
+		}
+		requireKeys(errs, obj, gp, []string{"id", "members"})
+		for _, field := range []string{"location", "rotation_euler_deg"} {
+			if v, ok := obj[field]; ok {
+				checkVec3(errs, v, gp+"/"+field)
+			}
+		}
+		if v, ok := obj["members"]; ok {
+			decodeArray(errs, v, gp+"/members")
 		}
 	}
 }

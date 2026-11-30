@@ -13,6 +13,38 @@
       "animatable": ["location", "rotation_euler_deg", "scale", "material.base_color", "material.roughness"]
     },
     {
+      "id": "quarry_04_puresky",
+      "type": "world_hdri",
+      "display_name": "Quarry 04 Pure Sky",
+      "resource": {
+        "sha256": "2143eff53d3af36675cda40426415502887ffc170507f94f82c73fd53c4b5e3c",
+        "license": "CC0-1.0",
+        "source": "https://polyhaven.com/a/quarry_04_puresky"
+      },
+      "inputs": [
+        { "name": "rotation_deg", "value_type": "number", "unit": "degrees", "min": -360, "max": 360, "default": 0, "animatable": false },
+        { "name": "strength", "value_type": "number", "min": 0, "max": 16, "default": 1, "animatable": false }
+      ],
+      "animatable": []
+    },
+    {
+      "id": "block_row",
+      "type": "geometry_nodes",
+      "display_name": "Repeated rectangular block row",
+      "binding": {
+        "node_group": "MoBlend_ColumnChart",
+        "point_attribute": "bar_value",
+        "sockets": { "width": "Socket_2" }
+      },
+      "inputs": [
+        { "name": "heights", "value_type": "number_array", "unit": "metres", "min": 0, "max": 1, "min_items": 1, "max_items": 12, "animatable": false },
+        { "name": "count", "value_type": "integer", "unit": "count", "min": 1, "max": 12, "default": 5, "animatable": false },
+        { "name": "width", "value_type": "number", "unit": "metres", "min": 0.05, "max": 2, "default": 0.4, "animatable": false },
+        { "name": "spacing", "value_type": "number", "unit": "metres", "min": 0.05, "max": 8, "default": 0.6, "animatable": false }
+      ],
+      "animatable": ["location", "rotation_euler_deg", "scale", "material.base_color", "material.roughness"]
+    },
+    {
       "id": "column_chart",
       "type": "geometry_nodes",
       "display_name": "Column chart",

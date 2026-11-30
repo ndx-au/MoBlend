@@ -221,6 +221,7 @@ func resolveManifest(root, manRel string, manifestData []byte, man Manifest, sho
 	sm := SourceMap{
 		Objects: map[string]SourceRef{},
 		Lights:  map[string]SourceRef{},
+		Groups:  map[string]SourceRef{},
 		Entry:   SourceRef{File: entry.RelPath, Module: man.Entry},
 	}
 	var decl spec.Declaration
@@ -300,6 +301,16 @@ func resolveManifest(root, manRel string, manifestData []byte, man Manifest, sho
 			local[l.ID] = qid
 			sm.Lights[qid] = SourceRef{File: lm.RelPath, Pointer: fmt.Sprintf("/lights/%d", i), Module: id}
 		}
+		for i, group := range lm.File.Groups {
+			pointer := fmt.Sprintf("/groups/%d", i)
+			if !localRe.MatchString(group.ID) {
+				return Resolved{}, diag.ErrorList{{Code: "SEM_ID", Stage: "semantic", Pointer: pointer + "/id", Source: lm.RelPath, Message: "invalid id"}}
+			}
+			if _, duplicate := local[group.ID]; duplicate {
+				return Resolved{}, diag.ErrorList{{Code: "SEM_DUPLICATE_ID", Stage: "semantic", Pointer: pointer + "/id", Source: lm.RelPath, Message: "ambiguous local id"}}
+			}
+			local[group.ID] = qualify(group.ID)
+		}
 		moduleMaps[id] = local
 	}
 
@@ -307,6 +318,21 @@ func resolveManifest(root, manRel string, manifestData []byte, man Manifest, sho
 		lm := loaded[id]
 		local := moduleMaps[id]
 		aliasToNS := aliasMaps[id]
+		for i, group := range lm.File.Groups {
+			pointer := fmt.Sprintf("/groups/%d", i)
+			group.ID = local[group.ID]
+			members := make([]string, len(group.Members))
+			for j, ref := range group.Members {
+				member, err := resolveRef(ref, lm.File.Namespace, local, aliasToNS, moduleMaps)
+				if err != nil {
+					return Resolved{}, diag.ErrorList{{Code: "SEM_GROUP_MEMBER", Stage: "semantic", Pointer: fmt.Sprintf("%s/members/%d", pointer, j), Source: lm.RelPath, Message: err.Error()}}
+				}
+				members[j] = member
+			}
+			group.Members = members
+			decl.Groups = append(decl.Groups, group)
+			sm.Groups[group.ID] = SourceRef{File: lm.RelPath, Pointer: pointer, Module: id}
+		}
 		for i, tr := range lm.File.Animation {
 			target, err := resolveRef(tr.TargetID, lm.File.Namespace, local, aliasToNS, moduleMaps)
 			if err != nil {
@@ -327,6 +353,7 @@ func resolveManifest(root, manRel string, manifestData []byte, man Manifest, sho
 
 	// Stable object/light ordering by qualified ID for determinism.
 	sort.SliceStable(decl.Objects, func(i, j int) bool { return decl.Objects[i].ID < decl.Objects[j].ID })
+	sort.SliceStable(decl.Groups, func(i, j int) bool { return decl.Groups[i].ID < decl.Groups[j].ID })
 	sort.SliceStable(decl.Lights, func(i, j int) bool { return decl.Lights[i].ID < decl.Lights[j].ID })
 
 	cat, err := resources.LoadCatalogue()
@@ -476,6 +503,13 @@ func annotateSource(d diag.Diagnostic, sm SourceMap, decl spec.Declaration) diag
 		if ref, found := sm.Objects[decl.Objects[n].ID]; found {
 			d.Source = ref.File
 			d.Pointer = ref.Pointer + strings.TrimPrefix(d.Pointer, fmt.Sprintf("/objects/%d", n))
+			return d
+		}
+	}
+	if n, ok := indexFromPointer(d.Pointer, "/groups/"); ok && n >= 0 && n < len(decl.Groups) {
+		if ref, found := sm.Groups[decl.Groups[n].ID]; found {
+			d.Source = ref.File
+			d.Pointer = ref.Pointer + strings.TrimPrefix(d.Pointer, fmt.Sprintf("/groups/%d", n))
 			return d
 		}
 	}

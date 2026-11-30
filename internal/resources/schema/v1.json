@@ -21,6 +21,7 @@
       "maxItems": 32,
       "items": { "$ref": "#/$defs/object" }
     },
+    "groups": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/group" } },
     "animation": {
       "type": "array",
       "maxItems": 64,
@@ -28,6 +29,27 @@
     }
   },
   "$defs": {
+    "worldHDRI": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id"],
+      "properties": {
+        "asset_id": { "type": "string", "const": "quarry_04_puresky" },
+        "rotation_deg": { "type": "number", "minimum": -360, "maximum": 360, "default": 0 },
+        "strength": { "type": "number", "minimum": 0, "maximum": 16, "default": 1 }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "members"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "members": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+        "location": { "$ref": "#/$defs/vec3" },
+        "rotation_euler_deg": { "$ref": "#/$defs/vec3" }
+      }
+    },
     "vec3": {
       "type": "array",
       "prefixItems": [
@@ -68,6 +90,7 @@
           "maxItems": 2
         },
         "engine": { "type": "string", "enum": ["CYCLES", "BLENDER_EEVEE"], "default": "CYCLES" },
+        "world_hdri": { "$ref": "#/$defs/worldHDRI" },
         "samples": { "type": "integer", "minimum": 1, "maximum": 4096 },
         "world_color": { "$ref": "#/$defs/hexColor" },
         "film_transparent": { "type": "boolean" }

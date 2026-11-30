@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
 import struct
 import sys
 from pathlib import Path
+from mathutils import Matrix
 
 import bpy
 
@@ -232,6 +234,13 @@ def load_asset(asset_id: str, name: str, pack_blend: Path, params: dict | None =
         obj.name = name
         return obj
 
+    if asset_id == "block_row":
+        count = int(params.get("count", 5))
+        heights = params.get("heights", [1.0] * count)
+        width = float(params.get("width", 0.4))
+        spacing = float(params.get("spacing", 0.6))
+        return make_block_bank(asset_id, name, pack_blend, heights, width, spacing)
+
     if asset_id == "column_chart":
         values = params.get("values") or [0.2, 0.5, 0.8, 0.4, 0.65]
         if not isinstance(values, list) or not values:
@@ -247,37 +256,41 @@ def load_asset(asset_id: str, name: str, pack_blend: Path, params: dict | None =
         bar_width = float(params.get("bar_width") or 0.4)
 
         spacing = max(bar_width * 1.5, 0.5)
-        start = -0.5 * spacing * (len(values) - 1)
-        coords = [(start + i * spacing, 0.0, 0.0) for i in range(len(values))]
-        mesh = bpy.data.meshes.new(name + "Mesh")
-        mesh.from_pydata(coords, [], [])
-        mesh.update()
-        attr = mesh.attributes.new(name="bar_value", type="FLOAT", domain="POINT")
-        for i, v in enumerate(values):
-            attr.data[i].value = v
-
-        obj = bpy.data.objects.new(name, mesh)
-        bpy.context.collection.objects.link(obj)
-        ng = _append_node_group(pack_blend, "MoBlend_ColumnChart")
-        ng = ng.copy()
-        ng.name = f"MoBlend_ColumnChart_{name}"
-        mod = obj.modifiers.new("MoBlendChart", "NODES")
-        mod.node_group = ng
-        # Blender 5.3+: modifier inputs live on mod.properties.inputs.<identifier>.value
-        inputs = mod.properties.inputs
-        if hasattr(inputs, "Socket_2"):
-            inputs.Socket_2.value = bar_width
-        else:
-            # Per-instance fallback: set group interface default before evaluation.
-            for item in ng.interface.items_tree:
-                if getattr(item, "in_out", None) == "INPUT" and item.name == "Bar Width":
-                    item.default_value = bar_width
-                    break
-        obj["moblend_asset_id"] = "column_chart"
-        obj["moblend_bar_values"] = values
-        return obj
+        return make_block_bank(asset_id, name, pack_blend, values, bar_width, spacing)
 
     raise RuntimeError(f"asset {asset_id} not bindable")
+
+
+def make_block_bank(asset_id, name, pack_blend, values, bar_width, spacing):
+    start = -0.5 * spacing * (len(values) - 1)
+    coords = [(start + i * spacing, 0.0, 0.0) for i in range(len(values))]
+    mesh = bpy.data.meshes.new(name + "Mesh")
+    mesh.from_pydata(coords, [], [])
+    mesh.update()
+    attr = mesh.attributes.new(name="bar_value", type="FLOAT", domain="POINT")
+    for i, v in enumerate(values):
+        attr.data[i].value = v
+
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    ng = _append_node_group(pack_blend, "MoBlend_ColumnChart")
+    ng = ng.copy()
+    ng.name = f"MoBlend_ColumnChart_{name}"
+    mod = obj.modifiers.new("MoBlendChart", "NODES")
+    mod.node_group = ng
+    # Blender 5.3+: modifier inputs live on mod.properties.inputs.<identifier>.value
+    inputs = mod.properties.inputs
+    if hasattr(inputs, "Socket_2"):
+        inputs.Socket_2.value = bar_width
+    else:
+        # Per-instance fallback: set group interface default before evaluation.
+        for item in ng.interface.items_tree:
+            if getattr(item, "in_out", None) == "INPUT" and item.name == "Bar Width":
+                item.default_value = bar_width
+                break
+    obj["moblend_asset_id"] = asset_id
+    obj["moblend_bar_values"] = values
+    return obj
 
 
 def apply_transform(obj: bpy.types.Object, spec: dict) -> None:
@@ -289,7 +302,45 @@ def apply_transform(obj: bpy.types.Object, spec: dict) -> None:
         obj.scale = spec["scale"]
 
 
-def configure_scene(scene, sc: dict) -> None:
+def configure_world(scene, sc: dict, args: dict) -> None:
+    hdri = sc.get("world_hdri")
+    if not hdri and not sc.get("world_color"):
+        return
+    world = bpy.data.worlds.new("MoBlendWorld")
+    scene.world = world
+    world.use_nodes = True
+    tree = world.node_tree
+    bg = next(node for node in tree.nodes if node.type == "BACKGROUND")
+    if not hdri:
+        bg.inputs["Color"].default_value = srgb_hex_to_linear(sc["world_color"])
+        return
+
+    path = Path(args["world_hdri"])
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != args["world_hdri_sha256"]:
+        raise RuntimeError("world HDRI bytes do not match the catalogue")
+    image = bpy.data.images.load(str(path), check_existing=False)
+    image.pack()
+    if image.packed_file is None:
+        raise RuntimeError("world HDRI could not be packed")
+    image.filepath = "//world_environment.hdr"
+
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    mapping = tree.nodes.new("ShaderNodeMapping")
+    mapping.vector_type = "TEXTURE"
+    mapping.inputs["Rotation"].default_value[2] = math.radians(float(hdri.get("rotation_deg", 0)))
+    texture = tree.nodes.new("ShaderNodeTexEnvironment")
+    texture.image = image
+    texture.projection = "EQUIRECTANGULAR"
+    tree.links.new(coords.outputs["Generated"], mapping.inputs["Vector"])
+    tree.links.new(mapping.outputs["Vector"], texture.inputs["Vector"])
+    tree.links.new(texture.outputs["Color"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = float(hdri.get("strength", 1))
+    world["moblend_hdri_asset_id"] = hdri["asset_id"]
+    world["moblend_hdri_sha256"] = digest
+
+
+def configure_scene(scene, sc: dict, args: dict) -> None:
     scene.frame_start = int(sc["frame_start"])
     scene.frame_end = int(sc["frame_end"])
     scene.frame_current = int(sc["frame_start"])
@@ -310,13 +361,7 @@ def configure_scene(scene, sc: dict) -> None:
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA" if film_transparent else "RGB"
     scene.view_settings.view_transform = "Standard"
-    if sc.get("world_color"):
-        world = bpy.data.worlds.new("MoBlendWorld")
-        scene.world = world
-        world.use_nodes = True
-        bg = world.node_tree.nodes.get("Background")
-        if bg:
-            bg.inputs[0].default_value = srgb_hex_to_linear(sc["world_color"])
+    configure_world(scene, sc, args)
 
 
 def render_settings(scene) -> dict:
@@ -356,9 +401,9 @@ def iter_action_fcurves(action, slot=None):
                     yield fc
 
 
-def apply_animation(tracks: list) -> None:
+def apply_animation(tracks: list, targets: dict) -> None:
     for track in tracks:
-        obj = bpy.data.objects.get(track["target_id"])
+        obj = targets[track["target_id"]]
         if obj is None:
             raise RuntimeError(f"missing animation target {track['target_id']}")
         prop = track["property"]
@@ -445,10 +490,11 @@ def main() -> None:
     # Rebuild scene empty then load assets from pack path.
     clear_to_empty()
     scene = bpy.context.scene
-    configure_scene(scene, data["scene"])
-    ensure_camera(scene, data["camera"])
+    configure_scene(scene, data["scene"], args)
+    cam = data["camera"]
+    targets = {cam["id"]: ensure_camera(scene, cam)}
     for light in data.get("lights") or []:
-        ensure_light(light)
+        targets[light["id"]] = ensure_light(light)
 
     for obj_spec in data["objects"]:
         otype = obj_spec["type"]
@@ -465,11 +511,22 @@ def main() -> None:
             )
         else:
             raise RuntimeError(f"bad type {otype}")
+        targets[obj_spec["id"]] = obj
         apply_transform(obj, obj_spec)
         if obj_spec.get("material"):
             assign_material(obj, obj_spec["material"], obj_spec["id"] + "Mat")
 
-    apply_animation(data.get("animation") or [])
+    for group in data.get("groups") or []:
+        pivot = bpy.data.objects.new(group["id"], None)
+        bpy.context.collection.objects.link(pivot)
+        targets[group["id"]] = pivot
+        apply_transform(pivot, group)
+        for member in group["members"]:
+            obj = targets[member]
+            obj.parent = pivot
+            obj.matrix_parent_inverse = Matrix.Identity(4)
+
+    apply_animation(data.get("animation") or [], targets)
 
     mode = args.get("mode", "preview")
     if mode == "render":

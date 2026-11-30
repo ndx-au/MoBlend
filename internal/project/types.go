@@ -46,6 +46,7 @@ type ModuleFile struct {
 	Camera           *spec.Camera  `json:"camera,omitempty"`
 	Lights           []spec.Light  `json:"lights,omitempty"`
 	Objects          []spec.Object `json:"objects,omitempty"`
+	Groups           []spec.Group  `json:"groups,omitempty"`
 	Animation        []spec.Track  `json:"animation,omitempty"`
 }
 
@@ -67,6 +68,7 @@ type SourceMap struct {
 	Entry   SourceRef            `json:"entry"`
 	Objects map[string]SourceRef `json:"objects"`
 	Lights  map[string]SourceRef `json:"lights"`
+	Groups  map[string]SourceRef `json:"groups,omitempty"`
 	Tracks  []SourceRef          `json:"tracks"`
 }
 
