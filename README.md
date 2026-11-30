@@ -2,7 +2,7 @@
 
 Declarative motion graphics for Blender, designed to reduce token overhead for coding agents.
 
-You (or an agent) write a small versioned **JSON** scene. **`blendctl`** (Go) validates it, compiles deterministic Blender Python against a **bundled asset pack**, and produces an editable `.blend`, PNG frames, and a completion manifest. No RAG, no hosted model, no separate Python install for users.
+You (or an agent) write a small versioned **JSON** scene or multi-shot project. The **`blendctl`** transpiler (Go) validates it, compiles a deterministic **Runbook** (`scene_data.json`) alongside trusted Blender glue (`apply_scene.py`) against a **bundled asset pack**, and produces an editable `.blend`, PNG frames, and a completion manifest. No RAG, no hosted model, no separate Python install for users.
 
 **Status:** Linux amd64 **alpha**, `v0.2.0-alpha.1` (historical implementation phases 0–8 delivered on Linux; authoring and visual qualification remain open). Blender **5.3** family required. macOS/Windows not verified yet. Multi-file projects and independent shots are supported on top of single-file scenes.
 
@@ -73,11 +73,31 @@ Catalogue assets: `base_cube`, `column_chart`. Scene schema `1.0.0`, project/mod
 
 Agents should start with `blendctl guide` (also `agent/GUIDE.md`). Use exact asset IDs only; repair from `validate --json` diagnostics.
 
-## Portable authoring skill
+## Documentation
 
-[MoBlend authoring](skills/moblend-authoring/SKILL.md) guides an agent through scene/module/shot selection, validation, preview inspection, repair and verified rendering. The installed CLI remains the source of truth for schemas, asset controls and limits.
+Human-first documentation lives under [`docs/`](docs/README.md):
 
-Copy or link the `skills/moblend-authoring/` directory into your harness's supported skill location. A harness without skill discovery can read its `SKILL.md` directly as task guidance. It uses standard Markdown with `name`/`description` YAML frontmatter and ordinary files, commands and image inspection; no harness-specific API or plugin is required. Configure the MoBlend executable/source checkout separately. Installing the skill does not install Blender or the CLI.
+| Guide | Purpose |
+|---|---|
+| [Documentation Hub](docs/README.md) | Full index of guides, references, and design docs |
+| [Quickstart](docs/QUICKSTART.md) | Prerequisites, `doctor`, preview, render, and multi-shot workflow |
+| [Glossary](docs/GLOSSARY.md) | Canonical terms (`blendctl`, Runbook / `scene_data.json`, Shot, Base Pack, etc.) |
+| [Architecture](docs/ARCHITECTURE.md) | End-to-end compilation and headless Blender pipeline |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common Blender, validation, and placement fixes |
+| [Limitations](docs/LIMITATIONS.md) | Supported platforms, Blender 5.3 requirement, and v1 boundaries |
+
+## Agent skills
+
+Portable agent skills under [`skills/`](skills/) separate agent workflows from human docs:
+
+| Skill | Focus |
+|---|---|
+| [moblend-authoring](skills/moblend-authoring/SKILL.md) | End-to-end scene/project authoring, validation, preview, and rendering |
+| [moblend-shot-revision](skills/moblend-shot-revision/SKILL.md) | Revising one shot in an existing multi-shot project while preserving siblings |
+| [moblend-visual-qa](skills/moblend-visual-qa/SKILL.md) | Inspecting PNGs for contact, framing, alpha corners, charts, and motion |
+| [moblend-debugging](skills/moblend-debugging/SKILL.md) | Triaging `validate --json` diagnostics, Runbook (`scene_data.json`), and runner failures |
+
+Copy or link any skill directory under `skills/` into your harness's skill location, or point your agent directly at the `SKILL.md` files. The installed `blendctl` CLI remains the source of truth for schemas, asset controls, and limits (`blendctl guide`).
 
 ## What v1 does not do
 

@@ -1,9 +1,10 @@
-# Limitations and compatibility
+# Limitations and Compatibility
 
-- **Platforms:** Linux amd64 is the verified integration target. macOS/Windows are experimental until smoke-tested.
-- **Blender:** Family `5.3` required by `doctor`. Beta builds used in development are not a release LTS claim.
-- **Determinism:** Same declaration → byte-identical compile artifacts. Pixel-identical renders across GPUs/OS/versions are **not** promised.
-- **Language:** No arbitrary Python, user `.blend` import, physics, rigs, or custom node graphs.
-- **Outputs:** Opaque RGB or transparent RGBA (`scene.film_transparent: true`) PNG frames + editable `.blend` + manifest. No FFmpeg/video in v1.
-- **Forms & Assets:** Built-in forms (`cube`, `plane`, `cylinder`, `triangular_prism`) and exact-ID catalogue assets (`base_cube`, `column_chart`). No RAG.
-- **Fonts:** Bundled DejaVu Sans; see `DejaVuSans.LICENSE`.
+- **Platforms:** Linux amd64 is the qualified integration target. macOS and Windows are experimental until smoke-tested.
+- **Blender:** The `5.3` family is required by `blendctl doctor`.
+- **Determinism:** Equivalent inputs always compile to a byte-identical **Runbook** (`scene_data.json`) and `apply_scene.py`. Pixel-identical renders across different GPUs, operating systems, or Blender versions are **not** promised.
+- **Language:** Declarations are pure data—no arbitrary Python/`bpy`, expressions, user `.blend` imports, physics, rigs, or custom node graphs.
+- **Outputs:** Opaque RGB or transparent RGBA (`scene.film_transparent: true`) PNG frames, an editable `scene.blend`, and a `manifest.json` receipt. No FFmpeg/video encoding in v1.
+- **Forms & Assets:** Built-in forms (`cube`, `plane`, `cylinder`, `triangular_prism`) and exact-ID catalogue assets (`base_cube`, `column_chart`). No fuzzy search or RAG.
+- **Animation:** Supports `location`, `rotation_euler_deg`, `scale`, `material.base_color`, and `material.roughness` on objects (and transform properties on cameras/lights) with `step`, `linear`, or `ease_in_out` interpolation. Geometry Nodes parameter animation (`property: "param"`) is not supported in v1.
+- **Fonts:** Bundled DejaVu Sans (`DejaVuSans.ttf`); see `DejaVuSans.LICENSE`.

@@ -5,7 +5,12 @@ description: Create and revise Blender motion graphics with MoBlend's blendctl C
 
 # MoBlend authoring
 
-Turn a brief into supported declarative motion graphics, an editable Blender scene and verified rendered outputs. Use the host's ordinary file, command and image-inspection capabilities; no particular harness, plugin, agent API or model provider is required.
+Turn a brief into supported declarative motion graphics, an editable Blender scene and verified rendered outputs using the **`blendctl`** transpiler (which compiles JSON declarations into a deterministic **Runbook**, `scene_data.json`). Use the host's ordinary file, command and image-inspection capabilities; no particular harness, plugin, agent API or model provider is required.
+
+Companion skills for focused workflows:
+- `moblend-shot-revision` — revising one shot in an existing multi-shot project while preserving sibling shots.
+- `moblend-visual-qa` — inspecting rendered PNGs for contact, framing, transparency, charts, and motion.
+- `moblend-debugging` — triaging `validate --json` errors, Runbook (`scene_data.json`) diffs, and Blender runner issues.
 
 ## Establish the available tool contract
 

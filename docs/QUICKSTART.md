@@ -1,42 +1,67 @@
-# MoBlend quick start (Linux amd64)
+# Quickstart
+
+Get from a fresh checkout (or extracted Linux amd64 package) to a rendered preview and editable `.blend` scene in under two minutes.
 
 ## Prerequisites
 
-1. Blender **5.3** family on `PATH`, or set `MOBLEND_BLENDER` to the binary  
-   (`BUILD-INFO.txt` in the package records the tested beta build; source
-   checkouts also have `.planning/DEVELOPMENT-ENVIRONMENT.md`).
-2. Extract the native release archive and put `blendctl` on PATH, or use
-   `./blendctl` from its package directory. Go is needed only for source builds.
+- **Linux amd64** (qualified target)
+- **Blender 5.3.x** on `PATH` (or set `MOBLEND_BLENDER=/path/to/blender`)
+- **Go 1.25+** (only if running from source; not needed for packaged `blendctl` binaries)
 
-No separate Python, Node, model key, or network is required for ordinary use.
-
-## First render
+## 1. Check your Blender environment
 
 ```bash
 blendctl doctor
-blendctl validate examples/title.json
-blendctl preview testdata/compile/title_small.json --frame 24 --out /tmp/moblend-out
+# Or from a source checkout:
+go run ./cmd/blendctl doctor
 ```
 
-Open `/tmp/moblend-out/moblend-job-*/out/preview.png` and `scene.blend`.
+`doctor` confirms Blender's executable path and verifies it is in the supported `5.3` family.
 
-## Agent authoring
+## 2. Validate a scene (no Blender launched)
 
 ```bash
-blendctl guide
-blendctl assets list
-blendctl assets describe column_chart
+blendctl validate examples/title.json --json
 ```
 
-Write JSON using exact asset IDs only. Repair from `validate --json` diagnostics.
+Validation checks the JSON schema, asset catalogue parameters, and animation keyframe types in milliseconds without starting Blender.
 
-## Build a package from source
+## 3. Compile a Runbook (`scene_data.json`)
 
 ```bash
-scripts/release-linux-amd64.sh --verify-render
+blendctl compile examples/title.json --out /tmp/moblend-compile
 ```
 
-This creates a labelled snapshot under `dist/releases/`, with a versioned tar.gz,
-SHA256SUMS and an unpacked package. The script needs Go/Bash and standard Linux
-archive tools; no Node/npm. It never tags or publishes. See [release strategy](RELEASING.md)
-for clean annotated-tag builds, maturity gates and publication steps.
+This emits the deterministic **Runbook** (`scene_data.json`) and trusted glue (`apply_scene.py`) so you can inspect exactly what Blender will execute.
+
+## 4. Render a single-frame preview
+
+```bash
+blendctl preview examples/title.json --frame 24 --out /tmp/moblend-preview
+```
+
+Open the emitted `preview.png` and editable `scene.blend` inside `/tmp/moblend-preview/moblend-job-*/out/`.
+
+Try the other packaged examples too:
+- `examples/pedestal.json` — product pedestal with `base_cube`
+- `examples/chart.json` — colored `column_chart` Geometry Nodes bars
+- `examples/transparent_disk.json` — RGBA transparent background (`scene.film_transparent: true`)
+- `examples/triangular_prism.json` — editable upright `triangular_prism`
+
+## 5. Render a full PNG sequence
+
+```bash
+blendctl render examples/title.json --out /tmp/moblend-render
+```
+
+Frames are written to `frames/frame_0001.png` … `frame_NNNN.png` alongside `scene.blend` and `manifest.json`.
+
+## 6. Work with a multi-shot project
+
+```bash
+blendctl inspect examples/projects/three_shots/project.json
+blendctl validate examples/projects/three_shots/project.json --all-shots --json
+blendctl preview examples/projects/three_shots/project.json --shot intro --frame 1 --out /tmp/moblend-shot
+```
+
+For definitions of all terms, see the [Glossary](GLOSSARY.md).
