@@ -198,10 +198,10 @@ Validation and privacy guidance:
 
 Filled-in examples:
 
-- [milestone/M000.001.example-entry.md](milestone/M000.001.example-entry.md) — milestone (`milestone: M0 — Bootstrap`)
-- [general/G000001.example-general-entry.md](general/G000001.example-general-entry.md) — general (`milestone: General`)
-- [general/G000003.example-research-metadata-entry.md](general/G000003.example-research-metadata-entry.md) — general + optional flat OKF metadata
-- [fixes/F000001.example-fix-entry.md](fixes/F000001.example-fix-entry.md) — fix (`milestone: Fix`)
+- [milestone/M000.001.example-entry.md](https://github.com/ndx-au/dotProgress/blob/64c6d08a2dcc81d56f218dab9b0f9c55d0227bcc/.progress/milestone/M000.001.example-entry.md) — milestone (`milestone: M0 — Bootstrap`)
+- [general/G000001.example-general-entry.md](https://github.com/ndx-au/dotProgress/blob/64c6d08a2dcc81d56f218dab9b0f9c55d0227bcc/.progress/general/G000001.example-general-entry.md) — general (`milestone: General`)
+- [general/G000003.example-research-metadata-entry.md](https://github.com/ndx-au/dotProgress/blob/64c6d08a2dcc81d56f218dab9b0f9c55d0227bcc/.progress/general/G000003.example-research-metadata-entry.md) — general + optional flat OKF metadata
+- [fixes/F000001.example-fix-entry.md](https://github.com/ndx-au/dotProgress/blob/64c6d08a2dcc81d56f218dab9b0f9c55d0227bcc/.progress/fixes/F000001.example-fix-entry.md) — fix (`milestone: Fix`)
 
 Note: counters are global per prefix across all entries (including non-example files), so example filenames may not always be contiguous.
 

@@ -124,10 +124,10 @@ Layout: `cmd/blendctl`, `internal/{spec,validate,compile,project,runner,resource
 | [Test playbook](docs/TEST-PLAYBOOK.md) | Scenario battery, authoring prompts and regression repair loop |
 | [Playbook run 2026-11-04](docs/TEST-PLAYBOOK-RUN-2026-11-04.md) | Latest recorded A/B/C/D/M/S + P-brief results |
 | `docs/LIMITATIONS.md` | Compatibility boundaries |
-| `AGENTS.md` | Agent execution rules |
+| [Agent workflow](AGENTS.md) | Agent execution rules |
 | [Product requirements](PRD.md) and [roadmap](ROADMAP.md) | Product intent, qualification gates and issue-backed work |
 | `.planning/` | Historical delivery records through the first Linux alpha |
-| `.progress/` | Append-only Dot Progress log |
+| [Progress specification](.progress/README.md) | Append-only Dot Progress log |
 
 ## License notes
 
@@ -136,3 +136,5 @@ Bundled DejaVu Sans: see `internal/resources/fonts/DejaVuSans.LICENSE`. Public r
 Output safety: `--out` is a parent directory. Compile, preview and render create a fresh `moblend-job-*` directory, nested under the selected shot ID for projects with shots. Compile prints its actual paths. Only a `manifest.json` marked `complete` proves render success; partial PNGs and `.blend` files can remain after a failure. Job artifacts remain until manually removed.
 
 Native packaging and version/maturity policy: [release strategy](docs/RELEASING.md). The package builder uses Go and shell tools, creates archives/checksums, and never publishes automatically.
+
+The bundled [dotProgress specification](.progress/README.md) and agent integration come from [ndx-au/dotProgress at 64c6d08](https://github.com/ndx-au/dotProgress/tree/64c6d08) under its [MIT license](.progress/LICENSE).
