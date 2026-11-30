@@ -72,6 +72,20 @@ def assign_material(obj: bpy.types.Object, mat_spec: dict, name: str) -> None:
         obj.data.materials[0] = mat
     else:
         obj.data.materials.append(mat)
+    # Propagate material to Geometry Nodes modifiers that expose a Material input (e.g. column_chart).
+    for mod in getattr(obj, "modifiers", []) or []:
+        if mod.type != "NODES" or mod.node_group is None:
+            continue
+        mat_id = None
+        for item in mod.node_group.interface.items_tree:
+            if getattr(item, "in_out", None) == "INPUT" and item.name == "Material":
+                mat_id = getattr(item, "identifier", None)
+                item.default_value = mat
+                break
+        if mat_id and hasattr(mod, "properties") and hasattr(mod.properties, "inputs"):
+            sock = getattr(mod.properties.inputs, mat_id, None)
+            if sock is not None:
+                sock.value = mat
 
 
 def make_form(form: str, name: str) -> bpy.types.Object:
@@ -112,11 +126,24 @@ def make_form(form: str, name: str) -> bpy.types.Object:
         mesh.update()
         return obj
     if form == "cylinder":
-        # Use mesh primitive operator with explicit context override avoided:
-        # create via bpy.ops with scene update — set active after.
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.5, depth=1.0, location=(0, 0, 0))
-        obj = bpy.context.active_object
-        obj.name = name
+        import bmesh
+
+        mesh = bpy.data.meshes.new(name + "Mesh")
+        bm = bmesh.new()
+        bmesh.ops.create_cone(
+            bm,
+            cap_ends=True,
+            cap_tris=False,
+            segments=32,
+            radius1=0.5,
+            radius2=0.5,
+            depth=1.0,
+        )
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
         return obj
     if form == "triangular_prism":
         mesh = bpy.data.meshes.new(name + "Mesh")

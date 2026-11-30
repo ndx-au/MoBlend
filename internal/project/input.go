@@ -1,9 +1,11 @@
 package project
 
 import (
+	"fmt"
 	"path/filepath"
 
 	"github.com/ndx-au/MoBlend/internal/compile"
+	"github.com/ndx-au/MoBlend/internal/diag"
 	"github.com/ndx-au/MoBlend/internal/spec"
 	"github.com/ndx-au/MoBlend/internal/validate"
 )
@@ -31,6 +33,13 @@ func LoadSceneOrProject(path, shot string) (LoadResult, error) {
 		return LoadResult{}, err
 	}
 	if kind == KindScene {
+		if shot != "" {
+			return LoadResult{}, diag.ErrorList{{
+				Code:    "PROJ_SHOT_ON_SCENE",
+				Stage:   "semantic",
+				Message: fmt.Sprintf("--shot %q is only valid for project manifests, not standalone scenes", shot),
+			}}
+		}
 		res, err := validate.ParseAndValidate(data)
 		if err != nil {
 			return LoadResult{}, err

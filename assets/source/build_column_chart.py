@@ -49,6 +49,7 @@ def ensure_group() -> bpy.types.GeometryNodeTree:
     width.default_value = 0.4
     width.min_value = 0.05
     width.max_value = 2.0
+    iface.new_socket(name="Material", in_out="INPUT", socket_type="NodeSocketMaterial")
 
     nodes = ng.nodes
     links = ng.links
@@ -110,7 +111,12 @@ def ensure_group() -> bpy.types.GeometryNodeTree:
     realize = nodes.new("GeometryNodeRealizeInstances")
     realize.location = (600, 0)
     links.new(translate.outputs["Instances"], realize.inputs["Geometry"])
-    links.new(realize.outputs["Geometry"], n_out.inputs["Geometry"])
+
+    set_mat = nodes.new("GeometryNodeSetMaterial")
+    set_mat.location = (800, 0)
+    links.new(realize.outputs["Geometry"], set_mat.inputs["Geometry"])
+    links.new(n_in.outputs["Material"], set_mat.inputs["Material"])
+    links.new(set_mat.outputs["Geometry"], n_out.inputs["Geometry"])
     return ng
 
 

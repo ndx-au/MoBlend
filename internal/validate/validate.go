@@ -373,6 +373,22 @@ func checkAssetParams(objPtr string, asset resources.Asset, params map[string]an
 				})
 				continue
 			}
+			if inp.MinItems != nil && len(arr) < *inp.MinItems {
+				errs = append(errs, diag.Diagnostic{
+					Code:    "CAT_PARAM_LENGTH",
+					Stage:   "semantic",
+					Pointer: pp,
+					Message: fmt.Sprintf("param %q length %d is below minimum %d", k, len(arr), *inp.MinItems),
+				})
+			}
+			if inp.MaxItems != nil && len(arr) > *inp.MaxItems {
+				errs = append(errs, diag.Diagnostic{
+					Code:    "CAT_PARAM_LENGTH",
+					Stage:   "semantic",
+					Pointer: pp,
+					Message: fmt.Sprintf("param %q length %d exceeds maximum %d", k, len(arr), *inp.MaxItems),
+				})
+			}
 			for i, elem := range arr {
 				ep := fmt.Sprintf("%s/%d", pp, i)
 				f, ok := asFiniteNumber(elem)
@@ -462,35 +478,42 @@ func checkAnimation(d spec.Declaration) diag.ErrorList {
 		})
 	}
 	ids := map[string]struct{}{d.Camera.ID: {}}
+	objectIDs := map[string]struct{}{}
 	for _, l := range d.Lights {
 		ids[l.ID] = struct{}{}
 	}
 	for _, o := range d.Objects {
 		ids[o.ID] = struct{}{}
+		objectIDs[o.ID] = struct{}{}
 	}
 	type trackKey struct{ target, prop, param string }
 	seenTracks := map[trackKey]struct{}{}
 	for i, t := range d.Animation {
 		p := fmt.Sprintf("/animation/%d", i)
-		if _, ok := ids[t.TargetID]; !ok {
+		_, targetExists := ids[t.TargetID]
+		if !targetExists {
 			errs = append(errs, diag.Diagnostic{
 				Code: "SEM_TRACK_TARGET", Stage: "semantic", Pointer: p + "/target_id",
 				Message: fmt.Sprintf("unknown target_id %q", t.TargetID),
 			})
 		}
+		validProp := true
 		switch t.Property {
-		case "location", "rotation_euler_deg", "scale", "material.base_color", "material.roughness", "param":
+		case "location", "rotation_euler_deg", "scale", "material.base_color", "material.roughness":
 		default:
+			validProp = false
 			errs = append(errs, diag.Diagnostic{
 				Code: "SEM_TRACK_PROPERTY", Stage: "semantic", Pointer: p + "/property",
-				Message: "unsupported animation property",
+				Message: fmt.Sprintf("unsupported animation property %q", t.Property),
 			})
 		}
-		if t.Property == "param" && t.ParamName == "" {
-			errs = append(errs, diag.Diagnostic{
-				Code: "SEM_TRACK_PARAM", Stage: "semantic", Pointer: p + "/param_name",
-				Message: "param tracks require param_name",
-			})
+		if targetExists && strings.HasPrefix(t.Property, "material.") {
+			if _, isObj := objectIDs[t.TargetID]; !isObj {
+				errs = append(errs, diag.Diagnostic{
+					Code: "SEM_TRACK_TARGET_PROPERTY", Stage: "semantic", Pointer: p + "/target_id",
+					Message: fmt.Sprintf("property %q requires an object target, not camera/light %q", t.Property, t.TargetID),
+				})
+			}
 		}
 		interp := t.Interpolation
 		if interp == "" {
@@ -526,6 +549,9 @@ func checkAnimation(d spec.Declaration) diag.ErrorList {
 				})
 			}
 			frames[k.Frame] = struct{}{}
+			if validProp {
+				errs = append(errs, checkKeyValue(kp+"/value", t.Property, k.Value)...)
+			}
 		}
 		tk := trackKey{t.TargetID, t.Property, t.ParamName}
 		if _, dup := seenTracks[tk]; dup {
@@ -535,6 +561,53 @@ func checkAnimation(d spec.Declaration) diag.ErrorList {
 			})
 		}
 		seenTracks[tk] = struct{}{}
+	}
+	return errs
+}
+
+func checkKeyValue(ptr, prop string, v any) diag.ErrorList {
+	var errs diag.ErrorList
+	switch prop {
+	case "location", "rotation_euler_deg", "scale":
+		arr, ok := v.([]any)
+		if !ok || len(arr) != 3 {
+			return diag.ErrorList{{
+				Code:    "SEM_KEY_VALUE",
+				Stage:   "semantic",
+				Pointer: ptr,
+				Message: fmt.Sprintf("property %q key value must be a 3-element number array", prop),
+			}}
+		}
+		for i, elem := range arr {
+			if _, ok := asFiniteNumber(elem); !ok {
+				errs = append(errs, diag.Diagnostic{
+					Code:    "SEM_KEY_VALUE",
+					Stage:   "semantic",
+					Pointer: fmt.Sprintf("%s/%d", ptr, i),
+					Message: fmt.Sprintf("property %q key value element %d must be a finite number", prop, i),
+				})
+			}
+		}
+	case "material.base_color":
+		s, ok := v.(string)
+		if !ok || !hexRe.MatchString(s) {
+			return diag.ErrorList{{
+				Code:    "SEM_KEY_VALUE",
+				Stage:   "semantic",
+				Pointer: ptr,
+				Message: "property \"material.base_color\" key value must be #RRGGBB",
+			}}
+		}
+	case "material.roughness":
+		f, ok := asFiniteNumber(v)
+		if !ok || f < 0 || f > 1 {
+			return diag.ErrorList{{
+				Code:    "SEM_KEY_VALUE",
+				Stage:   "semantic",
+				Pointer: ptr,
+				Message: "property \"material.roughness\" key value must be a number in [0,1]",
+			}}
+		}
 	}
 	return errs
 }

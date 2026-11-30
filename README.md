@@ -64,6 +64,8 @@ Set `MOBLEND_BLENDER` if Blender is not on `PATH`.
 | `examples/title.json` | Text title reveal |
 | `examples/pedestal.json` | Cylinder plinth + `base_cube` product |
 | `examples/chart.json` | `column_chart` Geometry Nodes bars |
+| `examples/transparent_disk.json` | Red disk with transparent RGBA film (`scene.film_transparent: true`) |
+| `examples/triangular_prism.json` | Editable upright cyan triangular prism (`form: "triangular_prism"`) |
 | `examples/projects/title_modular/` | Modular title (paired flat fixture under `testdata/project/`) |
 | `examples/projects/three_shots/` | Intro/product/outro sharing one module |
 

@@ -12,6 +12,8 @@ type AssetInput struct {
 	Unit       string   `json:"unit,omitempty"`
 	Min        *float64 `json:"min,omitempty"`
 	Max        *float64 `json:"max,omitempty"`
+	MinItems   *int     `json:"min_items,omitempty"`
+	MaxItems   *int     `json:"max_items,omitempty"`
 	Default    any      `json:"default,omitempty"`
 	Binding    string   `json:"binding,omitempty"`
 	Animatable bool     `json:"animatable"`
