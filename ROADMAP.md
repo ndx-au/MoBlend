@@ -121,6 +121,17 @@ The [overhaul audit](docs/overhaul-audit.md) extends the PRD’s production-outp
 
 **Gate.** On a frozen welcome cut, interrupt after a recorded frame, restart and finish with the expected sequence and a complete manifest. Make a bounded title edit, render the affected segment and compare the assembled sequence with a clean full reference on the same host. Verify reuse outside the segment using render records. A corrupt frame, changed shared setting or edit affecting an allegedly reusable frame must trigger regeneration or invalidate reuse. Skipping recovery on the interrupted sequence must fail completion.
 
+**Entry status at composition.** P06’s packaged renderer completed the native HD sequence and passed its render checks. Its independent package gate remains open for the metadata recheck. Technical recovery work can proceed on the verified renderer. Independent P07 closeout requires P06’s passed gate. [P06 independent gate](https://github.com/ndx-au/MoBlend/issues/24)
+
+**Qualification fixture.** Use the 240-frame 1080p welcome declaration, then edit the title material on frames 217–235 without changing the camera or pose. Compare all 240 decoded frames of the assembled edit against a clean full render on the same host. [Frozen declaration](https://github.com/ndx-au/MoBlend-tests/blob/b2bc476450e51b02ce3144463817b9d0c9ec4e52/test_002/v2/scene.json)
+
+| Workslice | Depends on | Acceptance scope |
+|---|---|---|
+| [P07-S01](https://github.com/ndx-au/MoBlend/issues/25) · Record durable render progress and job identity | P06-S01, P06-S02 | Expose the timeout and record complete frames under a stable job lock. |
+| [P07-S02](https://github.com/ndx-au/MoBlend/issues/26) · Resume an interrupted sequence from a new process | P07-S01 | Revalidate job identity and per-frame evidence before reusing files. |
+| [P07-S03](https://github.com/ndx-au/MoBlend/issues/27) · Reuse proven unchanged frames during a bounded title edit | P07-S01, P07-S02 | Assemble a fresh edited job with verified frame provenance and a clean full reference. |
+| [P07-S04](https://github.com/ndx-au/MoBlend/issues/28) · Independently qualify render recovery and segment revision | P07-S01, P07-S02, P07-S03, P06-S04 | Repeat both real native render gates and seeded failure controls. |
+
 ### P08 — Deliver the movie and account for project storage
 
 **Entry.** P07 passed. Export a named, silent H.264 movie using optional local FFmpeg. Verify the complete stream before publishing it. At the end of **every video**, including agent workflows using an external encoder, report the absolute movie path, measured project and output roots, total allocated project space, the movie size, intermediate frame count and size, and estimated reclaimable space. Count shared files once. Identify any unmeasured locations. Ask whether the user wants to prune the listed intermediates and explain the effect on future segment edits.
