@@ -144,8 +144,6 @@ The [overhaul audit](docs/overhaul-audit.md) extends the PRD’s production-outp
 
 On disposable project copies exercise both answers and no reply. Retention must preserve the P07 segment-edit workflow. After approval, compare the removed paths with the approved list, measure the space delta, decode the movie and reopen the editable scene. A later export must identify or regenerate missing frames. Include an unrelated PNG, a symlink leading outside the project, and a job that becomes active after inventory. Each must survive pruning. Repeat a partially completed prune and verify the final inventory and byte report.
 
-**Entry status at composition.** P07’s independent recovery gate remains open. Implementation depends on the relevant verified P07 render contracts. Independent P08 closeout also requires P07’s passed gate. [P07 independent gate](https://github.com/ndx-au/MoBlend/issues/28)
-
 **Qualification fixture.** Use the three revised 1080p scenes at their original frame counts and rates. Compare handoff reports with a separate allocated-block inventory and exercise retention, approval and retries on disposable copies. [Frozen welcome corpus](https://github.com/ndx-au/MoBlend-tests/tree/b2bc476450e51b02ce3144463817b9d0c9ec4e52)
 
 | Workslice | Depends on | Acceptance scope |
@@ -155,13 +153,13 @@ On disposable project copies exercise both answers and no reply. Retention must 
 | [P08-S03](https://github.com/ndx-au/MoBlend/issues/31) · Prune approved job-owned video intermediates | P07-S01, P07-S02, P08-S01, P08-S02 | Ship the keep-or-prune workflow, recheck a scoped plan under lock and report results. |
 | [P08-S04](https://github.com/ndx-au/MoBlend/issues/32) · Independently qualify welcome-film delivery and storage hygiene | P07-S04, P08-S01, P08-S02, P08-S03 | Deliver all three decoded movies and exercise accounting, consent and scoped cleanup controls. |
 
+**Passed.** Independent replay decoded all three ten-second welcome films and verified storage, consent, the pruned movie and editable scene, and the retained segment edit. [Independent gate report](https://github.com/ndx-au/MoBlend-tests/blob/efa3fd9e299bb996d31cdfae3b49a2a6b689aa2b/p08/results/pass1/gate-report.md)
+
 ### P09 — Qualify lighting and complex motion
 
 **Entry.** P08 passed. Add one licensed catalogue HDRI with rotation and strength. Expose object and animation-track budgets in validation. Evaluate a bounded group pivot and repeated geometry on the existing eight-piece relay and 108-pylon wave before considering higher limits.
 
 **Gate.** Reopen the delivered scene at a fresh path offline and verify the map still resolves. Compare diffuse illumination and reflective highlights at two rotations, with a missing map and flat world as controls. Review the six welcome cuts against their lighting brief. Compare track counts, edit effort and representative images against the frozen voxel baseline. An inert group pivot or incorrectly synchronized wave must fail the motion review. Record the baseline workload and GPU concurrency for timing claims.
-
-**Entry status at composition.** P08’s independent delivery gate remains open. Lighting, validation and motion implementation can proceed against the qualified render contracts. The P09 independent closeout requires P08’s passed gate. [P08 independent gate](https://github.com/ndx-au/MoBlend/issues/32)
 
 **Qualification fixture.** Review lighting on the original and revised toy, block landscape and voxel cuts. Compare the grouped relay and repeated-block wave with the frozen revised voxel scene. [Frozen welcome corpus](https://github.com/ndx-au/MoBlend-tests/tree/b2bc476450e51b02ce3144463817b9d0c9ec4e52)
 
