@@ -70,3 +70,33 @@ blendctl preview examples/projects/three_shots/project.json --shot intro --frame
 ```
 
 For definitions of all terms, see the [Glossary](GLOSSARY.md).
+
+## Continue a sequence or reuse an unchanged segment
+
+`blendctl render` writes the job and progress paths to stderr. In the job’s
+`out/sequence_progress.json`, each frame entry records a fully decoded PNG with
+the requested dimensions and its SHA-256. The result JSON and completion
+manifest describe the full output after verification. Set a positive Blender
+process timeout using Go duration units, such as `30s` or `20m`. The default
+is five minutes. A timeout or interruption exits nonzero and leaves recorded
+frames available.
+
+```bash
+blendctl render scene.json --out render/ --timeout 20m
+blendctl render scene.json --resume render/moblend-job-123 --timeout 20m
+blendctl render edited.json --reuse-from render/moblend-job-123 --out render/
+```
+
+For a project, pass the original `--shot` when selecting its job to resume.
+Resume requires the same inputs, asset bundle, Blender executable/build and
+effective device settings. It decodes and checks the hash of each recorded
+frame. A competing command receives a lock error. Jobs created before progress
+tracking need a fresh render.
+
+To reuse frames from an earlier job, start with a completed sequence and edit
+one text object's `material.base_color` step track. Shared settings, scene
+structure and all other tracks must match. The renderer reuses frames whose
+evaluated color is unchanged, copies them into a fresh job and renders every
+affected frame. A mismatched dependency or unsupported edit produces a
+diagnostic. Even for a supported edit, use the same renderer and host. The
+manifest reports the frame IDs rendered and reused on that run.

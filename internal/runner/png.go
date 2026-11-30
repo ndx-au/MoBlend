@@ -3,22 +3,40 @@ package runner
 import (
 	"fmt"
 	"image/png"
+	"io"
 	"os"
 )
 
-func validatePNG(path string, resolution [2]int) error {
-	st, err := os.Stat(path)
+func openRegular(path string) (*os.File, error) {
+	st, err := os.Lstat(path)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if !st.Mode().IsRegular() || st.Size() == 0 {
-		return fmt.Errorf("PNG must be a nonempty regular file")
+	if !st.Mode().IsRegular() {
+		return nil, fmt.Errorf("expected regular file %s", path)
 	}
-	f, err := os.Open(path)
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	stat, err := file.Stat()
+	if err != nil || !os.SameFile(st, stat) {
+		file.Close()
+		return nil, fmt.Errorf("file %s changed while opening", path)
+	}
+	return file, nil
+}
+
+func validatePNG(path string, resolution [2]int) error {
+	f, err := openRegular(path)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
+	return decodePNG(f, resolution)
+}
+
+func decodePNG(f io.ReadSeeker, resolution [2]int) error {
 	config, err := png.DecodeConfig(f)
 	if err != nil {
 		return fmt.Errorf("PNG header: %w", err)

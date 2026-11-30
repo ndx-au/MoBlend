@@ -1,6 +1,7 @@
 package resources
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -9,6 +10,15 @@ import (
 // ApplyScript returns the trusted apply_scene.py template bytes.
 func ApplyScript() ([]byte, error) {
 	return contentFS.ReadFile("templates/apply_scene.py")
+}
+
+// FontSHA256 identifies the exact embedded font consumed by Blender.
+func FontSHA256() (string, error) {
+	data, err := contentFS.ReadFile("fonts/DejaVuSans.ttf")
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(data)), nil
 }
 
 // ExtractFont writes DejaVu Sans into destDir/fonts and returns the ttf path.

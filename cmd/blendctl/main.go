@@ -126,7 +126,7 @@ Usage:
   blendctl doctor [--json] [--blender PATH]
   blendctl guide
   blendctl preview <scene-or-project.json> [--frame N] [--out DIR] [--shot ID] [--blender PATH]
-  blendctl render <scene-or-project.json> [--out DIR] [--shot ID] [--blender PATH] [--timeout DURATION]
+  blendctl render <scene-or-project.json> [--out DIR] [--shot ID] [--blender PATH] [--timeout DURATION] [--resume JOB | --reuse-from JOB]
   blendctl smoke [--out DIR]
 
 Environment:
@@ -396,7 +396,7 @@ func cmdPreview(args []string) error {
 }
 
 func cmdRender(args []string) error {
-	return cmdApply(args, "render", "usage: blendctl render <scene.json> [--out DIR]")
+	return cmdApply(args, "render", "usage: blendctl render <scene.json> [--out DIR] [--resume JOB | --reuse-from JOB]")
 }
 
 func cmdApply(args []string, mode, usage string) error {
@@ -405,6 +405,8 @@ func cmdApply(args []string, mode, usage string) error {
 		flags["--frame"] = true
 	} else {
 		flags["--timeout"] = true
+		flags["--resume"] = true
+		flags["--reuse-from"] = true
 	}
 	options, path, err := parseCommandOptions(args, flags)
 	if err != nil {
@@ -427,6 +429,9 @@ func cmdApply(args []string, mode, usage string) error {
 		if err != nil {
 			return fmt.Errorf("bad --frame %q: expected an integer", frameValue)
 		}
+	}
+	if options["--resume"] != "" && (options["--out"] != "" || options["--reuse-from"] != "") {
+		return fmt.Errorf("--resume cannot be combined with --out or --reuse-from")
 	}
 	lr, err := project.LoadSceneOrProject(path, options["--shot"])
 	if err != nil {
@@ -452,6 +457,9 @@ func cmdApply(args []string, mode, usage string) error {
 		RenderFrame:    frame,
 		FrameSpecified: frameSpecified,
 		Timeout:        timeout,
+		Resume:         options["--resume"],
+		ReuseFrom:      options["--reuse-from"],
+		Progress:       os.Stderr,
 	})
 	if encErr := encodeJSON(res); encErr != nil && err == nil {
 		return encErr

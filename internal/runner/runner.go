@@ -24,6 +24,7 @@ type Options struct {
 	WorkDir   string
 	Timeout   time.Duration
 	Env       []string // optional explicit environment; default is an isolated allowlist
+	JobLock   *os.File // inherited so Blender owns the lock even if the caller dies
 }
 
 // Result captures process outcome.
@@ -69,14 +70,17 @@ func Run(ctx context.Context, opt Options) (Result, error) {
 		defer cancel()
 	}
 
-	return runCommand(ctx, opt.Blender, BuildArgs(opt), opt.WorkDir, opt.Env)
+	return runCommand(ctx, opt.Blender, BuildArgs(opt), opt.WorkDir, opt.Env, opt.JobLock)
 }
 
 // runCommand is the common process/environment/log boundary for version probes
 // and execution. Both must have identical cancellation behavior.
-func runCommand(ctx context.Context, blender string, args []string, workDir string, env []string) (Result, error) {
+func runCommand(ctx context.Context, blender string, args []string, workDir string, env []string, lock *os.File) (Result, error) {
 	cmd := exec.CommandContext(ctx, blender, args...)
 	cmd.Dir = workDir
+	if lock != nil {
+		cmd.ExtraFiles = []*os.File{lock}
+	}
 	configureProcessTree(cmd)
 	cmd.WaitDelay = 2 * time.Second
 	cmd.Env = env

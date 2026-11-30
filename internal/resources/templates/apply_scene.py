@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import struct
 import sys
 from pathlib import Path
@@ -318,7 +319,7 @@ def configure_scene(scene, sc: dict) -> None:
             bg.inputs[0].default_value = srgb_hex_to_linear(sc["world_color"])
 
 
-def write_render_settings(scene, path: Path) -> None:
+def render_settings(scene) -> dict:
     engine = scene.render.engine
     settings = {"engine": engine}
     if engine == "BLENDER_EEVEE":
@@ -327,10 +328,17 @@ def write_render_settings(scene, path: Path) -> None:
         settings["samples"] = scene.eevee.taa_render_samples
         settings["gpu_backend"] = gpu.platform.backend_type_get()
         settings["gpu_renderer"] = gpu.platform.renderer_get()
+        settings["gpu_version"] = gpu.platform.version_get()
     else:
         settings["samples"] = scene.cycles.samples
         settings["device"] = scene.cycles.device
-    path.write_text(json.dumps(settings) + "\n", encoding="utf-8")
+    return settings
+
+
+def write_render_settings(settings: dict, path: Path) -> None:
+    pending = path.with_suffix(".pending")
+    pending.write_text(json.dumps(settings) + "\n", encoding="utf-8")
+    pending.replace(path)
 
 
 def iter_action_fcurves(action, slot=None):
@@ -463,24 +471,42 @@ def main() -> None:
 
     apply_animation(data.get("animation") or [])
 
-    blend_out = job_dir / "scene.blend"
-    bpy.ops.wm.save_as_mainfile(filepath=str(blend_out))
-
     mode = args.get("mode", "preview")
+    if mode == "render":
+        if scene.render.engine == "BLENDER_EEVEE":
+            import gpu
+            gpu.init()
+        settings = render_settings(scene)
+        if "expected_settings" in args and settings != json.loads(args["expected_settings"]):
+            raise RuntimeError("effective Blender render settings changed")
+        stage = Path(args["render_stage"])
+        write_render_settings(settings, stage / "render_settings.json")
+        pending_blend = job_dir / f"{stage.name}.blend"
+        bpy.context.preferences.filepaths.save_version = 0
+        bpy.ops.wm.save_as_mainfile(filepath=str(pending_blend))
+        pending_blend.replace(job_dir / "scene.blend")
+    else:
+        bpy.ops.wm.save_as_mainfile(filepath=str(job_dir / "scene.blend"))
+    blend_out = job_dir / "scene.blend"
     w = int(data["scene"]["resolution"][0])
     h = int(data["scene"]["resolution"][1])
     if mode == "render":
-        frames_dir = job_dir / "frames"
-        frames_dir.mkdir(parents=True, exist_ok=True)
         start = int(data["scene"]["frame_start"])
         end = int(data["scene"]["frame_end"])
+        skip = set(json.loads(args.get("skip_frames", "[]")))
         written = []
         for frame in range(start, end + 1):
+            if frame in skip:
+                continue
             scene.frame_set(frame)
-            png = frames_dir / f"frame_{frame:04d}.png"
-            scene.render.filepath = str(png)
+            png = stage / f"frame_{frame:04d}.png"
+            pending = stage / "frame.pending.png"
+            scene.render.filepath = str(pending)
             bpy.ops.render.render(write_still=True)
-            png_ok(png, w, h)
+            png_ok(pending, w, h)
+            with pending.open("rb") as fp:
+                os.fsync(fp.fileno())
+            pending.replace(png)
             written.append(str(png))
         print(
             "APPLY_OK "
@@ -498,7 +524,7 @@ def main() -> None:
             + json.dumps({"blend": str(blend_out), "png": str(png), "frame": frame, "mode": "preview"})
         )
 
-    write_render_settings(scene, job_dir / "render_settings.json")
+        write_render_settings(render_settings(scene), job_dir / "render_settings.json")
 
 
 if __name__ == "__main__":

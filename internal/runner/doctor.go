@@ -58,7 +58,7 @@ func Doctor(ctx context.Context, blender string) (DoctorReport, error) {
 
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	result, err := runCommand(ctx, path, []string{"--version"}, "", nil)
+	result, err := runCommand(ctx, path, []string{"--version"}, "", nil, nil)
 	if err != nil {
 		rep.ErrorCode = "ENV_BLENDER_UNUSABLE"
 		rep.Message = fmt.Sprintf("blender --version failed: %v", err)

@@ -29,7 +29,11 @@ blendctl guide
 
 Environment: set `MOBLEND_BLENDER` if Blender is not on `PATH`. Supported family: Blender **5.3**.
 
-Set `scene.engine` to `"BLENDER_EEVEE"` to render with EEVEE on a Blender-compatible GPU. Omission selects CPU Cycles. `scene.samples` configures the selected engine in preview and full render. Reopen `scene.blend` to inspect the saved settings and use `manifest.json` and `render_settings.json` to check the settings Blender used. For long renders, set a positive `--timeout` such as `20m`. The default process timeout is five minutes.
+Set `scene.engine` to `"BLENDER_EEVEE"` to render with EEVEE on a Blender-compatible GPU. Omission selects CPU Cycles. `scene.samples` configures the selected engine in preview and full render. Reopen `scene.blend` to inspect the saved settings and use `manifest.json` and `render_settings.json` to check the settings Blender used. For long renders, set a positive `--timeout` such as `20m`. The default Blender process timeout is five minutes. Render prints the job and durable progress paths on stderr when they are ready. Each recorded frame has its dimensions and SHA-256 verified. The complete manifest is published after the full sequence passes verification.
+
+Use `blendctl render scene.json --resume JOB --timeout 20m` to continue an interrupted sequence. Use the same scene or project shot, pack, Blender build and device. The renderer checks existing frame hashes and decodes before reuse. Missing or invalid frames are rendered again. Resume uses the existing job directory and its lock.
+
+Use `blendctl render edited.json --reuse-from JOB --out render/` to start a fresh job after changing one text object's step-interpolated base color track. The original completed job remains available. Other scene settings and animation tracks must agree. The manifest lists rendered and reused frame IDs, and the progress record identifies each reused frame's source job digest. Use a fresh full render for other kinds of edits.
 
 
 ## Declaration essentials

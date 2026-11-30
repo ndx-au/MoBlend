@@ -32,6 +32,7 @@ type renderSettings struct {
 	Device      string `json:"device,omitempty"`
 	GPUBackend  string `json:"gpu_backend,omitempty"`
 	GPURenderer string `json:"gpu_renderer,omitempty"`
+	GPUVersion  string `json:"gpu_version,omitempty"`
 }
 
 func readRenderSettings(outDir string, scene spec.Scene) (renderSettings, error) {
@@ -89,6 +90,9 @@ func WriteSuccessManifest(outDir string, mode string, doc DoctorReport, decl spe
 	if effective.GPURenderer != "" {
 		m.Settings["gpu_renderer"] = effective.GPURenderer
 	}
+	if effective.GPUVersion != "" {
+		m.Settings["gpu_version"] = effective.GPUVersion
+	}
 	if doc.BuildHash != "" {
 		m.Blender["build_hash"] = doc.BuildHash
 	}
@@ -97,7 +101,7 @@ func WriteSuccessManifest(outDir string, mode string, doc DoctorReport, decl spe
 		return err
 	}
 	data = append(data, '\n')
-	return os.WriteFile(filepath.Join(outDir, "manifest.json"), data, 0o644)
+	return writeAtomic(filepath.Join(outDir, "manifest.json"), data)
 }
 
 // WriteFailedMarker writes manifest.failed.json without status complete.
@@ -118,5 +122,5 @@ func WriteFailedMarker(outDir string, code, message string, shot ...string) erro
 		return err
 	}
 	data = append(data, '\n')
-	return os.WriteFile(filepath.Join(outDir, "manifest.failed.json"), data, 0o644)
+	return writeAtomic(filepath.Join(outDir, "manifest.failed.json"), data)
 }
