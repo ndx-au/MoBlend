@@ -8,6 +8,7 @@
   "properties": {
     "schema_version": { "type": "string", "const": "1.0.0" },
     "asset_pack_version": { "type": "string", "const": "0.1.0" },
+    "resources": { "type": "array", "items": { "type": "string", "pattern": "\\S" } },
     "scene": { "$ref": "#/$defs/scene" },
     "camera": { "$ref": "#/$defs/camera" },
     "lights": {
@@ -29,12 +30,14 @@
     }
   },
   "$defs": {
+    "resourceUUID": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
     "worldHDRI": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["asset_id"],
+      "oneOf": [{ "required": ["asset_id"] }, { "required": ["resource_uuid"] }],
       "properties": {
         "asset_id": { "type": "string", "const": "quarry_04_puresky" },
+        "resource_uuid": { "$ref": "#/$defs/resourceUUID" },
         "rotation_deg": { "type": "number", "minimum": -360, "maximum": 360, "default": 0 },
         "strength": { "type": "number", "minimum": 0, "maximum": 16, "default": 1 }
       }
@@ -136,11 +139,13 @@
       "required": ["id", "type"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "type": { "type": "string", "enum": ["text", "form", "asset"] },
+        "type": { "type": "string", "enum": ["text", "form", "asset", "resource"] },
         "location": { "$ref": "#/$defs/vec3" },
         "rotation_euler_deg": { "$ref": "#/$defs/vec3" },
         "scale": { "$ref": "#/$defs/vec3" },
         "material": { "$ref": "#/$defs/material" },
+        "resource_uuid": { "$ref": "#/$defs/resourceUUID" },
+        "material_resource_uuid": { "$ref": "#/$defs/resourceUUID" },
         "text": { "type": "string", "minLength": 1, "maxLength": 256 },
         "form": { "type": "string", "enum": ["cube", "plane", "cylinder", "triangular_prism"] },
         "asset_id": { "type": "string", "minLength": 1 },
@@ -163,6 +168,11 @@
         {
           "if": { "properties": { "type": { "const": "asset" } }, "required": ["type"] },
           "then": { "required": ["asset_id"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "resource" } } },
+          "then": { "required": ["resource_uuid"] },
+          "else": { "not": { "required": ["resource_uuid"] } }
         }
       ]
     },

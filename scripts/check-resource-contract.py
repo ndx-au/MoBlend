@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Compare the installed CLI and its exported Draft 2020-12 resource schemas."""
+
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from jsonschema import Draft202012Validator
+
+cli = Path(sys.argv[1]).resolve()
+kinds = ("scene", "module", "project", "resdef")
+validators = {}
+for kind in kinds:
+    schema = json.loads(subprocess.check_output([cli, "schema", kind]))
+    Draft202012Validator.check_schema(schema)
+    validators[kind] = Draft202012Validator(schema)
+
+MESH = "11111111-1111-4111-8111-111111111111"
+SURFACE = "22222222-2222-4222-8222-222222222222"
+WORLD = "33333333-3333-4333-8333-333333333333"
+UNKNOWN = "44444444-4444-4444-8444-444444444444"
+
+
+def write(path, value):
+    path.write_text(json.dumps(value))
+
+
+def call(*args, success=True, env=None, label=None):
+    result = subprocess.run([cli, *args], capture_output=True, text=True, env=env)
+    if (result.returncode == 0) != success:
+        raise AssertionError(f"{args}: {result.returncode}\n{result.stdout}\n{result.stderr}")
+    print(f"{label or ' '.join(str(arg) for arg in args)} => {result.returncode}")
+    return result.stdout
+
+
+def schema_expect(kind, document, valid):
+    errors = [error.message for error in validators[kind].iter_errors(document)]
+    if bool(errors) == valid:
+        raise AssertionError(f"{kind}: expected valid={valid}, got {errors}: {document}")
+
+
+def parity(kind, path, document, valid, *args):
+    write(path, document)
+    schema_expect(kind, document, valid)
+    call(*args, success=valid)
+
+
+with tempfile.TemporaryDirectory(prefix="moblend-resource-contract-") as temp:
+    work = Path(temp)
+    project = work / "project"
+    project.mkdir()
+    library = work / "library"
+    library.mkdir()
+    roots = []
+    for name, uuid, asset_type, role, fmt in (
+        ("mesh", MESH, "mesh", "primary", "glb"),
+        ("surface", SURFACE, "texture_set", "texture_albedo", "png"),
+        ("world", WORLD, "hdri", "hdri", "hdr"),
+    ):
+        payload = library / f"{name}.{fmt}"
+        data = ("syntax fixture: " + name).encode()
+        payload.write_bytes(data)
+        sidecar = library / f"{name}.res.json"
+        definition = {
+            "resdef_version": "1.0.0", "id": uuid, "kind": "asset",
+            "name": name, "asset_type": asset_type, "files": [{
+                "role": role, "format": fmt, "path": payload.name,
+                "sha256": hashlib.sha256(data).hexdigest(), "size_bytes": len(data),
+            }],
+        }
+        parity("resdef", sidecar, definition, True, "resdef", "validate", sidecar, "--verify-hashes")
+        for key, value in (("path", ""), ("role", None), ("size_bytes", -1), ("size_bytes", None), ("sha256", "malformed"), ("sha256", None)):
+            bad = copy.deepcopy(definition)
+            bad["files"][0][key] = value
+            parity("resdef", sidecar, bad, False, "resdef", "validate", sidecar)
+        write(sidecar, definition)
+        roots.append(f"../library/{sidecar.name}")
+
+    approval = ("--asset-dir", library)
+    scene = {
+        "schema_version": "1.0.0", "asset_pack_version": "0.1.0", "resources": roots,
+        "scene": {"frame_start": 1, "frame_end": 1, "fps": 24, "resolution": [64, 64], "samples": 1,
+                  "world_hdri": {"resource_uuid": WORLD, "strength": 1, "rotation_deg": 15}},
+        "camera": {"id": "camera", "location": [0, -5, 2], "rotation_euler_deg": [75, 0, 0]},
+        "objects": [
+            {"id": "mesh", "type": "resource", "resource_uuid": MESH, "material_resource_uuid": SURFACE},
+            {"id": "copy", "type": "resource", "resource_uuid": MESH},
+        ],
+    }
+    scene_path = project / "scene.json"
+    parity("scene", scene_path, scene, True, "validate", scene_path, "--json", *approval)
+    for pointer, value in (
+        (("resources",), [None]),
+        (("resources",), None),
+        (("resources",), [" "]),
+        (("scene", "world_hdri"), {"asset_id": "quarry_04_puresky", "resource_uuid": WORLD}),
+        (("scene", "world_hdri"), {"resource_uuid": None}),
+        (("objects", 0, "resource_uuid"), "malformed"),
+        (("objects", 0, "material_resource_uuid"), ""),
+    ):
+        bad = copy.deepcopy(scene)
+        field = bad
+        for key in pointer[:-1]:
+            field = field[key]
+        field[pointer[-1]] = value
+        parity("scene", scene_path, bad, False, "validate", scene_path, "--json", *approval)
+    write(scene_path, scene)
+
+    entry = {
+        **{key: scene[key] for key in ("schema_version", "asset_pack_version", "scene", "camera", "objects")},
+        "module_version": "1.0.0", "kind": "entry", "namespace": "left",
+    }
+    sibling = {**copy.deepcopy(entry), "namespace": "right"}
+    left, right = project / "left.json", project / "right.json"
+    write(left, entry)
+    write(right, sibling)
+    manifest = {
+        "project_version": "1.0.0", "kind": "project", "entry": "left", "resources": roots,
+        "modules": [{"id": p, "path": f"{p}.json"} for p in ("left", "right")],
+        "shots": [{"id": p, "entry": p} for p in ("left", "right")],
+    }
+    manifest_path = project / "project.json"
+    all_shots = ("validate", manifest_path, "--json", "--all-shots")
+    parity("project", manifest_path, manifest, True, *all_shots, *approval)
+    for malformed in ("../library", [""], None):
+        parity("project", manifest_path, {**manifest, "resources": malformed}, False, *all_shots, *approval)
+    write(manifest_path, manifest)
+    for shot in ("left", "right"):
+        call("validate", manifest_path, "--json", "--shot", shot, *approval)
+    schema_expect("module", entry, True)
+    bad = copy.deepcopy(sibling)
+    bad["scene"]["world_hdri"]["asset_id"] = "quarry_04_puresky"
+    parity("module", right, bad, False, *all_shots, *approval)
+    bad = copy.deepcopy(sibling)
+    del bad["objects"][0]["resource_uuid"]
+    parity("module", right, bad, False, *all_shots, *approval)
+    write(right, sibling)
+
+    def errors(*args):
+        return json.loads(call(*args, success=False))["diagnostics"]
+
+    missing = {**manifest, "resources": ["missing.res.json"]}
+    write(manifest_path, missing)
+    for selection in (("--all-shots",), ("--shot", "left")):
+        ds = errors("validate", manifest_path, "--json", *selection)
+        assert ds[0]["code"] == "RESDEF_FILE_MISSING" and ds[0]["source"].endswith("missing.res.json")
+    write(manifest_path, manifest)
+    for selection in (("--all-shots",), ("--shot", "left")):
+        ds = errors("validate", manifest_path, "--json", *selection)
+        assert ds[0]["code"] == "RESDEF_PATH_ESCAPE"
+
+    for order in (False, True):
+        bad = copy.deepcopy(sibling)
+        bad["objects"][0]["material_resource_uuid"] = MESH
+        bad["objects"].append({"id": "other", "type": "form", "form": "cube", "material_resource_uuid": MESH})
+        if order:
+            bad["objects"].reverse()
+        write(right, bad)
+        call("validate", manifest_path, "--shot", "left", *approval)
+        ds = errors(*all_shots, *approval)
+        indices = (0, 2)
+        assert {d["pointer"] for d in ds} == {f"/objects/{i}/material_resource_uuid" for i in indices}
+        assert all(d["code"] == "RESDEF_WRONG_TYPE" and d["source"] == "right.json" and "shot right" in d["hint"] for d in ds)
+    bad = copy.deepcopy(sibling)
+    bad["scene"]["world_hdri"]["resource_uuid"] = UNKNOWN
+    write(right, bad)
+    ds = errors(*all_shots, *approval)
+    assert ds[0]["code"] == "RESDEF_UNKNOWN_UUID" and ds[0]["pointer"] == "/scene/world_hdri/resource_uuid"
+    write(right, sibling)
+
+    payload = library / "surface.png"
+    good = payload.read_bytes()
+    payload.write_bytes(b"x" + good[1:])
+    ds = errors(*all_shots, *approval)
+    assert ds[0]["code"] == "RESDEF_SHA256_MISMATCH" and ds[0]["pointer"] == "/files/0/sha256"
+    assert ds[0]["source"].endswith("surface.res.json")
+    sentinel = work / "sentinel"
+    blender = work / "blender"
+    blender.write_text(f"#!/bin/sh\ntouch '{sentinel}'\nexit 1\n")
+    blender.chmod(0o755)
+    for mode in ("preview", "render"):
+        call(mode, manifest_path, "--shot", "left", "--blender", blender, *approval,
+             success=False, env={**os.environ, "MOBLEND_BLENDER": str(blender)})
+    assert not sentinel.exists()
+    payload.write_bytes(good)
+
+    relocated = work / "relocated"
+    relocated.mkdir()
+    shutil.copytree(project, relocated / "project")
+    shutil.copytree(library, relocated / "library")
+    def compile_data(base, output):
+        lines = call("compile", base / "project/project.json", "--shot", "left",
+                     "--asset-dir", base / "library", "--out", output).splitlines()
+        data_path = next(Path(line.removeprefix("wrote ")) for line in lines if line.endswith("/scene_data.json"))
+        return data_path.read_bytes()
+
+    compiled = compile_data(work, work / "compile")
+    assert compiled == compile_data(relocated, relocated / "compile")
+    changed = copy.deepcopy(entry)
+    changed["scene"]["world_hdri"]["rotation_deg"] += 1
+    write(relocated / "project/left.json", changed)
+    assert compiled != compile_data(relocated, relocated / "changed")
+    print("resource contract, per-shot diagnostics, pre-Blender rejection and deterministic relocation passed")

@@ -40,20 +40,34 @@
     },
     "camera": { "type": "object" },
     "lights": { "type": "array", "maxItems": 8 },
-    "objects": { "type": "array", "maxItems": 32 },
+    "objects": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/objectResourceBinding" } },
     "groups": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/group" } },
     "animation": { "type": "array", "maxItems": 64 }
   },
   "$defs": {
+    "resourceUUID": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
     "worldHDRI": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["asset_id"],
+      "oneOf": [{ "required": ["asset_id"] }, { "required": ["resource_uuid"] }],
       "properties": {
         "asset_id": { "type": "string", "const": "quarry_04_puresky" },
+        "resource_uuid": { "$ref": "#/$defs/resourceUUID" },
         "rotation_deg": { "type": "number", "minimum": -360, "maximum": 360, "default": 0 },
         "strength": { "type": "number", "minimum": 0, "maximum": 16, "default": 1 }
       }
+    },
+    "objectResourceBinding": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "type": { "enum": ["text", "form", "asset", "resource"] },
+        "resource_uuid": { "$ref": "#/$defs/resourceUUID" },
+        "material_resource_uuid": { "$ref": "#/$defs/resourceUUID" }
+      },
+      "if": { "properties": { "type": { "const": "resource" } } },
+      "then": { "required": ["resource_uuid"] },
+      "else": { "not": { "required": ["resource_uuid"] } }
     },
     "group": {
       "type": "object",

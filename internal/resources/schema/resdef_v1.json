@@ -84,14 +84,15 @@
       }
     },
     "files": {
+      "description": "Local payloads relative to this sidecar. Author a size and SHA-256 for every payload used by a scene.",
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["role", "format", "path"],
         "properties": {
-          "role": { "type": "string", "minLength": 1 },
-          "format": { "type": "string", "minLength": 1 },
+          "role": { "type": "string", "minLength": 1, "description": "Scene bindings use primary for Blender and glTF assets, texture_albedo/roughness/metallic/normal for image maps, and hdri or primary for environment images. Other roles may describe companion files." },
+          "format": { "type": "string", "minLength": 1, "description": "Object primary files use blend, glb or gltf. A Blender material primary uses blend. Image payloads use Blender-readable formats." },
           "path": { "type": "string", "minLength": 1 },
           "sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
           "size_bytes": { "type": "integer", "minimum": 0 }
@@ -143,5 +144,10 @@
     "agent_notes": { "type": "string", "maxLength": 4096 },
     "extensions": { "type": "object", "additionalProperties": true },
     "extras": { "type": "object", "additionalProperties": true }
+  },
+  "if": { "properties": { "kind": { "const": "asset" } } },
+  "then": {
+    "required": ["asset_type", "files"],
+    "properties": { "files": { "minItems": 1 } }
   }
 }

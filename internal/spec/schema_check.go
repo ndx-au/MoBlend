@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"regexp"
 	"strconv"
+	"strings"
 
 	"github.com/ndx-au/MoBlend/internal/diag"
 )
@@ -18,6 +20,9 @@ func checkDeclarationJSON(raw map[string]json.RawMessage) error {
 	requireKeys(&errs, raw, "", []string{
 		"schema_version", "asset_pack_version", "scene", "camera", "objects",
 	})
+	if v, ok := raw["resources"]; ok {
+		errs = append(errs, CheckResourceRootsJSON(v)...)
+	}
 	if v, ok := raw["scene"]; ok {
 		checkSceneJSON(&errs, v, "/scene")
 	}
@@ -40,6 +45,36 @@ func checkDeclarationJSON(raw map[string]json.RawMessage) error {
 		return errs
 	}
 	return nil
+}
+
+// CheckResourceRootsJSON checks the shared scene and manifest resource-root field.
+func CheckResourceRootsJSON(raw json.RawMessage) diag.ErrorList {
+	var errs diag.ErrorList
+	items, ok := decodeArray(&errs, raw, "/resources")
+	if !ok {
+		return errs
+	}
+	for i, value := range items {
+		var path string
+		if json.Unmarshal(value, &path) != nil || strings.TrimSpace(path) == "" {
+			errs = append(errs, diag.Diagnostic{
+				Code: "SPEC_SCHEMA", Stage: "schema", Pointer: fmt.Sprintf("/resources/%d", i),
+				Message: "resource root must be a nonblank path string",
+			})
+		}
+	}
+	return errs
+}
+
+var resourceUUIDPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+
+func checkResourceUUID(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
+	var id string
+	if json.Unmarshal(raw, &id) != nil || !resourceUUIDPattern.MatchString(id) {
+		*errs = append(*errs, diag.Diagnostic{
+			Code: "SPEC_SCHEMA", Stage: "schema", Pointer: ptr, Message: "expected a UUID string",
+		})
+	}
 }
 
 // CheckModuleJSON validates the scene/camera/lights/objects/animation sections
@@ -114,8 +149,23 @@ func checkSceneJSON(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
 		if hdri, ok := decodeObject(errs, v, ptr); ok {
 			_, hasAsset := hdri["asset_id"]
 			_, hasRes := hdri["resource_uuid"]
-			if !hasAsset && !hasRes {
-				requireKeys(errs, hdri, ptr, []string{"asset_id"})
+			if hasAsset == hasRes {
+				*errs = append(*errs, diag.Diagnostic{
+					Code: "SPEC_SCHEMA", Stage: "schema", Pointer: ptr,
+					Message: "choose exactly one of asset_id and resource_uuid",
+				})
+			}
+			if hasRes {
+				checkResourceUUID(errs, hdri["resource_uuid"], ptr+"/resource_uuid")
+			}
+			if hasAsset {
+				var id string
+				if json.Unmarshal(hdri["asset_id"], &id) != nil || id == "" {
+					*errs = append(*errs, diag.Diagnostic{
+						Code: "SPEC_SCHEMA", Stage: "schema", Pointer: ptr + "/asset_id",
+						Message: "expected a nonempty catalogue asset ID string",
+					})
+				}
 			}
 			for _, field := range []string{"rotation_deg", "strength"} {
 				if v, ok := hdri[field]; ok {
@@ -208,6 +258,23 @@ func checkObjectsJSON(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
 			continue
 		}
 		requireKeys(errs, obj, op, []string{"id", "type"})
+		var objectType string
+		_ = json.Unmarshal(obj["type"], &objectType)
+		if objectType == "resource" {
+			requireKeys(errs, obj, op, []string{"resource_uuid"})
+		}
+		if v, ok := obj["resource_uuid"]; ok {
+			checkResourceUUID(errs, v, op+"/resource_uuid")
+			if objectType != "resource" {
+				*errs = append(*errs, diag.Diagnostic{
+					Code: "SPEC_SCHEMA", Stage: "schema", Pointer: op + "/resource_uuid",
+					Message: "resource_uuid requires object type resource",
+				})
+			}
+		}
+		if v, ok := obj["material_resource_uuid"]; ok {
+			checkResourceUUID(errs, v, op+"/material_resource_uuid")
+		}
 		if v, ok := obj["location"]; ok {
 			checkVec3(errs, v, op+"/location")
 		}

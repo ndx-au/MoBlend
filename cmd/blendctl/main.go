@@ -137,16 +137,20 @@ func usage() {
 Usage:
   blendctl version
   blendctl pack-sha256
-  blendctl schema [scene|project|module] [--json]
+  blendctl schema [scene|project|module|resdef] [--json]
   blendctl assets list [--json]
   blendctl assets describe <asset-id> [--json]
-  blendctl validate <scene-or-project.json> [--json] [--shot ID | --all-shots]
-  blendctl compile <scene-or-project.json> --out DIR [--shot ID]
+  blendctl validate <scene-or-project.json> [--json] [--shot ID | --all-shots] [--asset-dir DIR]...
+  blendctl compile <scene-or-project.json> --out DIR [--shot ID] [--asset-dir DIR]...
+  blendctl resdef validate RESOURCE.res.json [--verify-hashes] [--asset-dir DIR]... [--json]
+  blendctl resdef inspect RESOURCE.res.json [--asset-dir DIR]... [--json]
+  blendctl resdef index DIR [--json]
+  blendctl resdef init PAYLOAD [--out RESOURCE.res.json] [--no-probe]
   blendctl inspect <project.json> [--json]
   blendctl doctor [--json] [--blender PATH]
   blendctl guide
-  blendctl preview <scene-or-project.json> [--frame N] [--out DIR] [--shot ID] [--blender PATH]
-  blendctl render <scene-or-project.json> [--out DIR] [--shot ID] [--blender PATH] [--timeout DURATION] [--resume JOB | --reuse-from JOB]
+  blendctl preview <scene-or-project.json> [--frame N] [--out DIR] [--shot ID] [--blender PATH] [--asset-dir DIR]...
+  blendctl render <scene-or-project.json> [--out DIR] [--shot ID] [--blender PATH] [--timeout DURATION] [--resume JOB | --reuse-from JOB] [--asset-dir DIR]...
   blendctl export JOB --out MOVIE.mp4
   blendctl storage MOVIE --project DIR [--output DIR] [--job JOB | --frames-dir DIR]
   blendctl prune MOVIE --project DIR [--output DIR] [--job JOB]
@@ -154,7 +158,8 @@ Usage:
   blendctl smoke [--out DIR]
 
 Environment:
-  MOBLEND_BLENDER   absolute path to Blender (else BLENDER, else PATH)
+  MOBLEND_BLENDER     absolute path to Blender (else BLENDER, else PATH)
+  MOBLEND_ASSET_DIRS  additional approved library directories (colon-separated on Linux)
 
 validate / schema / assets / compile / guide never launch Blender.
 `)
@@ -286,22 +291,11 @@ func cmdValidate(args []string) error {
 		return fmt.Errorf("--shot and --all-shots are mutually exclusive")
 	}
 	if hasFlag(args, "--all-shots") {
-		return cmdValidateAllShots(path, wantJSON)
+		return cmdValidateAllShots(path, wantJSON, assetDirs)
 	}
 	lr, err := project.LoadSceneOrProjectWithAssetDirs(path, shot, assetDirs)
 	if err != nil {
-		elist, ok := err.(diag.ErrorList)
-		if !ok {
-			elist = diag.ErrorList{{Code: "SPEC_JSON", Stage: "parse", Message: err.Error()}}
-		}
-		if wantJSON {
-			_ = encodeJSON(map[string]any{"ok": false, "diagnostics": elist})
-		} else {
-			for _, d := range elist {
-				fmt.Fprintln(os.Stderr, d.Error())
-			}
-		}
-		return err
+		return reportValidationError(err, wantJSON)
 	}
 	if wantJSON {
 		return encodeJSON(map[string]any{
@@ -318,15 +312,33 @@ func cmdValidate(args []string) error {
 	return nil
 }
 
-func cmdValidateAllShots(path string, wantJSON bool) error {
+func reportValidationError(err error, wantJSON bool) error {
+	list, ok := err.(diag.ErrorList)
+	if !ok {
+		list = diag.ErrorList{{Code: "SPEC_JSON", Stage: "parse", Message: err.Error()}}
+	}
+	if wantJSON {
+		_ = encodeJSON(map[string]any{"ok": false, "diagnostics": list})
+	} else {
+		for _, d := range list {
+			fmt.Fprintln(os.Stderr, d.Error())
+		}
+	}
+	return err
+}
+
+func cmdValidateAllShots(path string, wantJSON bool, assetDirs []string) error {
 	shots, err := project.ListShots(path)
 	if err != nil {
-		return err
+		return reportValidationError(err, wantJSON)
 	}
 	if len(shots) == 0 {
 		args := []string{path}
 		if wantJSON {
 			args = append(args, "--json")
+		}
+		for _, dir := range assetDirs {
+			args = append(args, "--asset-dir", dir)
 		}
 		return cmdValidate(args)
 	}
@@ -337,7 +349,7 @@ func cmdValidateAllShots(path string, wantJSON bool) error {
 	budgets := make([]shotBudget, 0, len(shots))
 	var all diag.ErrorList
 	for _, s := range shots {
-		resolved, err := project.LoadAndResolveShot(path, s.ID)
+		resolved, err := project.LoadSceneOrProjectWithAssetDirs(path, s.ID, assetDirs)
 		if err != nil {
 			if el, ok := err.(diag.ErrorList); ok {
 				for i := range el {
@@ -362,14 +374,7 @@ func cmdValidateAllShots(path string, wantJSON bool) error {
 		}
 	}
 	if len(all) > 0 {
-		if wantJSON {
-			_ = encodeJSON(map[string]any{"ok": false, "diagnostics": all})
-		} else {
-			for _, d := range all {
-				fmt.Fprintln(os.Stderr, d.Error())
-			}
-		}
-		return all
+		return reportValidationError(all, wantJSON)
 	}
 	if wantJSON {
 		return encodeJSON(map[string]any{"ok": true, "shots": len(shots), "shot_budgets": budgets})

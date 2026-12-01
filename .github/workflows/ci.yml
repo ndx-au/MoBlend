@@ -26,6 +26,13 @@ jobs:
         # Blender is not installed on the default runner; integration
         # cases Skip when blender is missing. Local/dev and linux-qualify run with Blender.
 
+      - name: compare resource schemas with the CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-jsonschema
+          go build -o "$RUNNER_TEMP/blendctl" ./cmd/blendctl
+          /usr/bin/python3 scripts/check-resource-contract.py "$RUNNER_TEMP/blendctl"
+
   linux-qualify:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on:

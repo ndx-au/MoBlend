@@ -53,7 +53,7 @@ func LoadSceneOrProjectWithAssetDirs(path, shot string, extraAssetDirs []string)
 		}
 		res, err := validate.ParseAndValidate(data)
 		if err != nil {
-			return LoadResult{}, err
+			return LoadResult{}, withSource(err, filepath.Base(path))
 		}
 		abs, err := filepath.Abs(path)
 		if err != nil {
@@ -61,7 +61,7 @@ func LoadSceneOrProjectWithAssetDirs(path, shot string, extraAssetDirs []string)
 		}
 		rmap, err := validate.ResolveDeclarationResources(&res.Decl, filepath.Dir(abs), allowedExtra)
 		if err != nil {
-			return LoadResult{}, err
+			return LoadResult{}, withSource(err, filepath.Base(path))
 		}
 		return LoadResult{Decl: res.Decl, ResourceMap: rmap, IsProject: false}, nil
 	}
@@ -75,7 +75,12 @@ func LoadSceneOrProjectWithAssetDirs(path, shot string, extraAssetDirs []string)
 	}
 	rmap, err := validate.ResolveDeclarationResources(&resolved.Decl, resolved.RootDir, allowedExtra)
 	if err != nil {
-		return LoadResult{}, err
+		if ds, ok := err.(diag.ErrorList); ok {
+			for i := range ds {
+				ds[i] = annotateSource(ds[i], resolved.SourceMap, resolved.Decl)
+			}
+		}
+		return LoadResult{}, withSource(err, filepath.Base(path))
 	}
 	sm := resolved.SourceMap
 	selected := shot

@@ -70,6 +70,15 @@ func resolveProjectSnapshot(abs string, data []byte, shotID string, allListed bo
 	if err := strictDecode(data, &man); err != nil {
 		return Resolved{}, withSource(err, rel(root, abs))
 	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return Resolved{}, err
+	}
+	if roots, ok := fields["resources"]; ok {
+		if ds := spec.CheckResourceRootsJSON(roots); len(ds) > 0 {
+			return Resolved{}, withSource(ds, rel(root, abs))
+		}
+	}
 	if man.Kind != "project" {
 		return Resolved{}, diag.ErrorList{{Code: "PROJ_KIND", Stage: "schema", Source: rel(root, abs), Pointer: "/kind", Message: "expected kind project"}}
 	}

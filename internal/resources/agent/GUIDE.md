@@ -1,6 +1,6 @@
 # MoBlend agent guide (v1)
 
-Local-only authoring. There is **no RAG**, embeddings, or remote retrieval. Use exact asset IDs from `blendctl assets list`.
+Local-only authoring. There is **no RAG**, embeddings, or remote retrieval. Use exact catalogue asset IDs from `blendctl assets list` or UUIDs from prepared local sidecars.
 
 ## Product
 
@@ -13,6 +13,7 @@ blendctl doctor
 blendctl schema
 blendctl schema project
 blendctl schema module
+blendctl schema resdef
 blendctl assets list
 blendctl assets describe base_cube
 blendctl assets describe column_chart
@@ -54,6 +55,44 @@ At every video handoff, including external encodes, measure the project with `bl
 - **Title framing:** for front-facing title cards use text `rotation_euler_deg: [90,0,0]`, camera looking along +Y (e.g. location `[0,-7.5,1]`, rotation `[90,0,0]`, focal ~40). Too-close cameras crop letters. Copy `testdata/compile/title_small.json` as a starting plate.
 - **Pedestal:** derive exact contact from `plinth_top_z + 0.5 * product.scale.z` (see worked placement below); pull the camera back so the product and plinth are fully in frame.
 - **Charts:** bar heights/`bar_count` bind to Geometry Nodes; mesh tint from `material.base_color` on GN instances may not read as solid colour in preview (known limitation — treat values/count as the structural oracle). Use a straight-on, near-level camera (`z_rot = 0`, pitch `82..88°`) to preserve a common apparent baseline.
+
+## Bind prepared local resources
+
+Use `blendctl schema scene`, `blendctl schema module`, `blendctl schema project` and `blendctl schema resdef` to check JSON shape. Use `blendctl resdef inspect path.res.json --json` to find UUIDs, asset types and payload roles. `blendctl resdef validate path.res.json --verify-hashes` verifies the inputs in the prepared library. Scene and project validation checks recorded payload hashes before starting Blender.
+
+- Put a `resources` array in the standalone scene or the project manifest. Paths such as `assets/model.res.json` are relative to that document. For a modular project, declare roots in the manifest and put bindings in the appropriate module or entry.
+- Inside a sidecar, `files[].path` is relative to the sidecar itself. For example, `assets/model.res.json` can use `payload/model.glb`. Keep glTF companions at the relative paths the model expects and declare each companion in the sidecar. Pin each file's SHA-256 and size.
+- To use a library beside the project, declare paths like `../library/model.res.json` and pass `--asset-dir ../library` to validation, compile and preview/render. Repeat the flag for multiple approved roots. `MOBLEND_ASSET_DIRS` accepts a list of approved directories separated by colons on Linux. Payloads and sidecars must resolve within the project directory or an approved root.
+- Object placement uses `"type":"resource"` and `resource_uuid` from a `mesh` or `collection` sidecar. Use a `primary` file with format `blend`, `glb` or `gltf`. For Blender libraries, specify the datablock type and name under `bindings.blender`.
+- Material assignment uses `material_resource_uuid` on a mesh with usable UVs for image maps. A `material` sidecar can supply a `primary` Blender library and named material. A `texture_set` sidecar can supply Blender-readable image files such as PNG, JPEG or EXR under `texture_albedo`, `texture_roughness`, `texture_metallic` and `texture_normal`. Use OpenGL normal maps. If an object supplies both material fields, the UUID assignment takes priority.
+- Environment lighting uses `scene.world_hdri.resource_uuid` from an `hdri` sidecar with an `hdri` or `primary` file, commonly HDR or EXR. Choose exactly one of `resource_uuid` and the bundled map's `asset_id` in `world_hdri`. Rotation and strength work with either source.
+
+This example builds a one-frame scene from three prepared sidecars in a sibling library. Run it from the project directory with jq installed. In this example the library contains a UV-mapped model, an image texture set and an HDR environment. Adjust placement and framing for the selected model.
+
+```bash
+library=../library
+model="$library/model.res.json"
+surface="$library/surface.res.json"
+sky="$library/sky.res.json"
+for sidecar in "$model" "$surface" "$sky"; do
+  blendctl resdef validate "$sidecar" --verify-hashes --asset-dir "$library" || exit
+done
+jq -n --arg model "$model" --arg surface "$surface" --arg sky "$sky" \
+  --arg model_id "$(jq -er .id "$model")" \
+  --arg surface_id "$(jq -er .id "$surface")" \
+  --arg sky_id "$(jq -er .id "$sky")" '{
+    schema_version:"1.0.0", asset_pack_version:"0.1.0",
+    resources:[$model,$surface,$sky],
+    scene:{frame_start:1,frame_end:1,fps:24,resolution:[640,360],samples:16,
+           world_hdri:{resource_uuid:$sky_id,rotation_deg:35,strength:1}},
+    camera:{id:"camera",location:[0,-4,1],rotation_euler_deg:[80,0,0],focal_length_mm:45},
+    objects:[{id:"model",type:"resource",resource_uuid:$model_id,material_resource_uuid:$surface_id}]
+  }' > scene.json
+blendctl validate scene.json --asset-dir "$library" --json
+blendctl preview scene.json --asset-dir "$library" --frame 1 --out preview/
+```
+
+Prepare the library before working offline. Validation, compile and render read the prepared files locally.
 
 ## Placement, contact, and framing
 
@@ -153,11 +192,11 @@ Machine diagnostics go to stdout with `--json`. Project diagnostics include `sou
 
 ## Unsupported in v1 (do not invent fallbacks)
 
-- Arbitrary Python / bpy paths / user `.blend` loading
+- Arbitrary Python / bpy paths / undeclared Blender library loads
 - RAG / fuzzy asset search / marketplace downloads
 - Physics, rigs, Grease Pencil authoring, custom node graphs
 - Audio, multi-shot movie assembly, MCP server, GUI
-- Multiple cameras, nested groups, arbitrary environment files
+- Multiple cameras, nested groups, undeclared environment files
 - Parameterized module instances, remote imports, incremental build cache
 
 ## Repair loop

@@ -313,6 +313,17 @@ func DecodeAndValidate(data []byte, source string) (Resdef, error) {
 			Message: err.Error(),
 		}}
 	}
+	if err := dec.Decode(new(any)); err != io.EOF {
+		return Resdef{}, diag.ErrorList{{
+			Code: "RESDEF_SCHEMA", Stage: "schema", Source: source, Message: "expected one resource definition",
+		}}
+	}
+	var fields struct {
+		Files []map[string]json.RawMessage `json:"files"`
+	}
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return Resdef{}, err
+	}
 	var errs diag.ErrorList
 	if doc.ResdefVersion != Version {
 		errs = append(errs, diag.Diagnostic{
@@ -364,7 +375,13 @@ func DecodeAndValidate(data []byte, source string) (Resdef, error) {
 				Message: "file entry requires role, format, and path",
 			})
 		}
-		if f.SHA256 != "" && !sha256Re.MatchString(f.SHA256) {
+		if f.SizeBytes < 0 || string(fields.Files[i]["size_bytes"]) == "null" {
+			errs = append(errs, diag.Diagnostic{
+				Code: "RESDEF_SIZE", Stage: "schema", Source: source, Pointer: fp + "/size_bytes",
+				Message: "size_bytes must be nonnegative",
+			})
+		}
+		if _, present := fields.Files[i]["sha256"]; present && !sha256Re.MatchString(f.SHA256) {
 			errs = append(errs, diag.Diagnostic{
 				Code: "RESDEF_SHA256", Stage: "schema", Source: source, Pointer: fp + "/sha256",
 				Message: "sha256 must be 64 hex characters",
