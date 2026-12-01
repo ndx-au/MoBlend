@@ -199,6 +199,12 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 
 **Gate.** A fresh author using only the package and prepared sidecars can select, declare and validate all three bindings. Run valid and malformed declarations against the exported schemas for syntax and the CLI for syntax and semantics. Compare selected-shot and all-shot results on the same project. A missing root, wrong-role UUID reused in two fields, damaged companion or unapproved external directory must fail at the relevant field or file before Blender. Passing an approved intact library must succeed in both modes. Relocation must preserve canonical compiled bytes.
 
+| Workslice | Depends on | Acceptance scope |
+|---|---|---|
+| [P11-S01](https://github.com/ndx-au/MoBlend/issues/44) · Validate every resource binding in selected-shot and all-shot workflows | P10-S03 | Selected/all-shot parity, per-use diagnostics, root approval and canonical relocation. |
+| [P11-S02](https://github.com/ndx-au/MoBlend/issues/45) · Publish the complete installed resource authoring contract | P11-S01 | Four exported schemas, syntax parity, installed help and an offline guide. |
+| [P11-S03](https://github.com/ndx-au/MoBlend/issues/46) · Independently qualify packaged resource authoring and validation | P11-S01, P11-S02 | Fresh-author exercise and independent package replay with known-bad controls. |
+
 ### P12 — Deliver a textured swatch and reusable, editable models
 
 **Entry and scope.** P11 qualifies the binding contract. Give the native two-unit plane a deterministic unit-square UV map. Document UV support for other targets and diagnose known incompatible assignments. Qualify named Blender datablocks and repeated GLB placements, including what happens when the imported model has several meshes.
