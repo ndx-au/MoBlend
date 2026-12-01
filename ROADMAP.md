@@ -220,6 +220,8 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 | [P12-S03](https://github.com/ndx-au/MoBlend/issues/50) · Qualify reusable GLB placement and multi-mesh import behavior | P11-S01 | Repeated avocado placements, bounded multi-mesh behavior and glTF swatch regression. |
 | [P12-S04](https://github.com/ndx-au/MoBlend/issues/51) · Independently qualify packaged textured swatches and reusable models | P11-S03, P12-S01, P12-S02, P12-S03 | Extracted-package replay, offline relocation and known-bad controls. |
 
+**Independent candidate evidence.** P12 passed its technical package replay on 2026-12-01 with no P12 findings. The formal gate remains open pending P11-S03. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/c3e7cb03095b862e94269ecdd1f6810853a41d8a/p12/results/pass1/gate-report.md) · [Gate status](https://github.com/ndx-au/MoBlend/issues/51#issuecomment-7301533570)
+
 ### P13 — Select and prepare a verified local library
 
 **Entry and scope.** P11 defines the file roles used for preparation. Build root-scoped discovery on the graph inspector and keep directory enumeration for loose assets. Add explicit preparation from direct HTTPS per-file locations, including companions. Show the plan and byte total, verify size and hash before publishing a file, and preserve UUIDs and authored provenance on refresh. Keep network access confined to preparation.
