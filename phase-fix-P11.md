@@ -1,42 +1,41 @@
 # Phase Fix Ledger — P11
 
 - **Phase:** P11 — Author and validate the same bindings across CLI entry points
-- **Pass:** 1
-- **Reviewed UTC:** 2026-12-01T04:36:00Z
-- **Reviewed revision:** `68dca3daf543973e1bc4fee2718f97d91f46bff6` (`main`)
+- **Pass:** 2
+- **Reviewed UTC:** 2026-12-01T04:47:01Z
+- **Reviewed revision:** `8a49b046ce59ed51d70c2bbbec27d3964affc0f8` (`main`)
 - **Verdict:** NEEDS_FIXES
-- **Summary:** 2 open · 0 verified fixed · 0 regressed
+- **Summary:** 1 open · 2 verified fixed · 0 regressed
 
-[Independent archive replay, commands and report](https://github.com/ndx-au/MoBlend-tests/blob/2ac0f504d9deb27b7db633f093a2eec7c0c756e6/p11/results/pass1/gate-report.md)
+[Independent archive replay, commands and report](https://github.com/ndx-au/MoBlend-tests/blob/95c31ec9751d6355eb4bbcd86d53ed56e5bd08b3/p11/results/pass2/gate-report.md)
 
 ## Slice audit
 
 | Slice | Issue | GitHub state | Tested revision | Status |
 | --- | --- | --- | --- | --- |
-| P11-S01 | [#44](https://github.com/ndx-au/MoBlend/issues/44) | OPEN | `68dca3d` | FAIL · F01 |
-| P11-S02 | [#45](https://github.com/ndx-au/MoBlend/issues/45) | OPEN | `68dca3d` | FAIL · F02 |
-| P11-S03 | [#46](https://github.com/ndx-au/MoBlend/issues/46) | OPEN | `68dca3d` | Gate pending |
+| P11-S01 | [#44](https://github.com/ndx-au/MoBlend/issues/44) | CLOSED | `8a49b04` | PASS · F01 verified fixed |
+| P11-S02 | [#45](https://github.com/ndx-au/MoBlend/issues/45) | OPEN | `8a49b04` | FAIL · F02 verified fixed, F03 open |
+| P11-S03 | [#46](https://github.com/ndx-au/MoBlend/issues/46) | OPEN | `8a49b04` | Gate pending |
 
 ## Open findings
 
-- [ ] **F01** (Major) · **Slice** P11-S01 (#44) · `internal/validate/resources.go`
-  - **First seen / last checked** Pass 1 (`68dca3d`).
-  - **Defect** The UUID binding validator checks asset type but allows an object without a primary file or with an unsupported primary format. A texture set containing only a role the renderer ignores also passed validation.
-  - **Reproduce** In a disposable copy of the prepared 009 avocado sidecar change its only file's role `primary` to `companion`, then separately change format `glb` to `png`. Keep the UUID and pinned payload. Run `blendctl validate SCENE --json --asset-dir LIBRARY` and `blendctl preview SCENE --asset-dir LIBRARY --out OUT`.
-  - **Expected and observed** Both cases should be rejected before Blender at the relevant binding or payload. Standalone, selected shots and all-shots all returned 0. Preview launched Blender and ended with `missing primary file` or `unsupported object format png`.
-  - **Required to close** Enforce supported role and format requirements for scene bindings, preserving valid companion metadata and existing supported alternatives. Replay both mutations across standalone, selected and all-shot validation, and require a launch sentinel to remain untouched for invalid preview and render. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/44#issuecomment-7300929148)
-- [ ] **F02** (Major) · **Slice** P11-S02 (#45) · `internal/resdef/resolve.go`
-  - **First seen / last checked** Pass 1 (`68dca3d`).
-  - **Defect** Explicit empty child UUID passes CLI while exported schema rejects it.
-  - **Reproduce** Put `"children":[{"uuid":"","path":"brick.res.json"}]` in an otherwise valid pack next to the prepared brick sidecar. Run `blendctl resdef validate PACK --verify-hashes` and the Draft 2020-12 validator against `blendctl schema resdef`.
-  - **Expected and observed** Both should reject the malformed explicit UUID. Schema did, CLI exited 0 with `OK (2 resource node(s))`. Omitting the UUID legitimately passed both.
-  - **Required to close** Validate explicit child UUID values while preserving omission. Test malformed explicit values and omission in the installed parity corpus. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7300929119)
+- [ ] **F03** (Major) · **Slice** P11-S02 (#45) · `internal/resdef/resolve.go`
+  - **First seen / last checked** Pass 2 (`8a49b04`).
+  - **Defect** Runtime resource syntax validation accepts malformed records rejected by the installed schema.
+  - **Reproduce** Run `python3 boundary.py EXTRACTED_BLENDCTL PREPARED_FIXTURE_ROOT` from the [independent replay directory](https://github.com/ndx-au/MoBlend-tests/blob/95c31ec9751d6355eb4bbcd86d53ed56e5bd08b3/p11/results/pass2/gate-report.md). The script copies the pinned brick payloads and compares the exported Draft 2020-12 resource schema with `blendctl resdef validate INPUT --verify-hashes`.
+  - **Expected and observed** Both validators should reject explicit null containers, invalid spatial dimensions and illegal enum values. The schema rejects a pack with `children: null`, a sidecar with `provenance: null` or `spatial.dimensions_m: [1,2]`, and a pack with `asset_type: "invalid"`. The CLI exited 0 on all four. Correctly typed positive controls still pass.
+  - **Required to close** Align CLI syntax with the published resource schema and retain valid omitted/default shapes. Cover the four known-bad controls alongside valid graph and scene binding workflows. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7301084682)
+
+## Verified fixed (awaiting full phase clearance)
+
+- [x] **F01** · First seen Pass 1 (`68dca3d`), verified Pass 2 (`8a49b04`). Missing primary file, unsupported primary format and ignored-only textures fail with `RESDEF_BINDING_PAYLOAD`. Preview and render reject seeded object controls before Blender. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/44#issuecomment-7301083518)
+- [x] **F02** · First seen Pass 1 (`68dca3d`), verified Pass 2 (`8a49b04`). Empty, null and malformed explicit child UUID values fail both validators. Omission and a valid explicit UUID pass both. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7301084682)
 
 ## Exit gate and known-bad controls
 
 | Gate | Passing checks | Known-bad controls | Result |
 | --- | --- | --- | --- |
-| Fresh author | Two stool placements, brick texture and studio HDRI using package and sidecars only | Unapproved root rejected. Strength zero yielded a nearly black image | PASS |
-| Schema | Four exported schemas, valid standalone and modular inputs, shipped parity corpus | Conflicting world selectors, malformed resource UUID, missing module UUID, null file format and malformed root rejected. Empty child UUID accepted in CLI | FAIL |
-| Binding semantics | Selected and all-shot approvals, valid sibling unaffected | Missing root, wrong-role UUID, changed companion and disallowed library failed. Missing primary role and wrong format got through | FAIL |
-| Canonical relocation | Equivalent emitted bytes identical | Changed rotation differed | PASS |
+| Fresh author | Isolated pass 1 author input revalidated and rendered on the new archive | Original unapproved-root regression rejected | PASS |
+| Syntax parity | Four exported schemas and shipped corpus, including the explicit UUID boundary | Four malformed resource records still accepted by CLI (F03) | FAIL |
+| Binding semantics | Approved roots pass with unaffected sibling | Missing root, wrong role, damaged companion, invalid primary and unsupported roots fail with sentinel untouched | PASS |
+| Canonical relocation | Equivalent compiled bytes identical | Changed world rotation differs | PASS |
