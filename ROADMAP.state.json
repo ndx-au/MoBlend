@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-12-01T04:17:29+00:00",
-  "roadmap_sha256": "3354029840f3dd6c4d618c4c272cf26488cda3bceaa57a05a2e34a1d14bb725a",
+  "reconciled_at": "2026-12-01T04:23:01+00:00",
+  "roadmap_sha256": "7823e8ddf6c97e3ceb6cd6896a75ca0c9e75ddf14af4b37d2b6172652e447e33",
   "phases": [
     {
       "id": "P00",
@@ -599,7 +599,7 @@
     },
     {
       "id": "P10",
-      "status": "planned",
+      "status": "completed",
       "required_slices": [
         {
           "id": "P10-S01",
@@ -609,11 +609,12 @@
             "P09-S05"
           ],
           "evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/41#issuecomment-7300575991"
+            "https://github.com/ndx-au/MoBlend/issues/41#issuecomment-7300575991",
+            "https://github.com/ndx-au/MoBlend/issues/41#issuecomment-7300667783"
           ],
           "state": "closed",
           "state_reason": "completed",
-          "updated_at": "2026-12-01T04:17:22Z"
+          "updated_at": "2026-12-01T04:22:24Z"
         },
         {
           "id": "P10-S02",
@@ -623,11 +624,12 @@
             "P10-S01"
           ],
           "evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/42#issuecomment-7300576848"
+            "https://github.com/ndx-au/MoBlend/issues/42#issuecomment-7300576848",
+            "https://github.com/ndx-au/MoBlend/issues/42#issuecomment-7300668114"
           ],
           "state": "closed",
           "state_reason": "completed",
-          "updated_at": "2026-12-01T04:17:24Z"
+          "updated_at": "2026-12-01T04:22:25Z"
         },
         {
           "id": "P10-S03",
@@ -638,14 +640,15 @@
             "P10-S02"
           ],
           "evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/43#issuecomment-7300577632"
+            "https://github.com/ndx-au/MoBlend/issues/43#issuecomment-7300577632",
+            "https://github.com/ndx-au/MoBlend/issues/43#issuecomment-7300668474"
           ],
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-12-01T04:17:26Z"
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-01T04:22:28Z"
         }
       ],
-      "integrated_gate": "pending"
+      "integrated_gate": "passed"
     },
     {
       "id": "P11",

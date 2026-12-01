@@ -191,6 +191,8 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 | [P10-S02](https://github.com/ndx-au/MoBlend/issues/42) · Bind verified UUID environments to render and recovery | P10-S01 | Full render, identity, interrupted resume, decoded-frame equality and altered-payload controls. |
 | [P10-S03](https://github.com/ndx-au/MoBlend/issues/43) · Independently qualify packaged UUID-lit scenes | P10-S01, P10-S02 | Extracted-archive replay of the complete phase gate and known-bad controls. |
 
+**P10 passed on 2026-12-01.** The extracted Linux amd64 snapshot at `f5a259e` completed the studio preview and full render. Six scenes reopened offline and reproduced their first frames. The three interrupted jobs reused frame 1, rendered frames 2–6 and matched all 18 decoded reference frames. The reviewer also confirmed the packed-image, incomplete-sequence and changed-payload controls. [Independent gate report](https://github.com/ndx-au/MoBlend-tests/blob/e3729108d9828f9ce80b0b35ba352fd3cd1035ca/p10/results/pass1/gate-report.md)
+
 ### P11 — Author and validate the same bindings across CLI entry points
 
 **Entry and scope.** P10 establishes a working world binding alongside object and material bindings. Align the exported scene, module, project and resource schemas, installed help and guide with the supported roles, formats and binding combinations. Show scene-to-sidecar and sidecar-to-payload paths, shared-library approval and offline execution. Route all-shot checks through resource resolution and validate every use of a UUID even when it appears in several fields.
