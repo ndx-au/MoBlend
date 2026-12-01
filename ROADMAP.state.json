@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-12-01T04:38:34+00:00",
+  "reconciled_at": "2026-12-01T04:43:08+00:00",
   "roadmap_sha256": "b041524c973367eb6b1fd2e1f1099307dc5ead6972c831597f5f884fe9ca20be",
   "phases": [
     {
@@ -663,11 +663,12 @@
           ],
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/44#issuecomment-7300843859",
-            "https://github.com/ndx-au/MoBlend/issues/44#issuecomment-7300929148"
+            "https://github.com/ndx-au/MoBlend/issues/44#issuecomment-7300929148",
+            "https://github.com/ndx-au/MoBlend/issues/44#issuecomment-7301019188"
           ],
-          "state": "open",
-          "state_reason": "reopened",
-          "updated_at": "2026-12-01T04:37:48Z"
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-01T04:42:44Z"
         },
         {
           "id": "P11-S02",
@@ -678,11 +679,12 @@
           ],
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7300844753",
-            "https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7300929119"
+            "https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7300929119",
+            "https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7301020215"
           ],
-          "state": "open",
-          "state_reason": "reopened",
-          "updated_at": "2026-12-01T04:37:48Z"
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-01T04:42:47Z"
         },
         {
           "id": "P11-S03",
@@ -694,11 +696,12 @@
           ],
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/46#issuecomment-7300845552",
-            "https://github.com/ndx-au/MoBlend/issues/46#issuecomment-7300929096"
+            "https://github.com/ndx-au/MoBlend/issues/46#issuecomment-7300929096",
+            "https://github.com/ndx-au/MoBlend/issues/46#issuecomment-7301021457"
           ],
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-01T04:37:46Z"
+          "updated_at": "2026-12-01T04:42:50Z"
         }
       ],
       "integrated_gate": "failed"
