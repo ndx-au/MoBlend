@@ -1,43 +1,22 @@
 # Phase Fix Ledger — P13
 
 - **Phase:** P13 — Select and prepare a verified local library
-- **Pass:** 1
-- **Reviewed UTC:** 2026-12-01T05:29:00Z
-- **Reviewed revision:** `72c4365107b050875219d7167bd073c84b6d3224`
-- **Verdict:** NEEDS_FIXES
-- **Summary:** 2 open · 0 verified fixed · 0 regressed
+- **Pass:** 2
+- **Reviewed UTC:** 2026-12-01T05:40:05Z
+- **Reviewed revision:** `57c4b5c7e9960a36f83a8cb5eeac44213c82fda3`
+- **Verdict:** Technical pass · integrated gate blocked by P11-S03
+- **Summary:** 0 open · 2 verified fixed · 0 regressed
 
 ## Slice audit
 
-| Slice | Issue | GitHub state | Result |
-| --- | --- | --- | --- |
-| P13-S01 | #52 | Completed | Rooted provenance, overrides, loose index and offline discovery passed |
-| P13-S02 | #53 | Reopened | F01 overwrites an authored definition |
-| P13-S03 | #54 | Reopened | F02 reports success and leaves the definition unverifiable |
-| P13-S04 | #55 | Open | Frozen replay passed. Two preservation controls failed. P11-S03 #46 remains open |
+- **#52** remains completed. The rooted, override, multiple-context and loose discovery checks passed.
+- **#53** remains completed. Cold and warm verification, interrupted transfer, destination rejection and definition preservation passed.
+- **#54** remains completed. Normal refresh, preservation, adverse cases and dependent graph verification passed.
+- **#55** remains open for P11-S03. All four frozen cases rendered offline and the technical gate controls passed. [Gate status](https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7301999669)
 
-## Open findings
+## Verified fixed
 
-- [ ] **F01** (Major) — **Slice** P13-S02 (#53) · `internal/resdef/prepare.go`
-  - **First seen and last checked** pass 1 at `72c4365`.
-  - **Defect.** A schema-valid payload destination can name its own definition or a loaded parent pack. Preparation reports success and replaces the definition with unrelated verified HTTPS bytes.
-  - **Reproduce.** Run the published `definition-destination.py` against the extracted CLI in a fresh directory.
-  - **Expected and observed.** Expected failure before any request and unchanged sidecars. Each case returned success, made one request and altered the named sidecar.
-  - **Required to close.** Reject graph-definition destinations before acquisition, including filesystem aliases, and report the source and role. Verify unchanged definition bytes and retain normal cold, warm and interrupted-transfer behavior. [Issue reproduction](https://github.com/ndx-au/MoBlend/issues/53#issuecomment-7301820203)
-- [ ] **F02** (Major) — **Slice** P13-S03 (#54) · `internal/resdef/refresh.go`
-  - **First seen and last checked** pass 1 at `72c4365`.
-  - **Defect.** Refreshing a definition whose payload path is the definition itself writes a digest of its earlier bytes, invalidating the resulting definition.
-  - **Reproduce.** Run the published `definition-refresh.sh` against the extracted CLI, frozen avocado definition and a fresh directory.
-  - **Expected and observed.** Expected rejection and unchanged definition. Refresh exited 0, changed the file and immediate hash verification exited 1 with `RESDEF_SHA256_MISMATCH`.
-  - **Required to close.** Reject destinations that refer to the definition refreshed, including filesystem aliases, before mutation. Keep normal refresh and dependent hash verification working. [Issue reproduction](https://github.com/ndx-au/MoBlend/issues/54#issuecomment-7301820224)
+- [x] **F01** (Major), #53. Direct self and parent-pack destinations overwrote the definitions on the extracted `72c4365` baseline. The reviewed package rejects both direct destinations, leaf and directory symlinks, and hard-link aliases with zero requests and unchanged definitions. The aged baseline preservation check failed as expected. [Original finding](https://github.com/ndx-au/MoBlend/issues/53#issuecomment-7301820203)
+- [x] **F02** (Major), #54. A self-referential refresh previously returned success and failed immediate hash verification. The reviewed package rejects the direct reference and the three alias modes and preserves exact definition bytes. The normal case 008 refresh still verifies with its parent graph. [Original finding](https://github.com/ndx-au/MoBlend/issues/54#issuecomment-7301820224)
 
-## Exit gate and controls
-
-| Check | Passing case | Adverse control |
-| --- | --- | --- |
-| Discovery | Stool provenance, context and override returned correctly | Wrong expected provider and source rejected |
-| Preparation | 12 pinned files, 14,264,245 bytes, 12 cold requests, zero warm | Interrupted companion retried in isolation. Bad pins, missing companion and path and downgrade controls rejected. Definition destinations failed the preservation assertion |
-| Refresh | Case 008 UUID/provenance retained and updated graph hash verified | Authored metadata mutation and missing or escaping payloads rejected. Self-referential refresh failed the preservation assertion |
-| Offline | Four frozen cases validated, compiled and rendered under socket denial | Missing local data failed validation |
-
-[Independent replay, archive checksum, command outputs and manifests](https://github.com/ndx-au/MoBlend-tests/blob/e085c4982c0122a402db85b3e4cacce06afda03d/p13/results/pass1/gate-report.md)
+Retain this ledger until all P13 slices close. [Independent replay, controls, outputs and manifests](https://github.com/ndx-au/MoBlend-tests/blob/9e2609023a2d5b651c146e6cd833f1343ca93239/p13/results/pass2/gate-report.md)

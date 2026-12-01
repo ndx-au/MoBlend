@@ -237,6 +237,8 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 | [P13-S03](https://github.com/ndx-au/MoBlend/issues/54) · Refresh local resource metadata without replacing authored data | P11-S01 | Preserve UUIDs, authored provenance and existing graph references. |
 | [P13-S04](https://github.com/ndx-au/MoBlend/issues/55) · Independently qualify packaged library preparation | P11-S03, P13-S01, P13-S02, P13-S03 | Extracted-package replay, seeded controls and offline renders. |
 
+**Independent candidate evidence.** P13 passed its technical package replay on 2026-12-01 after one fix pass. Both definition-preservation findings are verified fixed. The formal gate remains open pending P11-S03. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/9e2609023a2d5b651c146e6cd833f1343ca93239/p13/results/pass2/gate-report.md) · [Gate status](https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7301999669)
+
 ### P14 — Independently replay and measure the external-asset workflow
 
 **Entry and scope.** P10–P13 passed. Use the frozen briefs, package help and CLI-returned artifact paths to record acquisition, resolution, compile, Blender execution, manifest verification and visual review separately. Compare cold preparation and warm authoring against the same instrumented baseline, including failed runs.
