@@ -1,41 +1,43 @@
 # Phase Fix Ledger — P11
 
 - **Phase:** P11 — Author and validate the same bindings across CLI entry points
-- **Pass:** 2
-- **Reviewed UTC:** 2026-12-01T04:47:01Z
-- **Reviewed revision:** `8a49b046ce59ed51d70c2bbbec27d3964affc0f8` (`main`)
+- **Pass:** 3
+- **Reviewed UTC:** 2026-12-01T04:57:59Z
+- **Reviewed revision:** `c090b801b23eba8d719ff5a03df3cd8c13437cfc` (`main`)
 - **Verdict:** NEEDS_FIXES
-- **Summary:** 1 open · 2 verified fixed · 0 regressed
+- **Summary:** 1 open · 3 verified fixed · 0 regressed
+- **Full-auto repair passes used:** 2 of 2
 
-[Independent archive replay, commands and report](https://github.com/ndx-au/MoBlend-tests/blob/95c31ec9751d6355eb4bbcd86d53ed56e5bd08b3/p11/results/pass2/gate-report.md)
+[Independent archive replay, commands and report](https://github.com/ndx-au/MoBlend-tests/blob/5c67980cb83d6abb57c9acd5a527f5297206cd29/p11/results/pass3/gate-report.md)
 
 ## Slice audit
 
 | Slice | Issue | GitHub state | Tested revision | Status |
 | --- | --- | --- | --- | --- |
-| P11-S01 | [#44](https://github.com/ndx-au/MoBlend/issues/44) | CLOSED | `8a49b04` | PASS · F01 verified fixed |
-| P11-S02 | [#45](https://github.com/ndx-au/MoBlend/issues/45) | OPEN | `8a49b04` | FAIL · F02 verified fixed, F03 open |
-| P11-S03 | [#46](https://github.com/ndx-au/MoBlend/issues/46) | OPEN | `8a49b04` | Gate pending |
+| P11-S01 | [#44](https://github.com/ndx-au/MoBlend/issues/44) | CLOSED | `c090b80` | PASS · F01 verified fixed |
+| P11-S02 | [#45](https://github.com/ndx-au/MoBlend/issues/45) | OPEN | `c090b80` | FAIL · F02 and F03 verified fixed, F04 open |
+| P11-S03 | [#46](https://github.com/ndx-au/MoBlend/issues/46) | OPEN | `c090b80` | Gate failed on syntax parity |
 
 ## Open findings
 
-- [ ] **F03** (Major) · **Slice** P11-S02 (#45) · `internal/resdef/resolve.go`
-  - **First seen / last checked** Pass 2 (`8a49b04`).
-  - **Defect** Runtime resource syntax validation accepts malformed records rejected by the installed schema.
-  - **Reproduce** Run `python3 boundary.py EXTRACTED_BLENDCTL PREPARED_FIXTURE_ROOT` from the [independent replay directory](https://github.com/ndx-au/MoBlend-tests/blob/95c31ec9751d6355eb4bbcd86d53ed56e5bd08b3/p11/results/pass2/gate-report.md). The script copies the pinned brick payloads and compares the exported Draft 2020-12 resource schema with `blendctl resdef validate INPUT --verify-hashes`.
-  - **Expected and observed** Both validators should reject explicit null containers, invalid spatial dimensions and illegal enum values. The schema rejects a pack with `children: null`, a sidecar with `provenance: null` or `spatial.dimensions_m: [1,2]`, and a pack with `asset_type: "invalid"`. The CLI exited 0 on all four. Correctly typed positive controls still pass.
-  - **Required to close** Align CLI syntax with the published resource schema and retain valid omitted/default shapes. Cover the four known-bad controls alongside valid graph and scene binding workflows. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7301084682)
+- [ ] **F04** (Major) · **Slice** P11-S02 (#45) · `internal/spec/decode.go` and `internal/spec/schema_check.go`
+  - **First seen / last checked** Pass 3 (`c090b80`).
+  - **Defect** Typed scene decoding accepts a case-folded material resource binding key while the exported schema requires the documented spelling.
+  - **Reproduce** Run `python3 case-boundary.py EXTRACTED_BLENDCTL FIXTURE_ROOT/test_010` from the [independent replay](https://github.com/ndx-au/MoBlend-tests/blob/5c67980cb83d6abb57c9acd5a527f5297206cd29/p11/results/pass3/gate-report.md). The script changes only the spelling of `objects[0].material_resource_uuid` in the prepared case, retaining the same UUID.
+  - **Expected and observed** The exported scene schema rejects `Material_Resource_UUID` as an additional property at `objects[0]`. The CLI exits 0 and reports `ok: true`. Correct spelling passes both. An unrelated key fails both.
+  - **Required to close** Enforce the case-sensitive authored resource field names before Go's typed decode can match variants. Exercise standalone and modular binding syntax against both validators and replay the independent gate. The current full-auto repair cap is exhausted. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7301264184)
 
 ## Verified fixed (awaiting full phase clearance)
 
-- [x] **F01** · First seen Pass 1 (`68dca3d`), verified Pass 2 (`8a49b04`). Missing primary file, unsupported primary format and ignored-only textures fail with `RESDEF_BINDING_PAYLOAD`. Preview and render reject seeded object controls before Blender. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/44#issuecomment-7301083518)
-- [x] **F02** · First seen Pass 1 (`68dca3d`), verified Pass 2 (`8a49b04`). Empty, null and malformed explicit child UUID values fail both validators. Omission and a valid explicit UUID pass both. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7301084682)
+- [x] **F01** · First seen Pass 1 (`68dca3d`), verified again Pass 3 (`c090b80`). Missing primary role, unsupported format and ignored-only textures fail resource binding checks. Preview and render reject seeded controls before Blender starts. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/44#issuecomment-7301264640)
+- [x] **F02** · First seen Pass 1 (`68dca3d`), verified again Pass 3 (`c090b80`). Empty, null and malformed explicit child UUIDs fail both validators. Omission and valid explicit UUIDs pass. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7301264184)
+- [x] **F03** · First seen Pass 2 (`8a49b04`), verified fixed Pass 3 (`c090b80`). Null children or provenance, short spatial dimensions and invalid pack asset type fail both validators. CLI diagnostics name the affected field. [Issue evidence](https://github.com/ndx-au/MoBlend/issues/45#issuecomment-7301264184)
 
 ## Exit gate and known-bad controls
 
 | Gate | Passing checks | Known-bad controls | Result |
 | --- | --- | --- | --- |
-| Fresh author | Isolated pass 1 author input revalidated and rendered on the new archive | Original unapproved-root regression rejected | PASS |
-| Syntax parity | Four exported schemas and shipped corpus, including the explicit UUID boundary | Four malformed resource records still accepted by CLI (F03) | FAIL |
-| Binding semantics | Approved roots pass with unaffected sibling | Missing root, wrong role, damaged companion, invalid primary and unsupported roots fail with sentinel untouched | PASS |
+| Fresh author | Isolated pass 1 author workflow replayed on the extracted archive and rendered a complete frame | Unapproved resource roots failed | PASS |
+| Syntax parity | Focused corpus and all F02/F03 controls agreed | Draft 2020-12 rejects the miscapitalized binding key, CLI accepts it (F04) | FAIL |
+| Binding semantics | Approved roots pass, valid sibling stays usable | Missing root, wrong role, damaged companion, unsupported format and missing primary fail before Blender | PASS |
 | Canonical relocation | Equivalent compiled bytes identical | Changed world rotation differs | PASS |
