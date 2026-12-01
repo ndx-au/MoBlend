@@ -37,6 +37,22 @@ func TestResdefExternalBlendAndPBRTextureMarshalling(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// Add supported UVs to the disposable fixture. The bundled cube itself
+	// has no authored UV layer.
+	uvScript := `import bpy
+mesh = bpy.data.objects["MoBlend_BaseCube"].data
+uv = mesh.uv_layers.new(name="UVMap", do_init=False)
+for face in mesh.polygons:
+    for corner, coords in zip(face.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1)), strict=True):
+        uv.uv[corner].vector = coords
+bpy.context.preferences.filepaths.save_version = 0
+bpy.ops.wm.save_as_mainfile(filepath=bpy.data.filepath)`
+	cmd := exec.Command(blender, "--background", "--factory-startup", "--disable-autoexec",
+		blendPath, "--python-exit-code", "1", "--python-expr", uvScript)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("prepare UV-mapped fixture: %v: %s", err, out)
+	}
+
 	// 1. Probe .blend using resdef.InitSidecar with real Blender
 	meshRes, err := resdef.InitSidecar(context.Background(), blendPath, blender, true)
 	if err != nil {

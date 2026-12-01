@@ -127,6 +127,9 @@ def make_form(form: str, name: str) -> bpy.types.Object:
             [(0, 1, 2, 3)],
         )
         mesh.update()
+        uv = mesh.uv_layers.new(name="UVMap", do_init=False)
+        for corner, coords in zip(uv.uv, ((0, 0), (1, 0), (1, 1), (0, 1)), strict=True):
+            corner.vector = coords
         return obj
     if form == "cylinder":
         import bmesh
@@ -499,6 +502,34 @@ _RES_DATA_CACHE: dict[str, tuple[str, object]] = {}
 _RES_MAT_CACHE: dict[str, bpy.types.Material] = {}
 
 
+def append_resource_datablock(ruuid, fpath, names, requested):
+    with bpy.data.libraries.load(str(fpath), link=False) as (source, dest):
+        available = getattr(source, names)
+        if requested and requested not in available:
+            raise RuntimeError(f"resource {ruuid}: missing Blender datablock {requested!r} in {names}")
+        if not available:
+            raise RuntimeError(f"resource {ruuid}: no Blender datablocks in {names}")
+        target = requested or available[0]
+        setattr(dest, names, [target])
+    datablock = getattr(dest, names)[0]
+    if datablock is None:
+        raise RuntimeError(f"resource {ruuid}: unable to append Blender datablock {target!r} in {names}")
+    return datablock
+
+
+def pack_resource_images(ruuid, before, paths, primary):
+    allowed = {Path(p).resolve() for p in paths.values()}
+    for img in bpy.data.images:
+        if img in before or img.packed_file or img.source != "FILE":
+            continue
+        source = Path(bpy.path.abspath(img.filepath, start=str(primary.parent))).resolve()
+        if source not in allowed:
+            raise RuntimeError(f"resource {ruuid}: image {img.name!r} requires a declared companion payload")
+        img.pack()
+        if img.packed_file is None:
+            raise RuntimeError(f"resource {ruuid}: unable to pack image {img.name!r}")
+
+
 def load_resource_object(ruuid: str, name: str, resolved_resources: dict, resource_map: dict) -> bpy.types.Object:
     if ruuid in _RES_DATA_CACHE:
         kind, payload = _RES_DATA_CACHE[ruuid]
@@ -523,33 +554,24 @@ def load_resource_object(ruuid: str, name: str, resolved_resources: dict, resour
     fpath = Path(rpaths["primary"])
     fmt = primary_file["format"].lower()
 
+    images_before = set(bpy.data.images)
     if fmt == "blend":
         b_bind = (rmeta.get("bindings") or {}).get("blender") or {}
         db_type = b_bind.get("datablock_type") or ("collection" if rmeta.get("asset_type") == "collection" else "object")
         db_name = b_bind.get("datablock_name") or ""
         if db_type == "collection":
-            before = {c.name for c in bpy.data.collections}
-            with bpy.data.libraries.load(str(fpath), link=False) as (df, dt):
-                target = db_name if db_name in df.collections else (df.collections[0] if df.collections else None)
-                if not target:
-                    raise RuntimeError(f"resource {ruuid}: no collection in {fpath}")
-                dt.collections = [target]
-            added = [c for c in bpy.data.collections if c.name not in before]
-            col = added[0] if added else bpy.data.collections[target]
+            col = append_resource_datablock(ruuid, fpath, "collections", db_name)
+            pack_resource_images(ruuid, images_before, rpaths, fpath)
             _RES_DATA_CACHE[ruuid] = ("collection", col)
             obj = bpy.data.objects.new(name, None)
             obj.instance_type = "COLLECTION"
             obj.instance_collection = col
             bpy.context.collection.objects.link(obj)
             return obj
-        before = {o.name for o in bpy.data.objects}
-        with bpy.data.libraries.load(str(fpath), link=False) as (df, dt):
-            target = db_name if db_name in df.objects else (df.objects[0] if df.objects else None)
-            if not target:
-                raise RuntimeError(f"resource {ruuid}: no object in {fpath}")
-            dt.objects = [target]
-        added = [o for o in bpy.data.objects if o.name not in before]
-        obj = added[0] if added else bpy.data.objects[target]
+        if db_type != "object":
+            raise RuntimeError(f"resource {ruuid}: unsupported Blender placement datablock type {db_type!r}")
+        obj = append_resource_datablock(ruuid, fpath, "objects", db_name)
+        pack_resource_images(ruuid, images_before, rpaths, fpath)
         if obj.name not in bpy.context.collection.objects:
             bpy.context.collection.objects.link(obj)
         obj.name = name
@@ -558,11 +580,14 @@ def load_resource_object(ruuid: str, name: str, resolved_resources: dict, resour
         return obj
 
     if fmt in ("glb", "gltf"):
-        before = {o.name for o in bpy.data.objects}
-        bpy.ops.import_scene.gltf(filepath=str(fpath))
-        added = [o for o in bpy.data.objects if o.name not in before and o.type == "MESH"]
-        if not added:
-            raise RuntimeError(f"resource {ruuid}: glTF import yielded no mesh objects")
+        before = set(bpy.data.objects)
+        result = bpy.ops.import_scene.gltf(filepath=str(fpath))
+        if result != {"FINISHED"}:
+            raise RuntimeError(f"resource {ruuid}: glTF import did not finish")
+        added = [o for o in bpy.data.objects if o not in before]
+        if len(added) != 1 or added[0].type != "MESH" or added[0].parent is not None:
+            raise RuntimeError(f"resource {ruuid}: unsupported glTF model; expected one standalone mesh object")
+        pack_resource_images(ruuid, images_before, rpaths, fpath)
         obj = added[0]
         obj.name = name
         _RES_DATA_CACHE[ruuid] = ("mesh", obj.data)
@@ -583,14 +608,9 @@ def load_resource_material(ruuid: str, resolved_resources: dict, resource_map: d
         fpath = Path(rpaths["primary"])
         b_bind = (rmeta.get("bindings") or {}).get("blender") or {}
         db_name = b_bind.get("datablock_name") or ""
-        before = {m.name for m in bpy.data.materials}
-        with bpy.data.libraries.load(str(fpath), link=False) as (df, dt):
-            target = db_name if db_name in df.materials else (df.materials[0] if df.materials else None)
-            if not target:
-                raise RuntimeError(f"resource {ruuid}: no material in {fpath}")
-            dt.materials = [target]
-        added = [m for m in bpy.data.materials if m.name not in before]
-        mat = added[0] if added else bpy.data.materials[target]
+        images_before = set(bpy.data.images)
+        mat = append_resource_datablock(ruuid, fpath, "materials", db_name)
+        pack_resource_images(ruuid, images_before, rpaths, fpath)
         _RES_MAT_CACHE[ruuid] = mat
         return mat
 
@@ -608,7 +628,7 @@ def load_resource_material(ruuid: str, resolved_resources: dict, resource_map: d
         p = rpaths.get(role)
         if not p:
             return None
-        img = bpy.data.images.load(str(p), check_existing=True)
+        img = bpy.data.images.load(str(p), check_existing=False)
         img.colorspace_settings.name = colorspace
         img.pack()
         tex = nodes.new("ShaderNodeTexImage")
@@ -623,6 +643,7 @@ def load_resource_material(ruuid: str, resolved_resources: dict, resource_map: d
         links.new(tex.outputs["Color"], bsdf.inputs["Metallic"])
     if tex := add_tex("texture_normal", "Non-Color"):
         nmap = nodes.new("ShaderNodeNormalMap")
+        nmap.space = "TANGENT"
         links.new(tex.outputs["Color"], nmap.inputs["Color"])
         links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
 
@@ -689,13 +710,20 @@ def main() -> None:
             raise RuntimeError(f"bad type {otype}")
         targets[obj_spec["id"]] = obj
         apply_transform(obj, obj_spec)
-        if obj_spec.get("material_resource_uuid"):
-            mat = load_resource_material(obj_spec["material_resource_uuid"], resolved_resources, resource_map)
-            if obj.data and hasattr(obj.data, "materials"):
-                if obj.data.materials:
-                    obj.data.materials[0] = mat
-                else:
-                    obj.data.materials.append(mat)
+        if mat_uuid := obj_spec.get("material_resource_uuid"):
+            if resolved_resources[mat_uuid]["asset_type"] == "texture_set":
+                if obj.type != "MESH" or not obj.data.uv_layers.active:
+                    raise RuntimeError(
+                        f"object {obj_spec['id']!r}: texture set {mat_uuid} needs a mesh with an active UV layer"
+                    )
+            mat = load_resource_material(mat_uuid, resolved_resources, resource_map)
+            if obj.data is None or not hasattr(obj.data, "materials"):
+                raise RuntimeError(f"object {obj_spec['id']!r}: cannot assign material resource {mat_uuid}")
+            if not obj.material_slots:
+                obj.data.materials.append(None)
+            slot = obj.material_slots[0]
+            slot.link = "OBJECT"
+            slot.material = mat
         elif obj_spec.get("material") and otype != "resource":
             assign_material(obj, obj_spec["material"], obj_spec["id"] + "Mat")
 

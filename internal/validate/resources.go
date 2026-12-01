@@ -17,26 +17,31 @@ import (
 // so local paths never leak into scene_data.json, and returns the runtime resource map.
 func ResolveDeclarationResources(d *spec.Declaration, baseDir string, extraRoots []string) (map[string]map[string]string, error) {
 	type binding struct {
-		id, pointer string
-		types       []string
+		id, pointer  string
+		types        []string
+		uvlessTarget string
 	}
 	var bindings []binding
 	for i, o := range d.Objects {
 		if o.Type == "resource" && o.ResourceUUID != "" {
 			id := strings.ToLower(o.ResourceUUID)
 			d.Objects[i].ResourceUUID = id
-			bindings = append(bindings, binding{id, fmt.Sprintf("/objects/%d/resource_uuid", i), []string{"mesh", "collection"}})
+			bindings = append(bindings, binding{id: id, pointer: fmt.Sprintf("/objects/%d/resource_uuid", i), types: []string{"mesh", "collection"}})
 		}
 		if o.MaterialResourceUUID != "" {
 			id := strings.ToLower(o.MaterialResourceUUID)
 			d.Objects[i].MaterialResourceUUID = id
-			bindings = append(bindings, binding{id, fmt.Sprintf("/objects/%d/material_resource_uuid", i), []string{"material", "texture_set"}})
+			b := binding{id: id, pointer: fmt.Sprintf("/objects/%d/material_resource_uuid", i), types: []string{"material", "texture_set"}}
+			if o.Type == "text" || (o.Type == "form" && o.Form != "plane") || o.Type == "asset" {
+				b.uvlessTarget = o.ID
+			}
+			bindings = append(bindings, b)
 		}
 	}
 	if d.Scene.WorldHDRI != nil && d.Scene.WorldHDRI.ResourceUUID != "" {
 		id := strings.ToLower(d.Scene.WorldHDRI.ResourceUUID)
 		d.Scene.WorldHDRI.ResourceUUID = id
-		bindings = append(bindings, binding{id, "/scene/world_hdri/resource_uuid", []string{"hdri"}})
+		bindings = append(bindings, binding{id: id, pointer: "/scene/world_hdri/resource_uuid", types: []string{"hdri"}})
 	}
 
 	if len(bindings) == 0 && len(d.Resources) == 0 {
@@ -90,6 +95,9 @@ func ResolveDeclarationResources(d *spec.Declaration, baseDir string, extraRoots
 		case !slices.Contains(b.types, node.Resdef.AssetType):
 			d.Code = "RESDEF_WRONG_TYPE"
 			d.Message = fmt.Sprintf("resource UUID %q has asset_type %q (expected %s)", b.id, node.Resdef.AssetType, strings.Join(b.types, " or "))
+		case b.uvlessTarget != "" && node.Resdef.AssetType == "texture_set":
+			d.Code = "RESDEF_MISSING_UV"
+			d.Message = fmt.Sprintf("object %q does not provide mesh UVs for texture set %s; use a native plane or an imported mesh with an active UV layer", b.uvlessTarget, b.id)
 		default:
 			if problem := bindingPayloadProblem(node); problem != "" {
 				d.Code = "RESDEF_BINDING_PAYLOAD"
