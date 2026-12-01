@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-12-01T05:41:33+00:00",
-  "roadmap_sha256": "92c184b6d7377706ee873f6b1580c01344dc16e2fc0b1475f00bb43a8521dab3",
+  "reconciled_at": "2026-12-01T05:47:28+00:00",
+  "roadmap_sha256": "63aa902b10445c92b576a540382e78ae4e24454d5cadc54f7c2a22da8a00c433",
   "phases": [
     {
       "id": "P00",
@@ -880,11 +880,15 @@
           "url": "https://github.com/ndx-au/MoBlend/issues/56",
           "dependencies": [],
           "evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/56#issuecomment-7302030716"
+            "https://github.com/ndx-au/MoBlend/issues/56#issuecomment-7302030716",
+            "https://github.com/ndx-au/MoBlend/issues/56#issuecomment-7302126775"
           ],
-          "state": "closed",
-          "state_reason": "completed",
-          "updated_at": "2026-12-01T05:41:16Z"
+          "state": "open",
+          "state_reason": "reopened",
+          "updated_at": "2026-12-01T05:46:46Z",
+          "blocking_evidence_links": [
+            "https://github.com/ndx-au/MoBlend/issues/56#issuecomment-7302126775"
+          ]
         },
         {
           "id": "P14-S02",
@@ -894,11 +898,12 @@
             "P14-S01"
           ],
           "evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/57#issuecomment-7302032118"
+            "https://github.com/ndx-au/MoBlend/issues/57#issuecomment-7302032118",
+            "https://github.com/ndx-au/MoBlend/issues/57#issuecomment-7302127438"
           ],
           "state": "closed",
           "state_reason": "completed",
-          "updated_at": "2026-12-01T05:41:21Z"
+          "updated_at": "2026-12-01T05:46:41Z"
         },
         {
           "id": "P14-S03",
@@ -914,11 +919,12 @@
             "P14-S02"
           ],
           "evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/58#issuecomment-7302033401"
+            "https://github.com/ndx-au/MoBlend/issues/58#issuecomment-7302033401",
+            "https://github.com/ndx-au/MoBlend/issues/58#issuecomment-7302128029"
           ],
           "state": "closed",
           "state_reason": "completed",
-          "updated_at": "2026-12-01T05:41:25Z"
+          "updated_at": "2026-12-01T05:46:43Z"
         },
         {
           "id": "P14-S04",
@@ -934,17 +940,19 @@
             "P14-S03"
           ],
           "evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302034630"
+            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302034630",
+            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302128520"
           ],
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-01T05:41:28Z",
+          "updated_at": "2026-12-01T05:46:45Z",
           "blocking_evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302034630"
+            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302034630",
+            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302128520"
           ]
         }
       ],
-      "integrated_gate": "pending"
+      "integrated_gate": "failed"
     }
   ]
 }

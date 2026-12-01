@@ -256,6 +256,8 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 
 **Implementation evidence.** The repaired candidate completed all eight scripted previews and offline reopens. Four fresh candidate authors reached accepted visual previews. Two historical author cases ended before a backed visual acceptance. Formal P14 qualification remains with the independent reviewer. [Historical measurement](https://github.com/ndx-au/MoBlend-tests/blob/1b30498b95d04120732c46e0aa900d133d55a07f/p14/results/historical/baseline-report.md) · [Candidate measurement](https://github.com/ndx-au/MoBlend-tests/blob/64de47b91f747bbb324ec9f5e46111138e1b4ec4/p14/results/qualified-candidate/report.md)
 
+**Independent pass 1.** All four candidate briefs completed and reopened offline in both conditions. The instrumented verifier accepted an unreadable header-only preview in an adverse control. P14-S01 reopened for F01 and the formal gate also retains its predecessor dependencies. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/04d892c79f02ec9c4345e759a2c4c6d07680c754/p14/results/pass1/gate-report.md)
+
 ## Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
