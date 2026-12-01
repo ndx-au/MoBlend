@@ -211,6 +211,15 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 
 **Gate.** Render case 010 with only the three brick maps and native geometry. Review mortar beside the plain control and inspect albedo color space, roughness and OpenGL normal links in the reopened scene. A disconnected normal map must fail even when the color image looks right. Retain the glTF swatch as an importer regression. Render 008 and 009 after relocating the saved scene without its source library. Check the stool finish and both placements, and verify intended shared geometry and independent transforms in Blender. A misspelled explicit datablock must fail. A two-mesh fixture must either place the entire supported hierarchy twice or give a documented unsupported-model diagnostic without publishing a completed partial scene.
 
+**Predecessor caveat.** P11 remains partial after two fix passes. The [open schema finding on P11-S02](https://github.com/ndx-au/MoBlend/issues/45) concerns mixed-case field spellings. P12 implementation uses schema-valid binding fields and can proceed on the qualified resolver. The integrated P12 gate still requires P11-S03.
+
+| Workslice | Depends on | Acceptance scope |
+|---|---|---|
+| [P12-S01](https://github.com/ndx-au/MoBlend/issues/48) · Render and reopen a PBR swatch on a native plane | P11-S01 | Deterministic UVs, native 010 texture mapping and incompatible assignments. |
+| [P12-S02](https://github.com/ndx-au/MoBlend/issues/49) · Resolve exact Blender datablocks and deliver portable native placements | P11-S01 | Exact datablock selection and portable editable stool placements. |
+| [P12-S03](https://github.com/ndx-au/MoBlend/issues/50) · Qualify reusable GLB placement and multi-mesh import behavior | P11-S01 | Repeated avocado placements, bounded multi-mesh behavior and glTF swatch regression. |
+| [P12-S04](https://github.com/ndx-au/MoBlend/issues/51) · Independently qualify packaged textured swatches and reusable models | P11-S03, P12-S01, P12-S02, P12-S03 | Extracted-package replay, offline relocation and known-bad controls. |
+
 ### P13 — Select and prepare a verified local library
 
 **Entry and scope.** P11 defines the file roles used for preparation. Build root-scoped discovery on the graph inspector and keep directory enumeration for loose assets. Add explicit preparation from direct HTTPS per-file locations, including companions. Show the plan and byte total, verify size and hash before publishing a file, and preserve UUIDs and authored provenance on refresh. Keep network access confined to preparation.

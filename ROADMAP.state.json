@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-12-01T04:57:59Z",
-  "roadmap_sha256": "b041524c973367eb6b1fd2e1f1099307dc5ead6972c831597f5f884fe9ca20be",
+  "reconciled_at": "2026-12-01T04:59:00+00:00",
+  "roadmap_sha256": "dc91e3d15d27331dd294a9796e0606e8bb79590fcad7cd6990ea559dfff58319",
   "phases": [
     {
       "id": "P00",
@@ -709,15 +709,67 @@
           ],
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-01T04:56:54Z"
+          "updated_at": "2026-12-01T04:57:15Z"
         }
       ],
       "integrated_gate": "failed"
     },
     {
       "id": "P12",
-      "status": "unplanned",
-      "required_slices": [],
+      "status": "planned",
+      "required_slices": [
+        {
+          "id": "P12-S01",
+          "issue": 48,
+          "url": "https://github.com/ndx-au/MoBlend/issues/48",
+          "dependencies": [
+            "P11-S01"
+          ],
+          "evidence_links": [],
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-01T04:58:29Z"
+        },
+        {
+          "id": "P12-S02",
+          "issue": 49,
+          "url": "https://github.com/ndx-au/MoBlend/issues/49",
+          "dependencies": [
+            "P11-S01"
+          ],
+          "evidence_links": [],
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-01T04:58:31Z"
+        },
+        {
+          "id": "P12-S03",
+          "issue": 50,
+          "url": "https://github.com/ndx-au/MoBlend/issues/50",
+          "dependencies": [
+            "P11-S01"
+          ],
+          "evidence_links": [],
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-01T04:58:34Z"
+        },
+        {
+          "id": "P12-S04",
+          "issue": 51,
+          "url": "https://github.com/ndx-au/MoBlend/issues/51",
+          "dependencies": [
+            "P11-S03",
+            "P12-S01",
+            "P12-S02",
+            "P12-S03"
+          ],
+          "evidence_links": [],
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-01T04:58:36Z"
+        }
+      ],
       "integrated_gate": "pending"
     },
     {
