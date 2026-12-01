@@ -2,6 +2,8 @@
 // loader, validator, DAG resolver, catalog indexer, and sidecar generator.
 package resdef
 
+import "encoding/json"
+
 const (
 	Version        = "1.0.0"
 	MaxResdefDepth = 16
@@ -92,6 +94,20 @@ type FileEntry struct {
 
 type Bindings struct {
 	Blender *BlenderBinding `json:"blender,omitempty"`
+}
+
+// UnmarshalJSON reads only the exact Blender binding key. The resource schema
+// allows other consumer bindings, including keys with different casing.
+func (b *Bindings) UnmarshalJSON(data []byte) error {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+	b.Blender = nil
+	if raw, ok := fields["blender"]; ok {
+		return json.Unmarshal(raw, &b.Blender)
+	}
+	return nil
 }
 
 type BlenderBinding struct {

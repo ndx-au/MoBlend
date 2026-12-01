@@ -1,24 +1,16 @@
 package resdef
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/ndx-au/MoBlend/internal/diag"
-)
-
-var (
-	uuidRe   = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
-	sha256Re = regexp.MustCompile(`^[0-9a-fA-F]{64}$`)
 )
 
 // Options controls resdef DAG loading and verification.
@@ -297,130 +289,6 @@ func LoadGraph(rootFiles []string, opt Options) (*Graph, error) {
 	}
 	sort.Strings(g.Order)
 	return g, nil
-}
-
-// DecodeAndValidate parses a single .res.json document and validates core rules
-// while preserving unknown keys inside extensions and extras.
-func DecodeAndValidate(data []byte, source string) (Resdef, error) {
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.DisallowUnknownFields()
-	var doc Resdef
-	if err := dec.Decode(&doc); err != nil {
-		return Resdef{}, diag.ErrorList{{
-			Code:    "RESDEF_SCHEMA",
-			Stage:   "schema",
-			Source:  source,
-			Message: err.Error(),
-		}}
-	}
-	if err := dec.Decode(new(any)); err != io.EOF {
-		return Resdef{}, diag.ErrorList{{
-			Code: "RESDEF_SCHEMA", Stage: "schema", Source: source, Message: "expected one resource definition",
-		}}
-	}
-	var fields struct {
-		Files    []map[string]json.RawMessage `json:"files"`
-		Children []map[string]json.RawMessage `json:"children"`
-	}
-	if err := json.Unmarshal(data, &fields); err != nil {
-		return Resdef{}, err
-	}
-	var errs diag.ErrorList
-	if doc.ResdefVersion != Version {
-		errs = append(errs, diag.Diagnostic{
-			Code: "RESDEF_VERSION", Stage: "schema", Source: source, Pointer: "/resdef_version",
-			Message: fmt.Sprintf("unsupported resdef_version %q (expected %q)", doc.ResdefVersion, Version),
-		})
-	}
-	if !uuidRe.MatchString(doc.ID) {
-		errs = append(errs, diag.Diagnostic{
-			Code: "RESDEF_ID", Stage: "schema", Source: source, Pointer: "/id",
-			Message: fmt.Sprintf("invalid UUID %q", doc.ID),
-		})
-	}
-	switch doc.Kind {
-	case "asset", "collection", "pack":
-	default:
-		errs = append(errs, diag.Diagnostic{
-			Code: "RESDEF_KIND", Stage: "schema", Source: source, Pointer: "/kind",
-			Message: fmt.Sprintf("unsupported kind %q (expected asset|collection|pack)", doc.Kind),
-		})
-	}
-	if strings.TrimSpace(doc.Name) == "" {
-		errs = append(errs, diag.Diagnostic{
-			Code: "RESDEF_NAME", Stage: "schema", Source: source, Pointer: "/name",
-			Message: "name is required",
-		})
-	}
-	if doc.Kind == "asset" {
-		switch doc.AssetType {
-		case "mesh", "collection", "material", "texture_set", "hdri", "node_group":
-		default:
-			errs = append(errs, diag.Diagnostic{
-				Code: "RESDEF_ASSET_TYPE", Stage: "schema", Source: source, Pointer: "/asset_type",
-				Message: fmt.Sprintf("unsupported or missing asset_type %q for asset", doc.AssetType),
-			})
-		}
-		if len(doc.Files) == 0 {
-			errs = append(errs, diag.Diagnostic{
-				Code: "RESDEF_FILES_EMPTY", Stage: "semantic", Source: source, Pointer: "/files",
-				Message: "asset resdef requires at least one file entry",
-			})
-		}
-	}
-	for i, f := range doc.Files {
-		fp := fmt.Sprintf("/files/%d", i)
-		if f.Role == "" || f.Format == "" || f.Path == "" {
-			errs = append(errs, diag.Diagnostic{
-				Code: "RESDEF_FILE_FIELDS", Stage: "schema", Source: source, Pointer: fp,
-				Message: "file entry requires role, format, and path",
-			})
-		}
-		if f.SizeBytes < 0 || string(fields.Files[i]["size_bytes"]) == "null" {
-			errs = append(errs, diag.Diagnostic{
-				Code: "RESDEF_SIZE", Stage: "schema", Source: source, Pointer: fp + "/size_bytes",
-				Message: "size_bytes must be nonnegative",
-			})
-		}
-		if _, present := fields.Files[i]["sha256"]; present && !sha256Re.MatchString(f.SHA256) {
-			errs = append(errs, diag.Diagnostic{
-				Code: "RESDEF_SHA256", Stage: "schema", Source: source, Pointer: fp + "/sha256",
-				Message: "sha256 must be 64 hex characters",
-			})
-		}
-	}
-	for i, ch := range doc.Children {
-		if _, present := fields.Children[i]["uuid"]; present && !uuidRe.MatchString(ch.UUID) {
-			errs = append(errs, diag.Diagnostic{
-				Code: "RESDEF_ID", Stage: "schema", Source: source, Pointer: fmt.Sprintf("/children/%d/uuid", i),
-				Message: fmt.Sprintf("invalid child UUID %q", ch.UUID),
-			})
-		}
-		if ch.Path == "" {
-			errs = append(errs, diag.Diagnostic{
-				Code: "RESDEF_CHILD_PATH", Stage: "schema", Source: source, Pointer: fmt.Sprintf("/children/%d/path", i),
-				Message: "child path is required",
-			})
-		}
-	}
-	for i, dep := range doc.Dependencies {
-		if !uuidRe.MatchString(dep.UUID) {
-			errs = append(errs, diag.Diagnostic{
-				Code: "RESDEF_ID", Stage: "schema", Source: source, Pointer: fmt.Sprintf("/dependencies/%d/uuid", i),
-				Message: fmt.Sprintf("invalid dependency UUID %q", dep.UUID),
-			})
-		}
-		if dep.Path == "" {
-			errs = append(errs, diag.Diagnostic{
-				Code: "RESDEF_DEP_PATH", Stage: "schema", Source: source, Pointer: fmt.Sprintf("/dependencies/%d/path", i),
-				Message: "dependency path is required",
-			})
-		}
-	}
-	if len(errs) > 0 {
-		return Resdef{}, errs
-	}
-	return doc, nil
 }
 
 func mergeProvenance(parent, child *Provenance) *Provenance {

@@ -48,7 +48,7 @@ def schema_expect(kind, document, valid):
 def parity(kind, path, document, valid, *args):
     write(path, document)
     schema_expect(kind, document, valid)
-    call(*args, success=valid)
+    return call(*args, success=valid)
 
 
 with tempfile.TemporaryDirectory(prefix="moblend-resource-contract-") as temp:
@@ -88,6 +88,53 @@ with tempfile.TemporaryDirectory(prefix="moblend-resource-contract-") as temp:
         document = {**pack, "children": [{"path": "mesh.res.json", **uuid}]}
         parity("resdef", pack_path, document, not uuid or uuid == {"uuid": MESH},
                "resdef", "validate", pack_path, "--verify-hashes")
+
+    def resource_parity(path, doc, valid, pointer=None):
+        stdout = parity("resdef", path, doc, valid, "resdef", "validate", path,
+                        "--verify-hashes", "--json")
+        if not valid:
+            diagnostic = json.loads(stdout)["diagnostics"][0]
+            assert diagnostic["stage"] == "schema" and diagnostic["pointer"] == pointer
+            assert diagnostic["source"] == str(path)
+
+    resource_parity(pack_path, pack, True)
+    resource_parity(pack_path, {**pack, "children": [], "asset_type": "collection"}, True)
+    resource_parity(pack_path, {**pack, "children": None}, False, "/children")
+    resource_parity(pack_path, {**pack, "asset_type": "invalid"}, False, "/asset_type")
+    resource_parity(pack_path, {**pack, "NAME": pack["name"]}, False, "/NAME")
+    resource_parity(pack_path, {**pack, "unknown/~key": ""}, False, "/unknown~1~0key")
+
+    mesh_path = library / "mesh.res.json"
+    mesh = json.loads(mesh_path.read_text())
+    resource_parity(mesh_path, {
+        **mesh, "name": "日" * 256,
+        "spatial": {"dimensions_m": [1, 2, 3], "up_axis": "Z", "origin": "base_center"},
+        "provenance": {"license": {}, "pricing": {"model": "free", "amount": 0}},
+        "technical": {"poly_count": 12.0, "lod_levels": 0},
+        "bindings": {"blender": {"datablock_type": "object", "link_mode": "append"}, "Blender": {"link_mode": "ignored"}, "other": None},
+        "extras": {"provider": {"note": None}}, "extensions": {"arbitrary": [None]},
+    }, True)
+    for key, value, pointer in (
+        ("provenance", None, "/provenance"),
+        ("provenance", {"pricing": {"amount": -0.5}}, "/provenance/pricing/amount"),
+        ("provenance", {"license": {"attribution_required": None}}, "/provenance/license/attribution_required"),
+        ("spatial", {"dimensions_m": [1, 2]}, "/spatial/dimensions_m"),
+        ("spatial", {"bounds_min": [1, 2, 3, 4]}, "/spatial/bounds_min"),
+        ("spatial", {"bounds_max": [1, None, 3]}, "/spatial/bounds_max/1"),
+        ("spatial", {"up_axis": "X"}, "/spatial/up_axis"),
+        ("technical", {"poly_count": 0.5}, "/technical/poly_count"),
+        ("technical", {"poly_count": -1}, "/technical/poly_count"),
+        ("technical", {"typo": True}, "/technical/typo"),
+        ("bindings", {"blender": {"link_mode": "auto"}}, "/bindings/blender/link_mode"),
+        ("dependencies", [{"path": "world.res.json"}], "/dependencies/0/uuid"),
+        ("files", [], "/files"),
+        ("files", [None], "/files/0"),
+        ("tags", [""], "/tags/0"),
+        ("name", "日" * 257, "/name"),
+        ("extras", None, "/extras"),
+    ):
+        resource_parity(mesh_path, {**mesh, key: value}, False, pointer)
+    write(mesh_path, mesh)
 
     approval = ("--asset-dir", library)
     scene = {
