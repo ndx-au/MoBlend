@@ -228,6 +228,15 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 
 **Gate.** One query rooted at the 008 pack returns the stool UUID, type, dimensions, origin, effective provider and license with the source of inherited values. Check a leaf override and a shared leaf under two pack contexts. Prepare all four trials from empty payload directories. Confirm each pinned file and count requests. A warm repeat must make zero requests. Interrupt a companion transfer and retry, then exercise a wrong digest, missing companion and disallowed destination on disposable copies. Only complete verified inputs may satisfy preparation. Validate, compile and render the prepared cases offline.
 
+**Predecessor caveat.** P11 remains partial after two fix passes. The [open schema finding on P11-S02](https://github.com/ndx-au/MoBlend/issues/45) concerns mixed-case field spellings. P13 implementation uses schema-valid binding fields and can proceed on the qualified resolver. The integrated P13 gate still requires P11-S03.
+
+| Workslice | Depends on | Acceptance scope |
+|---|---|---|
+| [P13-S01](https://github.com/ndx-au/MoBlend/issues/52) · Discover effective resource provenance in pack context | P11-S01 | Rooted case 008 discovery, provenance sources and loose index regression. |
+| [P13-S02](https://github.com/ndx-au/MoBlend/issues/53) · Plan and prepare verified HTTPS payloads | P11-S01 | Explicit plan, cold acquisition, verified warm reuse and interrupted transfer. |
+| [P13-S03](https://github.com/ndx-au/MoBlend/issues/54) · Refresh local resource metadata without replacing authored data | P11-S01 | Preserve UUIDs, authored provenance and existing graph references. |
+| [P13-S04](https://github.com/ndx-au/MoBlend/issues/55) · Independently qualify packaged library preparation | P11-S03, P13-S01, P13-S02, P13-S03 | Extracted-package replay, seeded controls and offline renders. |
+
 ### P14 — Independently replay and measure the external-asset workflow
 
 **Entry and scope.** P10–P13 passed. Use the frozen briefs, package help and CLI-returned artifact paths to record acquisition, resolution, compile, Blender execution, manifest verification and visual review separately. Compare cold preparation and warm authoring against the same instrumented baseline, including failed runs.
