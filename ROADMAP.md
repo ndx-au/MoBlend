@@ -185,6 +185,12 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 
 **Gate.** Preview and render 011 unchanged. Compare the studio reflection and directional light against its flat-world control. Relocate the saved scene, remove access to the library, reopen and render frame 1. Verify packed image content against the sidecar digest and inspect rotation and strength. Interrupt a short multi-frame variant, resume and compare every decoded frame with a clean run on the same host. A changed HDR payload must fail hash verification, and a legitimately repinned replacement must invalidate prior-frame reuse. Repeat with the P09 catalogue world and a legacy flat world.
 
+| Workslice | Depends on | Acceptance scope |
+|---|---|---|
+| [P10-S01](https://github.com/ndx-au/MoBlend/issues/41) · Preview and reopen packed UUID environment lighting | P09-S05 | World identity and packed digest, studio and catalogue preview, offline reopen and binding diagnostics. |
+| [P10-S02](https://github.com/ndx-au/MoBlend/issues/42) · Bind verified UUID environments to render and recovery | P10-S01 | Full render, identity, interrupted resume, decoded-frame equality and altered-payload controls. |
+| [P10-S03](https://github.com/ndx-au/MoBlend/issues/43) · Independently qualify packaged UUID-lit scenes | P10-S01, P10-S02 | Extracted-archive replay of the complete phase gate and known-bad controls. |
+
 ### P11 — Author and validate the same bindings across CLI entry points
 
 **Entry and scope.** P10 establishes a working world binding alongside object and material bindings. Align the exported scene, module, project and resource schemas, installed help and guide with the supported roles, formats and binding combinations. Show scene-to-sidecar and sidecar-to-payload paths, shared-library approval and offline execution. Route all-shot checks through resource resolution and validate every use of a UUID even when it appears in several fields.
