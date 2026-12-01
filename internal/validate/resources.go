@@ -17,9 +17,9 @@ import (
 // so local paths never leak into scene_data.json, and returns the runtime resource map.
 func ResolveDeclarationResources(d *spec.Declaration, baseDir string, extraRoots []string) (map[string]map[string]string, error) {
 	type binding struct {
-		id, pointer  string
-		types        []string
-		uvlessTarget string
+		id, pointer    string
+		types          []string
+		materialTarget *spec.Object
 	}
 	var bindings []binding
 	for i, o := range d.Objects {
@@ -31,11 +31,10 @@ func ResolveDeclarationResources(d *spec.Declaration, baseDir string, extraRoots
 		if o.MaterialResourceUUID != "" {
 			id := strings.ToLower(o.MaterialResourceUUID)
 			d.Objects[i].MaterialResourceUUID = id
-			b := binding{id: id, pointer: fmt.Sprintf("/objects/%d/material_resource_uuid", i), types: []string{"material", "texture_set"}}
-			if o.Type == "text" || (o.Type == "form" && o.Form != "plane") || o.Type == "asset" {
-				b.uvlessTarget = o.ID
-			}
-			bindings = append(bindings, b)
+			bindings = append(bindings, binding{
+				id: id, pointer: fmt.Sprintf("/objects/%d/material_resource_uuid", i),
+				types: []string{"material", "texture_set"}, materialTarget: &d.Objects[i],
+			})
 		}
 	}
 	if d.Scene.WorldHDRI != nil && d.Scene.WorldHDRI.ResourceUUID != "" {
@@ -95,9 +94,9 @@ func ResolveDeclarationResources(d *spec.Declaration, baseDir string, extraRoots
 		case !slices.Contains(b.types, node.Resdef.AssetType):
 			d.Code = "RESDEF_WRONG_TYPE"
 			d.Message = fmt.Sprintf("resource UUID %q has asset_type %q (expected %s)", b.id, node.Resdef.AssetType, strings.Join(b.types, " or "))
-		case b.uvlessTarget != "" && node.Resdef.AssetType == "texture_set":
+		case node.Resdef.AssetType == "texture_set" && targetKnownWithoutUV(b.materialTarget, graph):
 			d.Code = "RESDEF_MISSING_UV"
-			d.Message = fmt.Sprintf("object %q does not provide mesh UVs for texture set %s; use a native plane or an imported mesh with an active UV layer", b.uvlessTarget, b.id)
+			d.Message = fmt.Sprintf("object %q does not provide mesh UVs for texture set %s; use a native plane or an imported mesh with an active UV layer", b.materialTarget.ID, b.id)
 		default:
 			if problem := bindingPayloadProblem(node); problem != "" {
 				d.Code = "RESDEF_BINDING_PAYLOAD"
@@ -123,6 +122,32 @@ func ResolveDeclarationResources(d *spec.Declaration, baseDir string, extraRoots
 	d.ResolvedResources = canonical
 	d.Resources = nil // keep local relative paths out of deterministic scene_data.json
 	return graph.RuntimeResourceMap(uuids), nil
+}
+
+func targetKnownWithoutUV(o *spec.Object, graph *resdef.Graph) bool {
+	if o == nil {
+		return false
+	}
+	switch o.Type {
+	case "text", "asset":
+		return true
+	case "form":
+		return o.Form != "plane"
+	case "resource":
+		// An appended collection is placed with an empty. For object
+		// bindings and glTF files, Blender inspects the imported mesh.
+		node := graph.ByUUID[o.ResourceUUID]
+		if node == nil || !slices.ContainsFunc(node.Files, func(f resdef.ResolvedFile) bool {
+			return f.Role == "primary" && strings.EqualFold(f.Format, "blend")
+		}) {
+			return false
+		}
+		if binding := node.Resdef.Bindings; binding != nil && binding.Blender != nil && binding.Blender.DatablockType != "" {
+			return binding.Blender.DatablockType == "collection"
+		}
+		return node.Resdef.AssetType == "collection"
+	}
+	return false
 }
 
 func bindingPayloadProblem(node *resdef.ResolvedNode) string {
