@@ -37,7 +37,7 @@ func extractAssetDirs(args []string) ([]string, []string, error) {
 
 func cmdResdef(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: blendctl resdef <init|validate|inspect|index> ...")
+		return fmt.Errorf("usage: blendctl resdef <init|validate|inspect|index|prepare|refresh> ...")
 	}
 	sub := args[0]
 	rest, assetDirs, err := extractAssetDirs(args[1:])
@@ -132,7 +132,68 @@ func cmdResdef(args []string) error {
 		}
 		return encodeJSON(g)
 
+	case "prepare", "refresh":
+		var source string
+		planOnly := false
+		for _, arg := range rest {
+			switch {
+			case arg == "--plan" && sub == "prepare":
+				planOnly = true
+			case arg == "--json" && sub == "prepare":
+			case strings.HasPrefix(arg, "-") || source != "":
+				return fmt.Errorf("unexpected argument %q for resdef %s", arg, sub)
+			default:
+				source = arg
+			}
+		}
+		if source == "" {
+			return fmt.Errorf("usage: blendctl resdef %s RESOURCE.res.json", sub)
+		}
+		abs, err := filepath.Abs(source)
+		if err != nil {
+			return err
+		}
+		roots := append([]string{filepath.Dir(abs)}, assetDirs...)
+		if sub == "refresh" {
+			id, err := resdef.Refresh(abs, roots)
+			if err != nil {
+				return err
+			}
+			fmt.Printf("refreshed %s (id=%s)\n", source, id)
+			return nil
+		}
+		result, prepareErr := resdef.Prepare(context.Background(), abs, roots, planOnly)
+		if err := encodeJSON(result); err != nil {
+			return err
+		}
+		return prepareErr
+
 	case "index":
+		if hasFlag(rest, "--root") {
+			var source string
+			for i := 0; i < len(rest); i++ {
+				switch rest[i] {
+				case "--json":
+				case "--root":
+					if source != "" || i+1 == len(rest) || strings.HasPrefix(rest[i+1], "-") {
+						return fmt.Errorf("usage: blendctl resdef index --root RESOURCE.res.json [--asset-dir DIR]... [--json]")
+					}
+					i++
+					source = rest[i]
+				default:
+					return fmt.Errorf("unexpected rooted index argument %q", rest[i])
+				}
+			}
+			abs, err := filepath.Abs(source)
+			if err != nil {
+				return err
+			}
+			entries, err := resdef.BuildRootedIndex(abs, append([]string{filepath.Dir(abs)}, assetDirs...))
+			if err != nil {
+				return err
+			}
+			return encodeJSON(entries)
+		}
 		dir := firstNonFlag(rest)
 		if dir == "" {
 			dir = "."
@@ -144,6 +205,6 @@ func cmdResdef(args []string) error {
 		return encodeJSON(entries)
 
 	default:
-		return fmt.Errorf("unknown resdef subcommand %q (init|validate|inspect|index)", sub)
+		return fmt.Errorf("unknown resdef subcommand %q (init|validate|inspect|index|prepare|refresh)", sub)
 	}
 }

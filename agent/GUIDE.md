@@ -56,6 +56,22 @@ At every video handoff, including external encodes, measure the project with `bl
 - **Pedestal:** derive exact contact from `plinth_top_z + 0.5 * product.scale.z` (see worked placement below); pull the camera back so the product and plinth are fully in frame.
 - **Charts:** bar heights/`bar_count` bind to Geometry Nodes; mesh tint from `material.base_color` on GN instances may not read as solid colour in preview (known limitation — treat values/count as the structural oracle). Use a straight-on, near-level camera (`z_rot = 0`, pitch `82..88°`) to preserve a common apparent baseline.
 
+## Select and prepare local resources
+
+Use `blendctl resdef index --root path/to/pack.res.json` to discover resources in a single pack context. Each entry includes the effective provider and license and the IDs and paths of the definitions that supplied those values. Query each pack separately if a leaf belongs to several packs. Use `blendctl resdef index path/to/directory` to list loose definitions.
+
+```sh
+blendctl resdef prepare path/to/pack.res.json --plan
+blendctl resdef prepare path/to/pack.res.json
+blendctl resdef validate path/to/pack.res.json --verify-hashes
+```
+
+The plan lists payload roles, paths, pinned sizes and hashes, local verification status, total bytes and bytes to download. It makes zero requests and writes zero payloads. Each download needs a pinned `size_bytes`, a `sha256` and a direct HTTPS location. Add file locations to the string map `extras.download_urls`, keyed by the matching `files[].path`. A primary payload or single-file asset can use its definition's own `provenance.download_url`. If a companion is missing, the diagnostic identifies its definition, role and path. Use `--asset-dir DIR` when a definition or payload needs access to another approved root.
+
+Preparation reports the number of HTTPS request attempts and bytes streamed into verification. Retry the same command after an interrupted request. Complete verified files are reused, and an incomplete transfer cannot publish the destination. The plan and preparation preserve definitions and their pins. Discovery, inspection, validation, compilation and rendering use local data.
+
+For inputs you have deliberately edited, run `blendctl resdef refresh path/to/asset.res.json` to recalculate local sizes and hashes in an existing definition. It preserves UUIDs, ownership metadata, URLs and authored fields. Run it on the definition that lists the modified files. A missing or disallowed payload leaves the definition intact. `resdef init` generates a fresh sidecar and UUID.
+
 ## Bind prepared local resources
 
 Use `blendctl schema scene`, `blendctl schema module`, `blendctl schema project` and `blendctl schema resdef` to check JSON shape. Use `blendctl resdef inspect path.res.json --json` to find UUIDs, asset types and payload roles. `blendctl resdef validate path.res.json --verify-hashes` verifies the inputs in the prepared library. Scene and project validation checks recorded payload hashes before starting Blender.

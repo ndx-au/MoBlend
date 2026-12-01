@@ -145,6 +145,9 @@ Usage:
   blendctl resdef validate RESOURCE.res.json [--verify-hashes] [--asset-dir DIR]... [--json]
   blendctl resdef inspect RESOURCE.res.json [--asset-dir DIR]... [--json]
   blendctl resdef index DIR [--json]
+  blendctl resdef index --root RESOURCE.res.json [--asset-dir DIR]... [--json]
+  blendctl resdef prepare RESOURCE.res.json [--plan] [--asset-dir DIR]... [--json]
+  blendctl resdef refresh RESOURCE.res.json [--asset-dir DIR]...
   blendctl resdef init PAYLOAD [--out RESOURCE.res.json] [--no-probe]
   blendctl inspect <project.json> [--json]
   blendctl doctor [--json] [--blender PATH]

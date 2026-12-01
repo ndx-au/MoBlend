@@ -86,6 +86,11 @@ func DecodeAndValidate(data []byte, source string) (Resdef, error) {
 	if strings.TrimSpace(doc.Name) == "" {
 		return Resdef{}, schemaDiagnostic(source, "/name", "name must contain a non-whitespace character")
 	}
+	if files, ok := value.(map[string]any)["files"].([]any); ok {
+		for i, file := range files {
+			_, doc.Files[i].hasSize = file.(map[string]any)["size_bytes"]
+		}
+	}
 	return doc, nil
 }
 

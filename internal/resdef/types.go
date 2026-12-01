@@ -90,6 +90,7 @@ type FileEntry struct {
 	Path      string `json:"path"`
 	SHA256    string `json:"sha256,omitempty"`
 	SizeBytes int64  `json:"size_bytes,omitempty"`
+	hasSize   bool
 }
 
 type Bindings struct {
@@ -141,10 +142,12 @@ type ResolvedFile struct {
 
 // ResolvedNode is one loaded node in a validated resdef DAG.
 type ResolvedNode struct {
-	Resdef     Resdef         `json:"resdef"`
-	AbsPath    string         `json:"abs_path"`
-	Files      []ResolvedFile `json:"files,omitempty"`
-	ChildUUIDs []string       `json:"child_uuids,omitempty"`
+	Resdef             Resdef         `json:"resdef"`
+	AbsPath            string         `json:"abs_path"`
+	Files              []ResolvedFile `json:"files,omitempty"`
+	ChildUUIDs         []string       `json:"child_uuids,omitempty"`
+	provenanceSources  provenanceSources
+	authoredProvenance *Provenance
 }
 
 // Graph is the resolved, acyclic DAG of resource definitions keyed by UUID.

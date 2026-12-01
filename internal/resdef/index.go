@@ -52,24 +52,7 @@ func BuildIndex(dir string) ([]CatalogEntry, error) {
 		if err != nil {
 			rel = path
 		}
-		ce := CatalogEntry{
-			ID:         strings.ToLower(doc.ID),
-			Kind:       doc.Kind,
-			AssetType:  doc.AssetType,
-			Name:       doc.Name,
-			Summary:    doc.Summary,
-			Category:   doc.Category,
-			Tags:       doc.Tags,
-			AgentNotes: doc.AgentNotes,
-			Path:       filepath.ToSlash(rel),
-		}
-		if doc.Spatial != nil {
-			ce.DimensionsM = doc.Spatial.DimensionsM
-			ce.Origin = doc.Spatial.Origin
-		}
-		if doc.Provenance != nil && doc.Provenance.License != nil {
-			ce.License = doc.Provenance.License.SPDX
-		}
+		ce := catalogEntry(doc, filepath.ToSlash(rel))
 		entries = append(entries, ce)
 		return nil
 	})
@@ -83,6 +66,66 @@ func BuildIndex(dir string) ([]CatalogEntry, error) {
 		return entries[i].ID < entries[j].ID
 	})
 	return entries, nil
+}
+
+type provenanceSource struct {
+	ID   string `json:"id"`
+	Path string `json:"path"`
+}
+
+type provenanceSources struct {
+	Provider *provenanceSource `json:"provider,omitempty"`
+	License  *provenanceSource `json:"license,omitempty"`
+}
+
+type RootedCatalogEntry struct {
+	CatalogEntry
+	Provider          string            `json:"provider,omitempty"`
+	ProvenanceSources provenanceSources `json:"provenance_sources"`
+}
+
+// BuildRootedIndex resolves exactly one context, so a shared leaf can inherit
+// different provenance when queried through different roots.
+func BuildRootedIndex(file string, roots []string) ([]RootedCatalogEntry, error) {
+	graph, err := LoadGraph([]string{file}, Options{AllowedRoots: roots, metadataOnly: true})
+	if err != nil {
+		return nil, err
+	}
+	entries := make([]RootedCatalogEntry, 0, len(graph.Order))
+	for _, id := range graph.Order {
+		node := graph.ByUUID[id]
+		entry := RootedCatalogEntry{
+			CatalogEntry:      catalogEntry(node.Resdef, filepath.ToSlash(node.AbsPath)),
+			ProvenanceSources: node.provenanceSources,
+		}
+		if node.Resdef.Provenance != nil {
+			entry.Provider = node.Resdef.Provenance.Provider
+		}
+		entries = append(entries, entry)
+	}
+	return entries, nil
+}
+
+func catalogEntry(doc Resdef, path string) CatalogEntry {
+	ce := CatalogEntry{
+		ID:         strings.ToLower(doc.ID),
+		Kind:       doc.Kind,
+		AssetType:  doc.AssetType,
+		Name:       doc.Name,
+		Summary:    doc.Summary,
+		Category:   doc.Category,
+		Tags:       doc.Tags,
+		AgentNotes: doc.AgentNotes,
+		Path:       path,
+	}
+	if doc.Spatial != nil {
+		ce.DimensionsM = doc.Spatial.DimensionsM
+		ce.Origin = doc.Spatial.Origin
+	}
+	if doc.Provenance != nil && doc.Provenance.License != nil {
+		ce.License = doc.Provenance.License.SPDX
+	}
+	return ce
 }
 
 // CanonicalResources converts referenced UUIDs into deterministic, path-free

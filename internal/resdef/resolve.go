@@ -17,6 +17,7 @@ import (
 type Options struct {
 	AllowedRoots []string // canonical directories files may resolve inside (project root + --asset-dir / MOBLEND_ASSET_DIRS)
 	VerifyHashes bool     // when true, verify every asset file exists and matches recorded sha256
+	metadataOnly bool     // validate declarations without opening payloads
 }
 
 // ParseAssetDirsEnv splits MOBLEND_ASSET_DIRS using the OS path-list separator.
@@ -38,20 +39,9 @@ func ParseAssetDirsEnv() []string {
 // LoadGraph loads one or more root .res.json files, validates their schema and DAG
 // acyclicity, applies pack/collection provenance inheritance, and resolves files.
 func LoadGraph(rootFiles []string, opt Options) (*Graph, error) {
-	allowedReal := make([]string, 0, len(opt.AllowedRoots))
-	for _, r := range opt.AllowedRoots {
-		if r == "" {
-			continue
-		}
-		abs, err := filepath.Abs(r)
-		if err != nil {
-			return nil, err
-		}
-		real, err := filepath.EvalSymlinks(abs)
-		if err != nil {
-			return nil, fmt.Errorf("allowed asset root %q: %w", r, err)
-		}
-		allowedReal = append(allowedReal, real)
+	allowedReal, err := canonicalRoots(opt.AllowedRoots)
+	if err != nil {
+		return nil, err
 	}
 
 	g := &Graph{
@@ -60,8 +50,9 @@ func LoadGraph(rootFiles []string, opt Options) (*Graph, error) {
 	byPath := map[string]string{} // canonical abs path -> uuid
 	active := map[string]bool{}   // canonical abs path -> on current recursion stack
 
-	var loadOne func(path string, depth int, inheritedProv *Provenance, expectedUUID string) (string, error)
-	loadOne = func(path string, depth int, inheritedProv *Provenance, expectedUUID string) (string, error) {
+	var loadOne func(path string, depth int, inheritedProv *Provenance, sources provenanceSources, expectedUUID string) (string, error)
+	loadOne = func(path string, depth int, inheritedProv *Provenance, sources provenanceSources, expectedUUID string) (string, error) {
+
 		if depth > MaxResdefDepth {
 			return "", diag.ErrorList{{
 				Code:    "RESDEF_DEPTH",
@@ -153,7 +144,17 @@ func LoadGraph(rootFiles []string, opt Options) (*Graph, error) {
 		}
 
 		// Apply inherited provenance defaults from parent pack/collection.
-		doc.Provenance = mergeProvenance(inheritedProv, doc.Provenance)
+		authoredProvenance := doc.Provenance
+		if authoredProvenance != nil {
+			source := &provenanceSource{ID: normID, Path: realPath}
+			if authoredProvenance.Provider != "" {
+				sources.Provider = source
+			}
+			if authoredProvenance.License != nil {
+				sources.License = source
+			}
+		}
+		doc.Provenance = mergeProvenance(inheritedProv, authoredProvenance)
 
 		// Resolve and verify payload files (anchored relative to this .res.json's directory).
 		baseDir := filepath.Dir(realPath)
@@ -167,6 +168,9 @@ func LoadGraph(rootFiles []string, opt Options) (*Graph, error) {
 					Pointer: fmt.Sprintf("/files/%d/path", i),
 					Message: "file path must be relative to the .res.json file",
 				}}
+			}
+			if opt.metadataOnly {
+				continue
 			}
 			cand := filepath.Join(baseDir, filepath.FromSlash(f.Path))
 			realFile, err := filepath.EvalSymlinks(cand)
@@ -240,7 +244,7 @@ func LoadGraph(rootFiles []string, opt Options) (*Graph, error) {
 				}}
 			}
 			chPath := filepath.Join(baseDir, filepath.FromSlash(ch.Path))
-			cid, err := loadOne(chPath, depth+1, doc.Provenance, ch.UUID)
+			cid, err := loadOne(chPath, depth+1, doc.Provenance, sources, ch.UUID)
 			if err != nil {
 				return "", err
 			}
@@ -257,7 +261,7 @@ func LoadGraph(rootFiles []string, opt Options) (*Graph, error) {
 				}}
 			}
 			depPath := filepath.Join(baseDir, filepath.FromSlash(dep.Path))
-			if _, err := loadOne(depPath, depth+1, nil, dep.UUID); err != nil {
+			if _, err := loadOne(depPath, depth+1, nil, provenanceSources{}, dep.UUID); err != nil {
 				if dep.Optional {
 					continue
 				}
@@ -266,10 +270,12 @@ func LoadGraph(rootFiles []string, opt Options) (*Graph, error) {
 		}
 
 		node := &ResolvedNode{
-			Resdef:     doc,
-			AbsPath:    realPath,
-			Files:      resolvedFiles,
-			ChildUUIDs: childUUIDs,
+			Resdef:             doc,
+			AbsPath:            realPath,
+			Files:              resolvedFiles,
+			ChildUUIDs:         childUUIDs,
+			provenanceSources:  sources,
+			authoredProvenance: authoredProvenance,
 		}
 		g.ByUUID[normID] = node
 		byPath[realPath] = normID
@@ -277,7 +283,7 @@ func LoadGraph(rootFiles []string, opt Options) (*Graph, error) {
 	}
 
 	for _, rf := range rootFiles {
-		id, err := loadOne(rf, 0, nil, "")
+		id, err := loadOne(rf, 0, nil, provenanceSources{}, "")
 		if err != nil {
 			return nil, err
 		}
@@ -289,6 +295,25 @@ func LoadGraph(rootFiles []string, opt Options) (*Graph, error) {
 	}
 	sort.Strings(g.Order)
 	return g, nil
+}
+
+func canonicalRoots(roots []string) ([]string, error) {
+	allowedReal := make([]string, 0, len(roots))
+	for _, r := range roots {
+		if r == "" {
+			continue
+		}
+		abs, err := filepath.Abs(r)
+		if err != nil {
+			return nil, err
+		}
+		real, err := filepath.EvalSymlinks(abs)
+		if err != nil {
+			return nil, fmt.Errorf("allowed asset root %q: %w", r, err)
+		}
+		allowedReal = append(allowedReal, real)
+	}
+	return allowedReal, nil
 }
 
 func mergeProvenance(parent, child *Provenance) *Provenance {
