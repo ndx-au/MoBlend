@@ -1,5 +1,7 @@
 package spec
 
+import "github.com/ndx-au/MoBlend/internal/resdef"
+
 // SchemaVersion is the only accepted declaration schema version in v1.
 const SchemaVersion = "1.0.0"
 
@@ -22,14 +24,16 @@ const (
 
 // Declaration is the Go input model for a scene JSON document.
 type Declaration struct {
-	SchemaVersion    string   `json:"schema_version"`
-	AssetPackVersion string   `json:"asset_pack_version"`
-	Scene            Scene    `json:"scene"`
-	Camera           Camera   `json:"camera"`
-	Lights           []Light  `json:"lights,omitempty"`
-	Objects          []Object `json:"objects"`
-	Groups           []Group  `json:"groups,omitempty"`
-	Animation        []Track  `json:"animation,omitempty"`
+	SchemaVersion     string                              `json:"schema_version"`
+	AssetPackVersion  string                              `json:"asset_pack_version"`
+	Resources         []string                            `json:"resources,omitempty"`
+	ResolvedResources map[string]resdef.CanonicalResource `json:"resolved_resources,omitempty"`
+	Scene             Scene                               `json:"scene"`
+	Camera            Camera                              `json:"camera"`
+	Lights            []Light                             `json:"lights,omitempty"`
+	Objects           []Object                            `json:"objects"`
+	Groups            []Group                             `json:"groups,omitempty"`
+	Animation         []Track                             `json:"animation,omitempty"`
 }
 
 const (
@@ -50,11 +54,12 @@ type Scene struct {
 	FilmTransparent bool       `json:"film_transparent,omitempty"`
 }
 
-// WorldHDRI selects a package-owned environment and its lighting controls.
+// WorldHDRI selects a package-owned environment or external HDRI resdef and its lighting controls.
 type WorldHDRI struct {
-	AssetID  string   `json:"asset_id"`
-	Rotation float64  `json:"rotation_deg,omitempty"`
-	Strength *float64 `json:"strength,omitempty"`
+	AssetID      string   `json:"asset_id,omitempty"`
+	ResourceUUID string   `json:"resource_uuid,omitempty"`
+	Rotation     float64  `json:"rotation_deg,omitempty"`
+	Strength     *float64 `json:"strength,omitempty"`
 }
 
 // Group is an editable rigid parent. Member object transforms are local to it.
@@ -98,18 +103,20 @@ type Material struct {
 	Roughness *float64 `json:"roughness,omitempty"`
 }
 
-// Object is a text, form, or catalogue asset instance.
+// Object is a text, form, catalogue asset, or external resdef resource instance.
 type Object struct {
-	ID               string         `json:"id"`
-	Type             string         `json:"type"`
-	Location         *[3]float64    `json:"location,omitempty"`
-	RotationEulerDeg *[3]float64    `json:"rotation_euler_deg,omitempty"`
-	Scale            *[3]float64    `json:"scale,omitempty"`
-	Material         *Material      `json:"material,omitempty"`
-	Text             string         `json:"text,omitempty"`
-	Form             string         `json:"form,omitempty"`
-	AssetID          string         `json:"asset_id,omitempty"`
-	Params           map[string]any `json:"params,omitempty"`
+	ID                   string         `json:"id"`
+	Type                 string         `json:"type"`
+	Location             *[3]float64    `json:"location,omitempty"`
+	RotationEulerDeg     *[3]float64    `json:"rotation_euler_deg,omitempty"`
+	Scale                *[3]float64    `json:"scale,omitempty"`
+	Material             *Material      `json:"material,omitempty"`
+	MaterialResourceUUID string         `json:"material_resource_uuid,omitempty"`
+	Text                 string         `json:"text,omitempty"`
+	Form                 string         `json:"form,omitempty"`
+	AssetID              string         `json:"asset_id,omitempty"`
+	ResourceUUID         string         `json:"resource_uuid,omitempty"`
+	Params               map[string]any `json:"params,omitempty"`
 }
 
 // Track is a bounded keyframe track.

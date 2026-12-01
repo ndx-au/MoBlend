@@ -6,24 +6,32 @@ import (
 
 	"github.com/ndx-au/MoBlend/internal/compile"
 	"github.com/ndx-au/MoBlend/internal/diag"
+	"github.com/ndx-au/MoBlend/internal/resdef"
 	"github.com/ndx-au/MoBlend/internal/spec"
 	"github.com/ndx-au/MoBlend/internal/validate"
 )
 
 // LoadResult is either a single-file or project-resolved declaration.
 type LoadResult struct {
-	Decl      spec.Declaration
-	SourceMap *SourceMap
-	IsProject bool
-	RootDir   string
-	Files     []string
-	Shot      string
-	Resolved  *Resolved // set for project loads
+	Decl        spec.Declaration
+	SourceMap   *SourceMap
+	ResourceMap map[string]map[string]string // runtime uuid -> role -> abs file path
+	IsProject   bool
+	RootDir     string
+	Files       []string
+	Shot        string
+	Resolved    *Resolved // set for project loads
 }
 
-// LoadSceneOrProject loads path as scene JSON or project manifest.
-// shot is used only for projects with shots (Phase 8); empty selects default rules.
+// LoadSceneOrProject loads path as scene JSON or project manifest using default env asset roots.
 func LoadSceneOrProject(path, shot string) (LoadResult, error) {
+	return LoadSceneOrProjectWithAssetDirs(path, shot, nil)
+}
+
+// LoadSceneOrProjectWithAssetDirs loads path as scene JSON or project manifest,
+// resolving any declared *.res.json roots against the project/scene directory plus
+// explicit extraAssetDirs and MOBLEND_ASSET_DIRS.
+func LoadSceneOrProjectWithAssetDirs(path, shot string, extraAssetDirs []string) (LoadResult, error) {
 	data, err := readBounded(path, MaxFileBytes)
 	if err != nil {
 		return LoadResult{}, err
@@ -32,6 +40,9 @@ func LoadSceneOrProject(path, shot string) (LoadResult, error) {
 	if err != nil {
 		return LoadResult{}, err
 	}
+	allowedExtra := append([]string(nil), extraAssetDirs...)
+	allowedExtra = append(allowedExtra, resdef.ParseAssetDirsEnv()...)
+
 	if kind == KindScene {
 		if shot != "" {
 			return LoadResult{}, diag.ErrorList{{
@@ -44,7 +55,15 @@ func LoadSceneOrProject(path, shot string) (LoadResult, error) {
 		if err != nil {
 			return LoadResult{}, err
 		}
-		return LoadResult{Decl: res.Decl, IsProject: false}, nil
+		abs, err := filepath.Abs(path)
+		if err != nil {
+			return LoadResult{}, err
+		}
+		rmap, err := validate.ResolveDeclarationResources(&res.Decl, filepath.Dir(abs), allowedExtra)
+		if err != nil {
+			return LoadResult{}, err
+		}
+		return LoadResult{Decl: res.Decl, ResourceMap: rmap, IsProject: false}, nil
 	}
 	abs, err := filepath.Abs(path)
 	if err != nil {
@@ -54,19 +73,24 @@ func LoadSceneOrProject(path, shot string) (LoadResult, error) {
 	if err != nil {
 		return LoadResult{}, err
 	}
+	rmap, err := validate.ResolveDeclarationResources(&resolved.Decl, resolved.RootDir, allowedExtra)
+	if err != nil {
+		return LoadResult{}, err
+	}
 	sm := resolved.SourceMap
 	selected := shot
 	if selected == "" {
 		selected = resolved.Shot
 	}
 	return LoadResult{
-		Decl:      resolved.Decl,
-		SourceMap: &sm,
-		IsProject: true,
-		RootDir:   resolved.RootDir,
-		Files:     resolved.Files,
-		Shot:      selected,
-		Resolved:  &resolved,
+		Decl:        resolved.Decl,
+		SourceMap:   &sm,
+		ResourceMap: rmap,
+		IsProject:   true,
+		RootDir:     resolved.RootDir,
+		Files:       resolved.Files,
+		Shot:        selected,
+		Resolved:    &resolved,
 	}, nil
 }
 

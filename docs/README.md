@@ -10,7 +10,8 @@ Welcome to the **MoBlend** documentation. MoBlend is a declarative motion-graphi
 
 ## Understand MoBlend
 
-- **[Glossary](GLOSSARY.md)** — Canonical definitions for MoBlend, `blendctl`, Runbook (`scene_data.json`), Scene Declaration, Project Manifest, Module, Entry, Shot, Base Pack, and more.
+- **[Glossary](GLOSSARY.md)** — Canonical definitions for MoBlend, `blendctl`, Runbook (`scene_data.json`), Resource Definitions (`*.res.json`), Scene Declaration, Project Manifest, Module, Entry, Shot, Base Pack, and more.
+- **[Resource Definition Spec](RESDEF-SPEC.md)** — Open `*.res.json` v1.0.0 specification for external meshes, PBR texture sets, HDRIs, and hierarchical asset libraries.
 - **[Architecture](ARCHITECTURE.md)** — How authored JSON lowers through Go validation and compilation into a Runbook and runs headlessly in Blender.
 - **[Limitations](LIMITATIONS.md)** — Supported platforms, Blender version requirements, determinism guarantees, and explicit v1 non-goals.
 

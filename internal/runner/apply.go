@@ -25,10 +25,11 @@ type ApplyOptions struct {
 	RenderFrame    int
 	FrameSpecified bool // distinguish an explicit frame 0 from omission
 	Timeout        time.Duration
-	Resolved       *project.Resolved // optional load-time provenance written before success
-	Progress       io.Writer         // optional progress path notice
-	Resume         string            // reuse the exact sequence job at this path
-	ReuseFrom      string            // copy proven unchanged frames from a completed job
+	Resolved       *project.Resolved            // optional load-time provenance written before success
+	ResourceMap    map[string]map[string]string // optional runtime uuid -> role -> abs file path
+	Progress       io.Writer                    // optional progress path notice
+	Resume         string                       // reuse the exact sequence job at this path
+	ReuseFrom      string                       // copy proven unchanged frames from a completed job
 }
 
 // ApplyResult paths from a successful apply/render.
@@ -141,7 +142,18 @@ func RunApply(ctx context.Context, opt ApplyOptions) (out ApplyResult, runErr er
 		"--pack", filepath.Join(jobDir, "base.blend"),
 		"--mode", mode,
 	}
-	if hdri := opt.Decl.Scene.WorldHDRI; hdri != nil {
+	if len(opt.ResourceMap) > 0 {
+		rmapPath := filepath.Join(jobDir, "resource_map.json")
+		rmapBytes, err := json.MarshalIndent(opt.ResourceMap, "", "  ")
+		if err != nil {
+			return out, err
+		}
+		if err := os.WriteFile(rmapPath, append(rmapBytes, '\n'), 0o644); err != nil {
+			return out, err
+		}
+		extra = append(extra, "--resource-map", rmapPath)
+	}
+	if hdri := opt.Decl.Scene.WorldHDRI; hdri != nil && hdri.ResourceUUID == "" {
 		asset, err := resources.WorldHDRIResource(hdri.AssetID)
 		if err != nil {
 			return out, err
@@ -299,7 +311,7 @@ func RunApply(ctx context.Context, opt ApplyOptions) (out ApplyResult, runErr er
 }
 
 func prepareJob(jobDir string, art compile.Artifacts, scene spec.Scene) error {
-	if hdri := scene.WorldHDRI; hdri != nil {
+	if hdri := scene.WorldHDRI; hdri != nil && hdri.ResourceUUID == "" {
 		if err := resources.ExtractWorldHDRI(jobDir, hdri.AssetID); err != nil {
 			return err
 		}

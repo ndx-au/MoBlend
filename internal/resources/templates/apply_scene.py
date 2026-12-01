@@ -302,7 +302,7 @@ def apply_transform(obj: bpy.types.Object, spec: dict) -> None:
         obj.scale = spec["scale"]
 
 
-def configure_world(scene, sc: dict, args: dict) -> None:
+def configure_world(scene, sc: dict, args: dict, resolved_resources: dict | None = None, resource_map: dict | None = None) -> None:
     hdri = sc.get("world_hdri")
     if not hdri and not sc.get("world_color"):
         return
@@ -315,10 +315,24 @@ def configure_world(scene, sc: dict, args: dict) -> None:
         bg.inputs["Color"].default_value = srgb_hex_to_linear(sc["world_color"])
         return
 
-    path = Path(args["world_hdri"])
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    if digest != args["world_hdri_sha256"]:
-        raise RuntimeError("world HDRI bytes do not match the catalogue")
+    if hdri.get("resource_uuid"):
+        ruuid = hdri["resource_uuid"]
+        rmeta = (resolved_resources or {}).get(ruuid) or {}
+        rpaths = (resource_map or {}).get(ruuid) or {}
+        hpath = rpaths.get("hdri") or rpaths.get("primary")
+        if not hpath:
+            raise RuntimeError(f"missing hdri file for resource_uuid {ruuid}")
+        path = Path(hpath)
+        expected_sha = next((f["sha256"] for f in rmeta.get("files", []) if f["role"] in ("hdri", "primary")), "")
+        if expected_sha:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if digest != expected_sha:
+                raise RuntimeError(f"world HDRI resource {ruuid} sha256 mismatch")
+    else:
+        path = Path(args["world_hdri"])
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != args["world_hdri_sha256"]:
+            raise RuntimeError("world HDRI bytes do not match the catalogue")
     image = bpy.data.images.load(str(path), check_existing=False)
     image.pack()
     if image.packed_file is None:
@@ -340,7 +354,7 @@ def configure_world(scene, sc: dict, args: dict) -> None:
     world["moblend_hdri_sha256"] = digest
 
 
-def configure_scene(scene, sc: dict, args: dict) -> None:
+def configure_scene(scene, sc: dict, args: dict, resolved_resources: dict | None = None, resource_map: dict | None = None) -> None:
     scene.frame_start = int(sc["frame_start"])
     scene.frame_end = int(sc["frame_end"])
     scene.frame_current = int(sc["frame_start"])
@@ -361,7 +375,7 @@ def configure_scene(scene, sc: dict, args: dict) -> None:
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA" if film_transparent else "RGB"
     scene.view_settings.view_transform = "Standard"
-    configure_world(scene, sc, args)
+    configure_world(scene, sc, args, resolved_resources, resource_map)
 
 
 def render_settings(scene) -> dict:
@@ -466,6 +480,141 @@ def png_ok(path: Path, w: int, h: int) -> None:
         raise RuntimeError("empty png")
 
 
+_RES_DATA_CACHE: dict[str, tuple[str, object]] = {}
+_RES_MAT_CACHE: dict[str, bpy.types.Material] = {}
+
+
+def load_resource_object(ruuid: str, name: str, resolved_resources: dict, resource_map: dict) -> bpy.types.Object:
+    if ruuid in _RES_DATA_CACHE:
+        kind, payload = _RES_DATA_CACHE[ruuid]
+        if kind == "mesh":
+            obj = bpy.data.objects.new(name, payload)
+            bpy.context.collection.objects.link(obj)
+            return obj
+        if kind == "collection":
+            obj = bpy.data.objects.new(name, None)
+            obj.instance_type = "COLLECTION"
+            obj.instance_collection = payload
+            bpy.context.collection.objects.link(obj)
+            return obj
+
+    rmeta = resolved_resources.get(ruuid)
+    rpaths = resource_map.get(ruuid)
+    if not rmeta or not rpaths:
+        raise RuntimeError(f"unresolved resource_uuid {ruuid}")
+    primary_file = next((f for f in rmeta.get("files", []) if f["role"] == "primary"), None)
+    if primary_file is None:
+        raise RuntimeError(f"resource {ruuid} missing primary file")
+    fpath = Path(rpaths["primary"])
+    fmt = primary_file["format"].lower()
+
+    if fmt == "blend":
+        b_bind = (rmeta.get("bindings") or {}).get("blender") or {}
+        db_type = b_bind.get("datablock_type") or ("collection" if rmeta.get("asset_type") == "collection" else "object")
+        db_name = b_bind.get("datablock_name") or ""
+        if db_type == "collection":
+            before = {c.name for c in bpy.data.collections}
+            with bpy.data.libraries.load(str(fpath), link=False) as (df, dt):
+                target = db_name if db_name in df.collections else (df.collections[0] if df.collections else None)
+                if not target:
+                    raise RuntimeError(f"resource {ruuid}: no collection in {fpath}")
+                dt.collections = [target]
+            added = [c for c in bpy.data.collections if c.name not in before]
+            col = added[0] if added else bpy.data.collections[target]
+            _RES_DATA_CACHE[ruuid] = ("collection", col)
+            obj = bpy.data.objects.new(name, None)
+            obj.instance_type = "COLLECTION"
+            obj.instance_collection = col
+            bpy.context.collection.objects.link(obj)
+            return obj
+        before = {o.name for o in bpy.data.objects}
+        with bpy.data.libraries.load(str(fpath), link=False) as (df, dt):
+            target = db_name if db_name in df.objects else (df.objects[0] if df.objects else None)
+            if not target:
+                raise RuntimeError(f"resource {ruuid}: no object in {fpath}")
+            dt.objects = [target]
+        added = [o for o in bpy.data.objects if o.name not in before]
+        obj = added[0] if added else bpy.data.objects[target]
+        if obj.name not in bpy.context.collection.objects:
+            bpy.context.collection.objects.link(obj)
+        obj.name = name
+        if obj.data is not None:
+            _RES_DATA_CACHE[ruuid] = ("mesh", obj.data)
+        return obj
+
+    if fmt in ("glb", "gltf"):
+        before = {o.name for o in bpy.data.objects}
+        bpy.ops.import_scene.gltf(filepath=str(fpath))
+        added = [o for o in bpy.data.objects if o.name not in before and o.type == "MESH"]
+        if not added:
+            raise RuntimeError(f"resource {ruuid}: glTF import yielded no mesh objects")
+        obj = added[0]
+        obj.name = name
+        _RES_DATA_CACHE[ruuid] = ("mesh", obj.data)
+        return obj
+
+    raise RuntimeError(f"resource {ruuid}: unsupported object format {fmt}")
+
+
+def load_resource_material(ruuid: str, resolved_resources: dict, resource_map: dict) -> bpy.types.Material:
+    if ruuid in _RES_MAT_CACHE:
+        return _RES_MAT_CACHE[ruuid]
+    rmeta = resolved_resources.get(ruuid)
+    rpaths = resource_map.get(ruuid)
+    if not rmeta or not rpaths:
+        raise RuntimeError(f"unresolved material_resource_uuid {ruuid}")
+
+    if rmeta.get("asset_type") == "material" and "primary" in rpaths:
+        fpath = Path(rpaths["primary"])
+        b_bind = (rmeta.get("bindings") or {}).get("blender") or {}
+        db_name = b_bind.get("datablock_name") or ""
+        before = {m.name for m in bpy.data.materials}
+        with bpy.data.libraries.load(str(fpath), link=False) as (df, dt):
+            target = db_name if db_name in df.materials else (df.materials[0] if df.materials else None)
+            if not target:
+                raise RuntimeError(f"resource {ruuid}: no material in {fpath}")
+            dt.materials = [target]
+        added = [m for m in bpy.data.materials if m.name not in before]
+        mat = added[0] if added else bpy.data.materials[target]
+        _RES_MAT_CACHE[ruuid] = mat
+        return mat
+
+    # texture_set: wire PBR channels into Principled BSDF
+    mat = bpy.data.materials.new(f"ResMat_{ruuid[:8]}")
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.clear()
+    out = nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    def add_tex(role: str, colorspace: str):
+        p = rpaths.get(role)
+        if not p:
+            return None
+        img = bpy.data.images.load(str(p), check_existing=True)
+        img.colorspace_settings.name = colorspace
+        img.pack()
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = img
+        return tex
+
+    if tex := add_tex("texture_albedo", "sRGB"):
+        links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    if tex := add_tex("texture_roughness", "Non-Color"):
+        links.new(tex.outputs["Color"], bsdf.inputs["Roughness"])
+    if tex := add_tex("texture_metallic", "Non-Color"):
+        links.new(tex.outputs["Color"], bsdf.inputs["Metallic"])
+    if tex := add_tex("texture_normal", "Non-Color"):
+        nmap = nodes.new("ShaderNodeNormalMap")
+        links.new(tex.outputs["Color"], nmap.inputs["Color"])
+        links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+
+    _RES_MAT_CACHE[ruuid] = mat
+    return mat
+
+
 def main() -> None:
     argv = sys.argv
     argv = argv[argv.index("--") + 1 :] if "--" in argv else []
@@ -485,12 +634,17 @@ def main() -> None:
     font_path = Path(args.get("font", job_dir / "fonts" / "DejaVuSans.ttf"))
     pack_blend = Path(args.get("pack", job_dir / "base.blend"))
 
+    resolved_resources = data.get("resolved_resources") or {}
+    resource_map = json.loads(Path(args["resource_map"]).read_text()) if args.get("resource_map") else {}
+    _RES_DATA_CACHE.clear()
+    _RES_MAT_CACHE.clear()
+
     # Start from opened pack if provided as blend file on CLI; still clear extras carefully.
     # Runner opens base.blend then runs this script — keep pack objects only as asset source.
     # Rebuild scene empty then load assets from pack path.
     clear_to_empty()
     scene = bpy.context.scene
-    configure_scene(scene, data["scene"], args)
+    configure_scene(scene, data["scene"], args, resolved_resources, resource_map)
     cam = data["camera"]
     targets = {cam["id"]: ensure_camera(scene, cam)}
     for light in data.get("lights") or []:
@@ -509,11 +663,25 @@ def main() -> None:
                 pack_blend,
                 obj_spec.get("params") or {},
             )
+        elif otype == "resource":
+            obj = load_resource_object(
+                obj_spec["resource_uuid"],
+                obj_spec["id"],
+                resolved_resources,
+                resource_map,
+            )
         else:
             raise RuntimeError(f"bad type {otype}")
         targets[obj_spec["id"]] = obj
         apply_transform(obj, obj_spec)
-        if obj_spec.get("material"):
+        if obj_spec.get("material_resource_uuid"):
+            mat = load_resource_material(obj_spec["material_resource_uuid"], resolved_resources, resource_map)
+            if obj.data and hasattr(obj.data, "materials"):
+                if obj.data.materials:
+                    obj.data.materials[0] = mat
+                else:
+                    obj.data.materials.append(mat)
+        elif obj_spec.get("material") and otype != "resource":
             assign_material(obj, obj_spec["material"], obj_spec["id"] + "Mat")
 
     for group in data.get("groups") or []:

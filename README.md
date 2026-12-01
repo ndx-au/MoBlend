@@ -97,6 +97,7 @@ Portable agent skills under [`skills/`](skills/) separate agent workflows from h
 | [moblend-visual-qa](skills/moblend-visual-qa/SKILL.md) | Inspecting PNGs for contact, framing, alpha corners, charts, and motion |
 | [moblend-prune](skills/moblend-prune/SKILL.md) | Reporting storage and confirming any prune after video delivery |
 | [moblend-debugging](skills/moblend-debugging/SKILL.md) | Triaging `validate --json` diagnostics, Runbook (`scene_data.json`), and runner failures |
+| [moblend-resource-discovery](skills/moblend-resource-discovery/SKILL.md) | Exploring external asset libraries, generating `*.res.json` resdefs, and referencing assets by UUID |
 
 Copy or link any skill directory under `skills/` into your harness's skill location, or point your agent directly at the `SKILL.md` files. The installed `blendctl` CLI remains the source of truth for schemas, asset controls, and limits (`blendctl guide`).
 

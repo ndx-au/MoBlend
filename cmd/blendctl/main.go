@@ -65,6 +65,11 @@ func main() {
 			fmt.Fprintf(os.Stderr, "assets: %v\n", err)
 			os.Exit(1)
 		}
+	case "resdef":
+		if err := cmdResdef(os.Args[2:]); err != nil {
+			fmt.Fprintf(os.Stderr, "resdef: %v\n", err)
+			os.Exit(1)
+		}
 	case "validate":
 		if err := cmdValidate(os.Args[2:]); err != nil {
 			os.Exit(1)
@@ -266,9 +271,13 @@ func printBudget(shot string, budget validationBudget) {
 }
 
 func cmdValidate(args []string) error {
+	args, assetDirs, err := extractAssetDirs(args)
+	if err != nil {
+		return err
+	}
 	path := firstNonFlag(args)
 	if path == "" {
-		fmt.Fprintln(os.Stderr, "usage: blendctl validate <scene-or-project.json> [--json] [--shot ID | --all-shots]")
+		fmt.Fprintln(os.Stderr, "usage: blendctl validate <scene-or-project.json> [--json] [--shot ID | --all-shots] [--asset-dir DIR]...")
 		return fmt.Errorf("missing path")
 	}
 	wantJSON := hasFlag(args, "--json")
@@ -279,7 +288,7 @@ func cmdValidate(args []string) error {
 	if hasFlag(args, "--all-shots") {
 		return cmdValidateAllShots(path, wantJSON)
 	}
-	lr, err := project.LoadSceneOrProject(path, shot)
+	lr, err := project.LoadSceneOrProjectWithAssetDirs(path, shot, assetDirs)
 	if err != nil {
 		elist, ok := err.(diag.ErrorList)
 		if !ok {
@@ -373,12 +382,16 @@ func cmdValidateAllShots(path string, wantJSON bool) error {
 }
 
 func cmdCompile(args []string) error {
+	args, assetDirs, err := extractAssetDirs(args)
+	if err != nil {
+		return err
+	}
 	path := firstNonFlag(args)
 	outDir := flagValue(args, "--out")
 	if path == "" || outDir == "" {
-		return fmt.Errorf("usage: blendctl compile <scene-or-project.json> --out DIR [--shot ID]")
+		return fmt.Errorf("usage: blendctl compile <scene-or-project.json> --out DIR [--shot ID] [--asset-dir DIR]...")
 	}
-	lr, err := project.LoadSceneOrProject(path, flagValue(args, "--shot"))
+	lr, err := project.LoadSceneOrProjectWithAssetDirs(path, flagValue(args, "--shot"), assetDirs)
 	if err != nil {
 		return err
 	}
@@ -465,6 +478,10 @@ func cmdRender(args []string) error {
 }
 
 func cmdApply(args []string, mode, usage string) error {
+	args, assetDirs, err := extractAssetDirs(args)
+	if err != nil {
+		return err
+	}
 	flags := map[string]bool{"--blender": true, "--out": true, "--shot": true}
 	if mode == "preview" {
 		flags["--frame"] = true
@@ -498,7 +515,7 @@ func cmdApply(args []string, mode, usage string) error {
 	if options["--resume"] != "" && (options["--out"] != "" || options["--reuse-from"] != "") {
 		return fmt.Errorf("--resume cannot be combined with --out or --reuse-from")
 	}
-	lr, err := project.LoadSceneOrProject(path, options["--shot"])
+	lr, err := project.LoadSceneOrProjectWithAssetDirs(path, options["--shot"], assetDirs)
 	if err != nil {
 		return err
 	}
@@ -516,6 +533,7 @@ func cmdApply(args []string, mode, usage string) error {
 		Blender:        options["--blender"],
 		Parent:         outParent,
 		Resolved:       lr.Resolved,
+		ResourceMap:    lr.ResourceMap,
 		Artifacts:      art,
 		Decl:           lr.Decl,
 		Mode:           mode,

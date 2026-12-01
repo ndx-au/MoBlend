@@ -14,8 +14,9 @@ import (
 )
 
 var (
-	idRe  = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]*$`)
-	hexRe = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
+	idRe   = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]*$`)
+	hexRe  = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
+	uuidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 )
 
 func validID(id string) bool {
@@ -140,12 +141,21 @@ func checkScene(d spec.Declaration, cat resources.Catalogue) diag.ErrorList {
 	}
 	if hdri := s.WorldHDRI; hdri != nil {
 		const ptr = "/scene/world_hdri"
-		asset := cat.ByID[hdri.AssetID]
-		if _, err := resources.WorldHDRIBytes(asset); err != nil {
-			errs = append(errs, diag.Diagnostic{
-				Code: "CAT_WORLD_HDRI", Stage: "semantic", Pointer: ptr + "/asset_id",
-				Message: fmt.Sprintf("unavailable world HDRI %q", hdri.AssetID),
-			})
+		if hdri.ResourceUUID != "" {
+			if !uuidRe.MatchString(hdri.ResourceUUID) {
+				errs = append(errs, diag.Diagnostic{
+					Code: "SEM_RESOURCE_UUID", Stage: "semantic", Pointer: ptr + "/resource_uuid",
+					Message: fmt.Sprintf("invalid resource_uuid %q", hdri.ResourceUUID),
+				})
+			}
+		} else {
+			asset := cat.ByID[hdri.AssetID]
+			if _, err := resources.WorldHDRIBytes(asset); err != nil {
+				errs = append(errs, diag.Diagnostic{
+					Code: "CAT_WORLD_HDRI", Stage: "semantic", Pointer: ptr + "/asset_id",
+					Message: fmt.Sprintf("unavailable world HDRI %q", hdri.AssetID),
+				})
+			}
 		}
 		if _, finite := asFiniteNumber(hdri.Rotation); !finite || hdri.Rotation < -360 || hdri.Rotation > 360 {
 			errs = append(errs, diag.Diagnostic{
@@ -316,10 +326,23 @@ func checkObjects(d spec.Declaration, cat resources.Catalogue) diag.ErrorList {
 			} else {
 				errs = append(errs, checkAssetParams(p, asset, o.Params)...)
 			}
+		case "resource":
+			if !uuidRe.MatchString(o.ResourceUUID) {
+				errs = append(errs, diag.Diagnostic{
+					Code: "SEM_RESOURCE_UUID", Stage: "semantic", Pointer: p + "/resource_uuid",
+					Message: fmt.Sprintf("resource objects require valid resource_uuid, got %q", o.ResourceUUID),
+				})
+			}
 		default:
 			errs = append(errs, diag.Diagnostic{
 				Code: "SEM_OBJECT_TYPE", Stage: "semantic", Pointer: p + "/type",
 				Message: "unsupported object type",
+			})
+		}
+		if o.MaterialResourceUUID != "" && !uuidRe.MatchString(o.MaterialResourceUUID) {
+			errs = append(errs, diag.Diagnostic{
+				Code: "SEM_RESOURCE_UUID", Stage: "semantic", Pointer: p + "/material_resource_uuid",
+				Message: fmt.Sprintf("invalid material_resource_uuid %q", o.MaterialResourceUUID),
 			})
 		}
 		if o.Material != nil && !hexRe.MatchString(o.Material.BaseColor) {

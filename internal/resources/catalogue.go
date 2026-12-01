@@ -96,7 +96,12 @@ func SchemaModuleJSON() ([]byte, error) {
 	return contentFS.ReadFile("schema/module_v1.json")
 }
 
-// SchemaKindJSON returns schema bytes for kind: scene (default), project, or module.
+// SchemaResdefJSON returns the embedded resource definition schema.
+func SchemaResdefJSON() ([]byte, error) {
+	return contentFS.ReadFile("schema/resdef_v1.json")
+}
+
+// SchemaKindJSON returns schema bytes for kind: scene (default), project, module, or resdef.
 func SchemaKindJSON(kind string) ([]byte, error) {
 	switch kind {
 	case "", "scene":
@@ -105,8 +110,10 @@ func SchemaKindJSON(kind string) ([]byte, error) {
 		return SchemaProjectJSON()
 	case "module", "entry":
 		return SchemaModuleJSON()
+	case "resdef":
+		return SchemaResdefJSON()
 	default:
-		return nil, fmt.Errorf("unknown schema kind %q (scene|project|module)", kind)
+		return nil, fmt.Errorf("unknown schema kind %q (scene|project|module|resdef)", kind)
 	}
 }
 

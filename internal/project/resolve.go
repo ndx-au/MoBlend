@@ -227,6 +227,7 @@ func resolveManifest(root, manRel string, manifestData []byte, man Manifest, sho
 	var decl spec.Declaration
 	decl.SchemaVersion = entry.File.SchemaVersion
 	decl.AssetPackVersion = entry.File.AssetPackVersion
+	decl.Resources = append([]string(nil), man.Resources...)
 	decl.Scene = *entry.File.Scene
 	decl.Camera = *entry.File.Camera
 

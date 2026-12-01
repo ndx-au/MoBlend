@@ -18,6 +18,7 @@ type Manifest struct {
 	ProjectVersion string         `json:"project_version"`
 	Kind           string         `json:"kind"`
 	Entry          string         `json:"entry"`
+	Resources      []string       `json:"resources,omitempty"`
 	Modules        []ManifestMod  `json:"modules"`
 	Shots          []ManifestShot `json:"shots,omitempty"` // Phase 8
 }

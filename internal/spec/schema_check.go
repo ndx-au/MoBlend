@@ -112,7 +112,11 @@ func checkSceneJSON(errs *diag.ErrorList, raw json.RawMessage, ptr string) {
 	if v, ok := obj["world_hdri"]; ok {
 		ptr := ptr + "/world_hdri"
 		if hdri, ok := decodeObject(errs, v, ptr); ok {
-			requireKeys(errs, hdri, ptr, []string{"asset_id"})
+			_, hasAsset := hdri["asset_id"]
+			_, hasRes := hdri["resource_uuid"]
+			if !hasAsset && !hasRes {
+				requireKeys(errs, hdri, ptr, []string{"asset_id"})
+			}
 			for _, field := range []string{"rotation_deg", "strength"} {
 				if v, ok := hdri[field]; ok {
 					checkNumber(errs, v, ptr+"/"+field)

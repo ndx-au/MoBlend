@@ -16,6 +16,7 @@ Canonical terminology for the MoBlend system, its `blendctl` transpiler, and its
 - **Module (`*.module.json`)**: A reusable, namespaced scene fragment (`kind: "module"`) containing shared `objects`, `lights`, or `animation`. Modules cannot declare `scene` or `camera`.
 - **Entry (`*.entry.json`)**: A top-level module (`kind: "entry"`) that imports shared modules and supplies `scene`, `camera`, `schema_version`, and `asset_pack_version`.
 - **Shot**: An independently selectable entry point declared in `project.json` and targeted via `--shot <ID>` across `validate`, `compile`, `preview`, and `render`.
+- **Resource Definition (`*.res.json`, resdef)**: A universal, extensible JSON metadata file describing an external asset (leaf), collection (branch), or library pack (trunk) with a canonical UUID, resdef-relative file paths, SHA-256 hashes, spatial bounds, provenance/licensing, and Blender bindings. See [RESDEF-SPEC.md](RESDEF-SPEC.md).
 
 ## Intermediate & Output Artifacts
 
