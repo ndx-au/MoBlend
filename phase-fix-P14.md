@@ -1,29 +1,30 @@
 # Phase Fix Ledger — P14
 
 - **Phase:** P14 — Independently replay and measure the external-asset workflow
-- **Pass:** 1
-- **Reviewed UTC:** 2026-12-01
-- **Reviewed revision:** `182e0b063feb7622cc12302c385d04e1e1105c66`. Candidate package code `ffb1941d1737a1468f2443e8f29ad5351834561c`.
-- **Verdict:** NEEDS_FIXES
-- **Summary:** 1 open · 0 verified fixed · 0 regressed
+- **Pass:** 2
+- **Reviewed UTC:** 2026-12-01T05:58:50Z
+- **Reviewed revision:** `b4a8c3756e886cb4186d141bc4f351ec5bd95aa8`. Candidate package code `ffb1941d1737a1468f2443e8f29ad5351834561c`.
+- **Verdict:** Technical pass. Formal gate blocked by predecessor issues.
+- **Summary:** 0 open · 1 verified fixed · 0 regressed
+
+[Independent archive replay, commands and report](https://github.com/ndx-au/MoBlend-tests/blob/cde577a1faf67005ea9d94077c3f0061da238e16/p14/results/pass2/gate-report.md)
 
 ## Slice audit
 
-- P14-S01 #56 reopened for F01.
-- P14-S02 #57 remains completed. Historical cold/warm replay, failed author outcomes and summary recomputation passed.
-- P14-S03 #58 remains completed. Candidate cold/warm replay, offline relocation, diagnostics, flat-swatch visual rejection and summary recomputation passed.
-- P14-S04 #59 remains open for F01 and upstream #46, #51 and #55.
+- P14-S01 #56 remains completed. The fixed verifier requires decoding PNG pixels and preserves the original manifest and fresh-path checks.
+- P14-S02 #57 remains completed. The replay preserved the historical 011 failure and the four author outcomes.
+- P14-S03 #58 remains completed. All eight candidate previews and relocated reopens passed. The payload, library and visual controls failed as expected.
+- P14-S04 #59 remains open pending #46, #51 and #55.
 
-## Open findings
+## Verified fixed
 
-- [ ] **F01** (Major) — P14-S01 #56 · `MoBlend-tests/p14/replay/replay.py`, `manifest_evidence`.
-  - First and last seen in pass 1. Harness `64de47b91f747bbb324ec9f5e46111138e1b4ec4`. Product `ffb1941`.
-  - A truncated preview retaining its first 24 bytes passes the harness artifact verifier when the adjacent manifest is complete. The preview is unreadable. The same helper also backs evidence collection for actual author records.
-  - Run `python3 p14/results/pass1/truncated-preview-control.py <fresh-candidate-008-record.json>` after the documented candidate cold replay. The control first checks the genuine PNG, then saves only its first 24 bytes in a copied job. Pillow rejects it with `Truncated File Read`. The harness incorrectly accepts it.
-  - Require a fully decodable PNG with the original manifest, dimensions and fresh-path constraints intact. Extend the artifact controls against the same verification path and independently recheck recorded evidence. [Reproduction and raw observations](https://github.com/ndx-au/MoBlend-tests/blob/04d892c79f02ec9c4345e759a2c4c6d07680c754/p14/results/pass1/gate-report.md)
+- [x] **F01** · First seen in pass 1 at harness `04d892c`. Verified fixed in pass 2 at harness `f2f0f26` as published in `65cc1ab`. On the same independently replayed candidate job, the old checker accepted a 24-byte preview and the repaired checker rejected it. The candidate's original preview passed, and a renamed JPEG and wrong-width PNG failed. [Before, after and additional controls](https://github.com/ndx-au/MoBlend-tests/blob/cde577a1faf67005ea9d94077c3f0061da238e16/p14/results/pass2/gate-report.md)
 
 ## Exit gate and controls
 
-- Historical 011 uniquely failed in world setup in both fresh conditions and retained no accepted-preview time.
-- Candidate completed all eight cold/warm previews, eight additional network-blocked previews, and eight relocated scene renders. Separate visual inspection accepted the four briefs and rejected the flat swatch with a complete manifest.
-- Stale job, missing PNG, running manifest, altered 008 payload and unapproved 010 library failed. The unreadable PNG was the sole unexpectedly accepted control.
+- Historical cases 008–010 completed in both conditions. Case 011 failed in Blender world setup with no accepted-preview time.
+- All four candidate briefs passed independent visual review twice. All eight relocated scenes reopened with network sockets blocked. Seven decoded pairs matched exactly. Warm 008 changed two channels by one level.
+- Stale paths, missing artifacts, running manifests and truncated PNGs failed verification. Omitting a record stopped summary generation.
+- The damaged 008 payload and rejected 010 library were identified. The flat swatch failed review despite a complete manifest.
+- All eight original author observations and adjudications reproduced exactly.
+- Retain this ledger until the formal gate closes. Resume at #46, then clear #51 and #55 before rerunning #59 at the resulting candidate revision.

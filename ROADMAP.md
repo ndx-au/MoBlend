@@ -258,6 +258,8 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 
 **Independent pass 1.** All four candidate briefs completed and reopened offline in both conditions. The instrumented verifier accepted an unreadable header-only preview in an adverse control. P14-S01 reopened for F01 and the formal gate also retains its predecessor dependencies. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/04d892c79f02ec9c4345e759a2c4c6d07680c754/p14/results/pass1/gate-report.md)
 
+**Independent pass 2.** The repaired verifier rejected the truncated PNG that passed in review 1. Both fresh candidate conditions passed visual review for all four briefs, and all eight relocated scenes reopened offline. Historical 011 retained its Blender world-setup failure. The reviewer reproduced all eight author records. #59 remains open pending #46, #51 and #55. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/cde577a1faf67005ea9d94077c3f0061da238e16/p14/results/pass2/gate-report.md)
+
 ## Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
