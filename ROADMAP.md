@@ -1,6 +1,6 @@
 # MoBlend roadmap
 
-Revision 2026-11-30 · [PRD](PRD.md) · [delivery workflow](AGENTS.md) · [workslice format](.github/ISSUE_TEMPLATE/workslice.md)
+Revision 2026-12-01 · [PRD](PRD.md) · [delivery workflow](AGENTS.md) · [workslice format](.github/ISSUE_TEMPLATE/workslice.md)
 
 The existing Linux alpha is the baseline. Historical M000–M008 and their phase evidence retain their original IDs under [.planning](.planning/ROADMAP.md). P00 starts the issue-backed workflow. P00 execution is tracked in the linked GitHub issues. The [state snapshot](ROADMAP.state.json) records the latest reconciliation.
 
@@ -172,6 +172,42 @@ On disposable project copies exercise both answers and no reply. Retention must 
 | [P09-S05](https://github.com/ndx-au/MoBlend/issues/37) · Independently qualify welcome lighting and voxel motion | P08-S04, P09-S01, P09-S02, P09-S03, P09-S04 | Review six cuts, offline reopen, budgets, motion controls and preservation evidence. |
 
 **P09 passed on 2026-11-30.** Independent qualification on signed candidate `a520c33` used Blender 5.3.0 build `02f0899d78e3`. The reviewer confirmed offline packed HDRI, six sampled lighting decisions, resolved budgets, 960 world-position comparisons, 108 blocks with staggered peaks, and a fully decoded 120-frame combined sequence. The phase controls failed on flat/missing lighting, an incorrect budget, an inert pivot, a shortened bank and synchronized peaks. [Independent report and replay](https://github.com/ndx-au/MoBlend-tests/blob/ffc5c3910a0c2c514484ec2807ff2b2579ba79da/p09/results/pass1/gate-report.md)
+
+## M011 — Deliver editable scenes made with local external assets
+
+The four external-resource trials at `3d0875d` produced two accepted briefs (avocado and revised brick swatch), one partial result (stool discovery) and one failed preview (studio HDRI). The independent audit also reproduced a sequence failure and a false success in project-wide validation. These findings set the order below. The milestone qualifies local, hash-pinned sidecars on Linux amd64 and Blender 5.3.0. The bundled pack remains the starting scene. [Audit evidence and reproductions](.progress/milestone/M011.001.audit-external-resources.md)
+
+Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/ndx-au/MoBlend-tests/tree/04275f423bbd6925812872bebda74ebe2de08879), including declarations, sidecars, payload hashes, the acquisition script, baseline verdicts and visual controls. Each phase requires independent replay through one extracted package, with the candidate, fixture and Blender revisions recorded. The phases below await workslice mapping.
+
+### P10 — Render and resume a UUID-lit scene
+
+**Entry and scope.** P09 passed. Case 011 validates, but preview fails while writing world metadata and full render fails while identifying the sequence. Carry the selected catalogue ID or UUID and verified digest through both paths, including resume and saved-world metadata. Preserve the failing stage, scene field and resource identity in job diagnostics.
+
+**Gate.** Preview and render 011 unchanged. Compare the studio reflection and directional light against its flat-world control. Relocate the saved scene, remove access to the library, reopen and render frame 1. Verify packed image content against the sidecar digest and inspect rotation and strength. Interrupt a short multi-frame variant, resume and compare every decoded frame with a clean run on the same host. A changed HDR payload must fail hash verification, and a legitimately repinned replacement must invalidate prior-frame reuse. Repeat with the P09 catalogue world and a legacy flat world.
+
+### P11 — Author and validate the same bindings across CLI entry points
+
+**Entry and scope.** P10 establishes a working world binding alongside object and material bindings. Align the exported scene, module, project and resource schemas, installed help and guide with the supported roles, formats and binding combinations. Show scene-to-sidecar and sidecar-to-payload paths, shared-library approval and offline execution. Route all-shot checks through resource resolution and validate every use of a UUID even when it appears in several fields.
+
+**Gate.** A fresh author using only the package and prepared sidecars can select, declare and validate all three bindings. Run valid and malformed declarations against the exported schemas for syntax and the CLI for syntax and semantics. Compare selected-shot and all-shot results on the same project. A missing root, wrong-role UUID reused in two fields, damaged companion or unapproved external directory must fail at the relevant field or file before Blender. Passing an approved intact library must succeed in both modes. Relocation must preserve canonical compiled bytes.
+
+### P12 — Deliver a textured swatch and reusable, editable models
+
+**Entry and scope.** P11 qualifies the binding contract. Give the native two-unit plane a deterministic unit-square UV map. Document UV support for other targets and diagnose known incompatible assignments. Qualify named Blender datablocks and repeated GLB placements, including what happens when the imported model has several meshes.
+
+**Gate.** Render case 010 with only the three brick maps and native geometry. Review mortar beside the plain control and inspect albedo color space, roughness and OpenGL normal links in the reopened scene. A disconnected normal map must fail even when the color image looks right. Retain the glTF swatch as an importer regression. Render 008 and 009 after relocating the saved scene without its source library. Check the stool finish and both placements, and verify intended shared geometry and independent transforms in Blender. A misspelled explicit datablock must fail. A two-mesh fixture must either place the entire supported hierarchy twice or give a documented unsupported-model diagnostic without publishing a completed partial scene.
+
+### P13 — Select and prepare a verified local library
+
+**Entry and scope.** P11 defines the file roles used for preparation. Build root-scoped discovery on the graph inspector and keep directory enumeration for loose assets. Add explicit preparation from direct HTTPS per-file locations, including companions. Show the plan and byte total, verify size and hash before publishing a file, and preserve UUIDs and authored provenance on refresh. Keep network access confined to preparation.
+
+**Gate.** One query rooted at the 008 pack returns the stool UUID, type, dimensions, origin, effective provider and license with the source of inherited values. Check a leaf override and a shared leaf under two pack contexts. Prepare all four trials from empty payload directories. Confirm each pinned file and count requests. A warm repeat must make zero requests. Interrupt a companion transfer and retry, then exercise a wrong digest, missing companion and disallowed destination on disposable copies. Only complete verified inputs may satisfy preparation. Validate, compile and render the prepared cases offline.
+
+### P14 — Independently replay and measure the external-asset workflow
+
+**Entry and scope.** P10–P13 passed. Use the frozen briefs, package help and CLI-returned artifact paths to record acquisition, resolution, compile, Blender execution, manifest verification and visual review separately. Compare cold preparation and warm authoring against the same instrumented baseline, including failed runs.
+
+**Gate.** An independent reviewer replays all four briefs twice in fresh job directories with zero manual job-path substitutions. Require four accepted visual briefs, successful relocation/reopen and complete manifests for successful renders. Classify the historical 011 world error from job evidence, identify the damaged 008 payload and rejected 010 library, and reject a visually flat swatch even if its manifest is complete. Publish time to first accepted preview (or failure), revisions, failed launches, source lookups, file and request counts, bytes transferred and stage durations with the pinned workload. The original trials supply outcomes and repair counts only. Any timing comparison needs a measured baseline.
 
 ## Repository ownership
 
