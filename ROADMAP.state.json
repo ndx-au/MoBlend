@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-12-01T05:47:28+00:00",
+  "reconciled_at": "2026-12-01T05:53:04+00:00",
   "roadmap_sha256": "63aa902b10445c92b576a540382e78ae4e24454d5cadc54f7c2a22da8a00c433",
   "phases": [
     {
@@ -881,14 +881,12 @@
           "dependencies": [],
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/56#issuecomment-7302030716",
-            "https://github.com/ndx-au/MoBlend/issues/56#issuecomment-7302126775"
+            "https://github.com/ndx-au/MoBlend/issues/56#issuecomment-7302126775",
+            "https://github.com/ndx-au/MoBlend/issues/56#issuecomment-7302237990"
           ],
-          "state": "open",
-          "state_reason": "reopened",
-          "updated_at": "2026-12-01T05:46:46Z",
-          "blocking_evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/56#issuecomment-7302126775"
-          ]
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-01T05:52:57Z"
         },
         {
           "id": "P14-S02",
@@ -941,14 +939,16 @@
           ],
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302034630",
-            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302128520"
+            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302128520",
+            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302239258"
           ],
           "state": "open",
           "state_reason": null,
-          "updated_at": "2026-12-01T05:46:45Z",
+          "updated_at": "2026-12-01T05:53:00Z",
           "blocking_evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302034630",
-            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302128520"
+            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302128520",
+            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302239258"
           ]
         }
       ],
