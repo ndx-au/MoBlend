@@ -53,8 +53,9 @@ func Refresh(source string, roots []string) (string, error) {
 		return "", err
 	}
 	files := fields["files"].([]any)
+	definition := definitionFile{path: source, info: info}
 	for index, file := range doc.Files {
-		size, digest, err := refreshMetadata(source, file.Path, allowed)
+		size, digest, err := refreshMetadata(definition, file.Path, allowed)
 		if err != nil {
 			return "", payloadError(source, file, err)
 		}
@@ -84,8 +85,8 @@ func Refresh(source string, roots []string) (string, error) {
 	return doc.ID, err
 }
 
-func refreshMetadata(source, path string, roots []string) (int64, string, error) {
-	base, relative, err := scopedPath(source, path, roots)
+func refreshMetadata(definition definitionFile, path string, roots []string) (int64, string, error) {
+	base, relative, err := scopedPath(definition.path, path, roots)
 	if err != nil {
 		return 0, "", err
 	}
@@ -94,6 +95,9 @@ func refreshMetadata(source, path string, roots []string) (int64, string, error)
 		return 0, "", err
 	}
 	defer root.Close()
+	if err := rejectDefinitionPayload(root, relative, []definitionFile{definition}); err != nil {
+		return 0, "", err
+	}
 	return hashScopedFile(root, relative)
 }
 

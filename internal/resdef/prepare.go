@@ -46,12 +46,21 @@ func Prepare(ctx context.Context, source string, roots []string, planOnly bool) 
 	if err != nil {
 		return result, err
 	}
+	definitions := make([]definitionFile, 0, len(graph.Order))
+	for _, id := range graph.Order {
+		path := graph.ByUUID[id].AbsPath
+		info, err := os.Stat(path)
+		if err != nil {
+			return result, fmt.Errorf("stat resource definition %q: %w", path, err)
+		}
+		definitions = append(definitions, definitionFile{path: path, info: info})
+	}
 	var planErrors []error
 	targets := make(map[string]FileEntry)
 	for _, id := range graph.Order {
 		node := graph.ByUUID[id]
 		for _, file := range node.Resdef.Files {
-			item, err := planPayload(node, file, allowed)
+			item, err := planPayload(node, file, allowed, definitions)
 			if err == nil {
 				target := filepath.Join(item.rootPath, item.relativePath)
 				if previous, ok := targets[target]; ok && (!strings.EqualFold(previous.SHA256, file.SHA256) || previous.SizeBytes != file.SizeBytes) {
@@ -89,7 +98,7 @@ func Prepare(ctx context.Context, source string, roots []string, planOnly bool) 
 	}
 	for i := range result.Files {
 		item := &result.Files[i]
-		written, err := preparePayload(ctx, client, item)
+		written, err := preparePayload(ctx, client, item, definitions)
 		result.TransferredBytes += written
 		if err != nil {
 			return result, fmt.Errorf("%s: %s payload %q: %w", item.Source, item.Role, item.Path, err)
@@ -113,7 +122,7 @@ func Prepare(ctx context.Context, source string, roots []string, planOnly bool) 
 	return result, nil
 }
 
-func planPayload(node *ResolvedNode, file FileEntry, roots []string) (PrepareFile, error) {
+func planPayload(node *ResolvedNode, file FileEntry, roots []string, definitions []definitionFile) (PrepareFile, error) {
 	item := PrepareFile{Source: node.AbsPath, Role: file.Role, Path: file.Path, SHA256: strings.ToLower(file.SHA256), SizeBytes: file.SizeBytes}
 	if file.SHA256 == "" || !file.hasSize || file.SizeBytes == math.MaxInt64 {
 		return item, fmt.Errorf("needs a usable size_bytes and sha256 pin")
@@ -128,6 +137,9 @@ func planPayload(node *ResolvedNode, file FileEntry, roots []string) (PrepareFil
 		return item, err
 	}
 	defer root.Close()
+	if err := rejectDefinitionPayload(root, item.relativePath, definitions); err != nil {
+		return item, err
+	}
 	ok, err := matchesPayload(root, item.relativePath, &item)
 	if err != nil {
 		return item, err
@@ -168,12 +180,15 @@ func (transport countedTransport) RoundTrip(req *http.Request) (*http.Response, 
 	return http.DefaultTransport.RoundTrip(req)
 }
 
-func preparePayload(ctx context.Context, client *http.Client, item *PrepareFile) (int64, error) {
+func preparePayload(ctx context.Context, client *http.Client, item *PrepareFile, definitions []definitionFile) (int64, error) {
 	root, err := os.OpenRoot(item.rootPath)
 	if err != nil {
 		return 0, err
 	}
 	defer root.Close()
+	if err := rejectDefinitionPayload(root, item.relativePath, definitions); err != nil {
+		return 0, err
+	}
 	ok, err := matchesPayload(root, item.relativePath, item)
 	if err != nil || ok {
 		if ok {
@@ -193,6 +208,10 @@ func preparePayload(ctx context.Context, client *http.Client, item *PrepareFile)
 		return 0, err
 	}
 	defer dir.Close()
+	name := filepath.Base(item.relativePath)
+	if err := rejectDefinitionPayload(dir, name, definitions); err != nil {
+		return 0, err
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, item.location.String(), nil)
 	if err != nil {
 		return 0, err
@@ -210,7 +229,7 @@ func preparePayload(ctx context.Context, client *http.Client, item *PrepareFile)
 		return 0, fmt.Errorf("size mismatch: expected %d, HTTPS response advertises %d", item.SizeBytes, resp.ContentLength)
 	}
 	var bytes int64
-	err = publishFile(dir, filepath.Base(item.relativePath), 0644, func(output *os.File) error {
+	err = publishFile(dir, name, 0644, func(output *os.File) error {
 		hash := sha256.New()
 		var err error
 		bytes, err = io.Copy(io.MultiWriter(output, hash), io.LimitReader(resp.Body, item.SizeBytes+1))
@@ -223,7 +242,7 @@ func preparePayload(ctx context.Context, client *http.Client, item *PrepareFile)
 		if digest := hex.EncodeToString(hash.Sum(nil)); digest != item.SHA256 {
 			return fmt.Errorf("sha256 mismatch: expected %s, got %s", item.SHA256, digest)
 		}
-		return nil
+		return rejectDefinitionPayload(dir, name, definitions)
 	})
 	if err == nil {
 		item.Status = "downloaded"
