@@ -319,7 +319,8 @@ func DecodeAndValidate(data []byte, source string) (Resdef, error) {
 		}}
 	}
 	var fields struct {
-		Files []map[string]json.RawMessage `json:"files"`
+		Files    []map[string]json.RawMessage `json:"files"`
+		Children []map[string]json.RawMessage `json:"children"`
 	}
 	if err := json.Unmarshal(data, &fields); err != nil {
 		return Resdef{}, err
@@ -389,7 +390,7 @@ func DecodeAndValidate(data []byte, source string) (Resdef, error) {
 		}
 	}
 	for i, ch := range doc.Children {
-		if ch.UUID != "" && !uuidRe.MatchString(ch.UUID) {
+		if _, present := fields.Children[i]["uuid"]; present && !uuidRe.MatchString(ch.UUID) {
 			errs = append(errs, diag.Diagnostic{
 				Code: "RESDEF_ID", Stage: "schema", Source: source, Pointer: fmt.Sprintf("/children/%d/uuid", i),
 				Message: fmt.Sprintf("invalid child UUID %q", ch.UUID),

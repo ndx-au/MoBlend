@@ -82,6 +82,13 @@ with tempfile.TemporaryDirectory(prefix="moblend-resource-contract-") as temp:
         write(sidecar, definition)
         roots.append(f"../library/{sidecar.name}")
 
+    pack_path = library / "pack.res.json"
+    pack = {"resdef_version": "1.0.0", "id": UNKNOWN, "kind": "pack", "name": "Mesh pack"}
+    for uuid in ({}, {"uuid": MESH}, {"uuid": ""}, {"uuid": None}, {"uuid": "invalid"}):
+        document = {**pack, "children": [{"path": "mesh.res.json", **uuid}]}
+        parity("resdef", pack_path, document, not uuid or uuid == {"uuid": MESH},
+               "resdef", "validate", pack_path, "--verify-hashes")
+
     approval = ("--asset-dir", library)
     scene = {
         "schema_version": "1.0.0", "asset_pack_version": "0.1.0", "resources": roots,
@@ -189,6 +196,47 @@ with tempfile.TemporaryDirectory(prefix="moblend-resource-contract-") as temp:
              success=False, env={**os.environ, "MOBLEND_BLENDER": str(blender)})
     assert not sentinel.exists()
     payload.write_bytes(good)
+
+    for name, changes in (
+        ("mesh", {"role": "companion"}),
+        ("mesh", {"format": "png"}),
+        ("surface", {"role": "texture_ao"}),
+        ("surface", {"format": "glb"}),
+        ("world", {"role": "thumbnail"}),
+        ("world", {"format": "glb"}),
+    ):
+        sidecar = library / f"{name}.res.json"
+        original = json.loads(sidecar.read_text())
+        malformed = copy.deepcopy(original)
+        malformed["files"][0].update(changes)
+        # The sidecar syntax remains valid for other consumers.
+        parity("resdef", sidecar, malformed, True, "resdef", "validate", sidecar, "--verify-hashes")
+        for input_path, selection in (
+            (scene_path, ()),
+            (manifest_path, ("--shot", "left")),
+            (manifest_path, ("--all-shots",)),
+        ):
+            ds = errors("validate", input_path, "--json", *selection, *approval)
+            assert all(d["code"] == "RESDEF_BINDING_PAYLOAD" and sidecar.name in d["message"] for d in ds)
+            expected_field = {"mesh": "/resource_uuid", "surface": "/material_resource_uuid",
+                              "world": "/world_hdri/resource_uuid"}[name]
+            assert all(d["pointer"].endswith(expected_field) for d in ds)
+        for mode in ("preview", "render"):
+            call(mode, manifest_path, "--shot", "left", "--blender", blender, *approval,
+                 "--out", work / "jobs", success=False)
+        assert not sentinel.exists()
+        write(sidecar, original)
+
+    # Preserve the documented HDRI fallback and non-runtime companion metadata.
+    sidecar = library / "world.res.json"
+    original = json.loads(sidecar.read_text())
+    fallback = {**original, "files": [
+        {**original["files"][0], "role": "primary"},
+        {**original["files"][0], "role": "companion", "format": "vendor-data"},
+    ]}
+    write(sidecar, fallback)
+    call("validate", scene_path, "--json", *approval)
+    write(sidecar, original)
 
     relocated = work / "relocated"
     relocated.mkdir()

@@ -90,6 +90,11 @@ func ResolveDeclarationResources(d *spec.Declaration, baseDir string, extraRoots
 		case !slices.Contains(b.types, node.Resdef.AssetType):
 			d.Code = "RESDEF_WRONG_TYPE"
 			d.Message = fmt.Sprintf("resource UUID %q has asset_type %q (expected %s)", b.id, node.Resdef.AssetType, strings.Join(b.types, " or "))
+		default:
+			if problem := bindingPayloadProblem(node); problem != "" {
+				d.Code = "RESDEF_BINDING_PAYLOAD"
+				d.Message = fmt.Sprintf("resource UUID %q in %s: %s", b.id, filepath.Base(node.AbsPath), problem)
+			}
 		}
 		if d.Code != "" {
 			errs = append(errs, d)
@@ -110,4 +115,68 @@ func ResolveDeclarationResources(d *spec.Declaration, baseDir string, extraRoots
 	d.ResolvedResources = canonical
 	d.Resources = nil // keep local relative paths out of deterministic scene_data.json
 	return graph.RuntimeResourceMap(uuids), nil
+}
+
+func bindingPayloadProblem(node *resdef.ResolvedNode) string {
+	// Validate only the roles consumed by this binding. Other files can be
+	// companions or metadata for another tool and are still verified by LoadGraph.
+	role := "primary"
+	var formats []string
+	switch node.Resdef.AssetType {
+	case "mesh", "collection":
+		formats = []string{"blend", "glb", "gltf"}
+	case "material":
+		formats = []string{"blend"}
+	case "hdri":
+		if slices.ContainsFunc(node.Files, func(f resdef.ResolvedFile) bool { return f.Role == "hdri" }) {
+			role = "hdri"
+		}
+		formats = blenderStillFormats
+	case "texture_set":
+		haveTexture := false
+		for _, textureRole := range []string{"texture_albedo", "texture_roughness", "texture_metallic", "texture_normal"} {
+			found, problem := bindingRole(node.Files, textureRole, blenderStillFormats)
+			if problem != "" {
+				return problem
+			}
+			haveTexture = haveTexture || found
+		}
+		if !haveTexture {
+			return "texture_set requires at least one of texture_albedo, texture_roughness, texture_metallic, or texture_normal"
+		}
+		return ""
+	}
+	found, problem := bindingRole(node.Files, role, formats)
+	if problem != "" {
+		return problem
+	}
+	if !found {
+		if node.Resdef.AssetType == "hdri" {
+			return "missing hdri or primary payload"
+		}
+		return fmt.Sprintf("missing %s payload", role)
+	}
+	return ""
+}
+
+// Still formats supported by Blender's image loader.
+var blenderStillFormats = []string{
+	"png", "jpg", "jpeg", "jpe", "j2c", "j2k", "jp2", "tga", "targa",
+	"bmp", "cin", "dpx", "exr", "hdr", "pic", "tiff", "tif", "webp", "sgi", "rgb", "rgba", "bw",
+}
+
+func bindingRole(files []resdef.ResolvedFile, role string, formats []string) (found bool, problem string) {
+	for _, file := range files {
+		if file.Role != role {
+			continue
+		}
+		if found {
+			return true, fmt.Sprintf("multiple %s payloads are ambiguous", role)
+		}
+		if !slices.Contains(formats, strings.ToLower(file.Format)) {
+			return true, fmt.Sprintf("unsupported %s payload format %q for %s", role, file.Format, file.Path)
+		}
+		found = true
+	}
+	return found, ""
 }
