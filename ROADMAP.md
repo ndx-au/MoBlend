@@ -243,6 +243,15 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 
 **Gate.** An independent reviewer replays all four briefs twice in fresh job directories with zero manual job-path substitutions. Require four accepted visual briefs, successful relocation/reopen and complete manifests for successful renders. Classify the historical 011 world error from job evidence, identify the damaged 008 payload and rejected 010 library, and reject a visually flat swatch even if its manifest is complete. Publish time to first accepted preview (or failure), revisions, failed launches, source lookups, file and request counts, bytes transferred and stage durations with the pinned workload. The original trials supply outcomes and repair counts only. Any timing comparison needs a measured baseline.
 
+**Predecessor caveat.** P11 remains partial after two fix passes due to the [mixed-case field finding](https://github.com/ndx-au/MoBlend/issues/45). The instrumentation and historical baseline can proceed now. Candidate technical measurements depend on working P10, P12 and P13 implementation slices. Formal P14 qualification retains every predecessor phase gate.
+
+| Workslice | Depends on | Acceptance scope |
+|---|---|---|
+| [P14-S01](https://github.com/ndx-au/MoBlend/issues/56) · Instrument artifact-path replay for the four external resource cases | None | Public CLI artifact paths, isolated replay and stage records including failed jobs. |
+| [P14-S02](https://github.com/ndx-au/MoBlend/issues/57) · Measure the historical cold and warm workflow baseline | P14-S01 | Historical extracted package, fixed workload, raw measurements and failure-aware baseline. |
+| [P14-S03](https://github.com/ndx-au/MoBlend/issues/58) · Measure candidate workflows and exercise failure controls | P10-S03, P12-S01, P12-S02, P12-S03, P13-S02, P14-S01, P14-S02 | Comparable candidate records, offline relocation and resource and visual controls. |
+| [P14-S04](https://github.com/ndx-au/MoBlend/issues/59) · Independently qualify and compare the packaged external asset workflow | P10-S03, P11-S03, P12-S04, P13-S04, P14-S01, P14-S02, P14-S03 | Two independent replays with all four briefs and the full gate decision. |
+
 ## Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
