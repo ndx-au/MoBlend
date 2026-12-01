@@ -54,6 +54,30 @@ func readRenderSettings(outDir string, scene spec.Scene) (renderSettings, error)
 	return settings, nil
 }
 
+// worldHDRIDigest uses the same precedence as the Blender world loader: an
+// hdri payload takes precedence over primary, and the last file per role wins.
+func worldHDRIDigest(decl spec.Declaration) (string, error) {
+	hdri := decl.Scene.WorldHDRI
+	if hdri.ResourceUUID == "" {
+		asset, err := resources.WorldHDRIResource(hdri.AssetID)
+		return asset.SHA256, err
+	}
+	id := hdri.ResourceUUID
+	files := decl.ResolvedResources[id].Files
+	digests := make(map[string]string, len(files))
+	for _, file := range files {
+		digests[file.Role] = file.SHA256
+	}
+	role := "primary"
+	if _, ok := digests["hdri"]; ok {
+		role = "hdri"
+	}
+	if digest := digests[role]; digest != "" {
+		return digest, nil
+	}
+	return "", fmt.Errorf("/scene/world_hdri/resource_uuid %s has no verified %s payload", id, role)
+}
+
 // WriteSuccessManifest writes out/manifest.json for a completed job.
 func WriteSuccessManifest(outDir string, mode string, doc DoctorReport, decl spec.Declaration, effective renderSettings, outputs map[string]any) error {
 	sha, err := resources.BasePackSHA256()
@@ -82,14 +106,19 @@ func WriteSuccessManifest(outDir string, mode string, doc DoctorReport, decl spe
 		CompletedAt: time.Now().UTC().Format(time.RFC3339),
 	}
 	if hdri := decl.Scene.WorldHDRI; hdri != nil {
-		asset, err := resources.WorldHDRIResource(hdri.AssetID)
+		digest, err := worldHDRIDigest(decl)
 		if err != nil {
 			return err
 		}
-		m.Settings["world_hdri"] = map[string]any{
-			"asset_id": hdri.AssetID, "sha256": asset.SHA256,
-			"rotation_deg": hdri.Rotation, "strength": hdri.Strength,
+		world := map[string]any{
+			"sha256": digest, "rotation_deg": hdri.Rotation, "strength": hdri.Strength,
 		}
+		if hdri.ResourceUUID != "" {
+			world["resource_uuid"] = hdri.ResourceUUID
+		} else {
+			world["asset_id"] = hdri.AssetID
+		}
+		m.Settings["world_hdri"] = world
 	}
 	if effective.Device != "" {
 		m.Settings["device"] = effective.Device

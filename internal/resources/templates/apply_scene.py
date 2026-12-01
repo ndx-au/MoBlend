@@ -315,28 +315,40 @@ def configure_world(scene, sc: dict, args: dict, resolved_resources: dict | None
         bg.inputs["Color"].default_value = srgb_hex_to_linear(sc["world_color"])
         return
 
-    if hdri.get("resource_uuid"):
-        ruuid = hdri["resource_uuid"]
-        rmeta = (resolved_resources or {}).get(ruuid) or {}
-        rpaths = (resource_map or {}).get(ruuid) or {}
-        hpath = rpaths.get("hdri") or rpaths.get("primary")
-        if not hpath:
-            raise RuntimeError(f"missing hdri file for resource_uuid {ruuid}")
-        path = Path(hpath)
-        expected_sha = next((f["sha256"] for f in rmeta.get("files", []) if f["role"] in ("hdri", "primary")), "")
-        if expected_sha:
-            digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            if digest != expected_sha:
-                raise RuntimeError(f"world HDRI resource {ruuid} sha256 mismatch")
+    resource_uuid = hdri.get("resource_uuid")
+    if resource_uuid:
+        binding = f"/scene/world_hdri/resource_uuid {resource_uuid}"
     else:
-        path = Path(args["world_hdri"])
+        binding = f"/scene/world_hdri/asset_id {hdri['asset_id']}"
+    try:
+        if resource_uuid:
+            rmeta = (resolved_resources or {}).get(resource_uuid) or {}
+            rpaths = (resource_map or {}).get(resource_uuid) or {}
+            files = {f["role"]: f for f in rmeta.get("files", [])}
+            role = "hdri" if "hdri" in files else "primary"
+            if role not in rpaths:
+                raise RuntimeError("missing hdri or primary payload")
+            path = Path(rpaths[role])
+            expected_sha = files.get(role, {}).get("sha256")
+            if not expected_sha:
+                raise RuntimeError(f"missing resolved SHA-256 for {role} payload")
+        else:
+            path = Path(args["world_hdri"])
+            expected_sha = args["world_hdri_sha256"]
+            role = "catalogue"
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        if digest != args["world_hdri_sha256"]:
-            raise RuntimeError("world HDRI bytes do not match the catalogue")
-    image = bpy.data.images.load(str(path), check_existing=False)
-    image.pack()
-    if image.packed_file is None:
-        raise RuntimeError("world HDRI could not be packed")
+        if digest != expected_sha:
+            raise RuntimeError(f"{role} payload SHA-256 mismatch")
+        image = bpy.data.images.load(str(path), check_existing=False)
+        if not all(image.size):
+            raise RuntimeError(f"Blender could not decode {role} payload {path.name}")
+        image.pack()
+        if image.packed_file is None:
+            raise RuntimeError(f"Blender could not pack {role} payload")
+        if hashlib.sha256(image.packed_file.data).hexdigest() != digest:
+            raise RuntimeError(f"packed {role} payload SHA-256 mismatch")
+    except (KeyError, OSError, RuntimeError) as exc:
+        raise RuntimeError(f"world setup failed for {binding}: {exc}") from exc
     image.filepath = "//world_environment.hdr"
 
     coords = tree.nodes.new("ShaderNodeTexCoord")
@@ -350,7 +362,10 @@ def configure_world(scene, sc: dict, args: dict, resolved_resources: dict | None
     tree.links.new(mapping.outputs["Vector"], texture.inputs["Vector"])
     tree.links.new(texture.outputs["Color"], bg.inputs["Color"])
     bg.inputs["Strength"].default_value = float(hdri.get("strength", 1))
-    world["moblend_hdri_asset_id"] = hdri["asset_id"]
+    if resource_uuid:
+        world["moblend_hdri_resource_uuid"] = resource_uuid
+    else:
+        world["moblend_hdri_asset_id"] = hdri["asset_id"]
     world["moblend_hdri_sha256"] = digest
 
 

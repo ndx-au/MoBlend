@@ -79,11 +79,11 @@ func identifySequence(opt ApplyOptions, doc DoctorReport) (SequenceProgress, err
 		HostSHA256: hashBytes([]byte(runtime.GOOS + "\x00" + runtime.GOARCH + "\x00" + host + "\x00" + string(machineID))),
 	}
 	if hdri := opt.Decl.Scene.WorldHDRI; hdri != nil {
-		asset, err := resources.WorldHDRIResource(hdri.AssetID)
+		digest, err := worldHDRIDigest(opt.Decl)
 		if err != nil {
 			return progress, err
 		}
-		identity.WorldHDRISHA256 = asset.SHA256
+		identity.WorldHDRISHA256 = digest
 	}
 	if opt.Resolved != nil {
 		identity.Shot = opt.Resolved.Shot
@@ -369,7 +369,9 @@ func verifyJobInputs(jobDir string, opt ApplyOptions, identity SequenceIdentity)
 		{filepath.Join(jobDir, "base.blend"), identity.PackSHA256},
 		{filepath.Join(fonts, "DejaVuSans.ttf"), identity.FontSHA256},
 	}
-	if identity.WorldHDRISHA256 != "" {
+	// Only catalogue environments are copied to the job. For external worlds,
+	// resolution verifies the current library and Blender verifies packed bytes.
+	if identity.WorldHDRISHA256 != "" && identity.Workload.WorldHDRI != nil && identity.Workload.WorldHDRI.ResourceUUID == "" {
 		files = append(files, struct{ path, hash string }{filepath.Join(jobDir, resources.WorldHDRIFile), identity.WorldHDRISHA256})
 	}
 	for _, file := range files {
