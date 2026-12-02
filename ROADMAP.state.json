@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-12-01T06:00:02+00:00",
-  "roadmap_sha256": "4ecfbc34df8267c3fb1f58f7452d72fe6ecd5b36c11b0137a4b00fa188503d43",
+  "reconciled_at": "2026-12-02T02:56:32+00:00",
+  "roadmap_sha256": "67718d19d43768e86698f739d44b5ebf878ebc1c95bfc45ad8d2c16dc9b763d9",
   "phases": [
     {
       "id": "P00",
@@ -54,11 +54,7 @@
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/5#issuecomment-7250656738"
           ],
-          "dependencies": [
-            "P00-S01",
-            "P00-S02",
-            "P00-S03"
-          ]
+          "dependencies": []
         }
       ],
       "integrated_gate": "passed"
@@ -164,9 +160,7 @@
           "id": "P03-S01",
           "issue": 12,
           "url": "https://github.com/ndx-au/MoBlend/issues/12",
-          "dependencies": [
-            "P02-S02"
-          ],
+          "dependencies": [],
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/12#issuecomment-7258834407"
           ],
@@ -214,9 +208,7 @@
           "id": "P04-S01",
           "issue": 15,
           "url": "https://github.com/ndx-au/MoBlend/issues/15",
-          "dependencies": [
-            "P03-S03"
-          ],
+          "dependencies": [],
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/15#issuecomment-7259081134"
           ],
@@ -264,9 +256,7 @@
           "id": "P05-S01",
           "issue": 18,
           "url": "https://github.com/ndx-au/MoBlend/issues/18",
-          "dependencies": [
-            "P04-S03"
-          ],
+          "dependencies": [],
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/18#issuecomment-7262282237"
           ],
@@ -957,6 +947,24 @@
           ]
         }
       ],
+      "integrated_gate": "pending"
+    },
+    {
+      "id": "P15",
+      "status": "unplanned",
+      "required_slices": [],
+      "integrated_gate": "pending"
+    },
+    {
+      "id": "P16",
+      "status": "unplanned",
+      "required_slices": [],
+      "integrated_gate": "pending"
+    },
+    {
+      "id": "P17",
+      "status": "unplanned",
+      "required_slices": [],
       "integrated_gate": "pending"
     }
   ]

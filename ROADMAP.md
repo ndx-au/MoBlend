@@ -177,7 +177,7 @@ On disposable project copies exercise both answers and no reply. Retention must 
 
 The four external-resource trials at `3d0875d` produced two accepted briefs (avocado and revised brick swatch), one partial result (stool discovery) and one failed preview (studio HDRI). The independent audit also reproduced a sequence failure and a false success in project-wide validation. These findings set the order below. The milestone qualifies local, hash-pinned sidecars on Linux amd64 and Blender 5.3.0. The bundled pack remains the starting scene. [Audit evidence and reproductions](.progress/milestone/M011.001.audit-external-resources.md)
 
-Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/ndx-au/MoBlend-tests/tree/04275f423bbd6925812872bebda74ebe2de08879), including declarations, sidecars, payload hashes, the acquisition script, baseline verdicts and visual controls. Each phase requires independent replay through one extracted package, with the candidate, fixture and Blender revisions recorded. The phases below await workslice mapping.
+Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/ndx-au/MoBlend-tests/tree/04275f423bbd6925812872bebda74ebe2de08879), including declarations, sidecars, payload hashes, the acquisition script, baseline verdicts and visual controls. Each phase requires independent replay through one extracted package, with the candidate, fixture and Blender revisions recorded. Resume with P11-S02, then independently qualify P11 and replay the dependent gates on the repaired candidate. [Overhaul audit](docs/overhaul-audit.md)
 
 ### P10 — Render and resume a UUID-lit scene
 
@@ -197,7 +197,7 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 
 **Entry and scope.** P10 establishes a working world binding alongside object and material bindings. Align the exported scene, module, project and resource schemas, installed help and guide with the supported roles, formats and binding combinations. Show scene-to-sidecar and sidecar-to-payload paths, shared-library approval and offline execution. Route all-shot checks through resource resolution and validate every use of a UUID even when it appears in several fields.
 
-**Gate.** A fresh author using only the package and prepared sidecars can select, declare and validate all three bindings. Run valid and malformed declarations against the exported schemas for syntax and the CLI for syntax and semantics. Compare selected-shot and all-shot results on the same project. A missing root, wrong-role UUID reused in two fields, damaged companion or unapproved external directory must fail at the relevant field or file before Blender. Passing an approved intact library must succeed in both modes. Relocation must preserve canonical compiled bytes.
+**Gate.** A fresh author using only the package and prepared sidecars can select, declare and validate all three bindings. Run valid and malformed declarations against the exported schemas for syntax and the CLI for syntax and semantics. Compare selected-shot and all-shot results on the same project. The correct case 010 binding must pass both validators. A case variant, both spellings together and an unrelated property must fail both validators in standalone and applicable modular documents. A missing root, wrong-role UUID reused in two fields, damaged companion or unapproved external directory must fail at the relevant field or file before Blender. Passing an approved intact library must succeed in both modes. Relocation must preserve canonical compiled bytes.
 
 | Workslice | Depends on | Acceptance scope |
 |---|---|---|
@@ -259,6 +259,28 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 **Independent pass 1.** All four candidate briefs completed and reopened offline in both conditions. The instrumented verifier accepted an unreadable header-only preview in an adverse control. P14-S01 reopened for F01 and the formal gate also retains its predecessor dependencies. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/04d892c79f02ec9c4345e759a2c4c6d07680c754/p14/results/pass1/gate-report.md)
 
 **Independent pass 2.** The repaired verifier rejected the truncated PNG that passed in review 1. Both fresh candidate conditions passed visual review for all four briefs, and all eight relocated scenes reopened offline. Historical 011 retained its Blender world-setup failure. The reviewer reproduced all eight author records. #59 remains open pending #46, #51 and #55. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/cde577a1faf67005ea9d94077c3f0061da238e16/p14/results/pass2/gate-report.md)
+
+## M012 — Qualify the next local Linux package
+
+Deliver a package a fresh user can install and use through verified offline reopen. Retain bounded JSON, Go orchestration, the embedded starting pack and the existing Blender and FFmpeg boundaries. Use the [overhaul audit](docs/overhaul-audit.md) findings as the repair baseline.
+
+### P15 — Make input failures prompt and actionable
+
+**Entry and scope.** Start with the resource resolver established in P11-S01. Isolate input-boundary work from the existing P11 schema repair. Make resource definition reads fail promptly on non-regular files and make validate, compile and inspect reject unknown options, duplicate single-value options and missing values. Preserve documented argument ordering, selected-shot behavior, repeatable library approvals and regular-file reads. Document the approved local asset and download trust model for the shipped CLI. Record a controlled library change between resolution and Blender startup and characterize the resulting output or failure. Any change to payload staging requires measured disk and time impact on the prepared corpus. Managed services and new asset formats are outside this phase.
+
+**Gate.** Through an extracted package, exercise valid regular sidecars and the current scene, project and resource entry points. A named pipe and directory must fail with a path-specific diagnostic before an external two-second watchdog expires. Run valid commands with options before and after the operand. Seed an unknown option, duplicate shot option and missing value and require nonzero exits before any work is performed. Independently replay these checks and document the late library-change observation and its scope.
+
+### P16 — Qualify the build and first use of the extracted package
+
+**Entry and scope.** Patched-toolchain, packaging and documentation work can proceed independently. Integrated qualification requires P14 and P15. Adopt a supported patched Go toolchain for CI and Linux packaging and align source-build instructions. Capture Go, Blender and FFmpeg versions, scan the built CLI and verify signed packaging. Ship a small redistributable worked resource example and use CLI-returned paths through plan, validation, preview and offline reopen. Diagnose the queued trusted-runner job and verify eligible runner execution without moving untrusted changes onto privileged infrastructure. Project distribution terms require an owner decision. Publication requires separate authorization. This phase qualifies a candidate and records that decision as an external dependency.
+
+**Gate.** Independently run hosted Go and trusted Linux qualification on the recorded candidate revision. In a fresh directory, verify archive checksums and provenance, use the packaged documentation to produce the resource example, decode the preview and reopen the scene with the library unavailable and network denied. Record binary scan findings and compare them with the audited Go 1.26.8 control. A package with a missing resource example, bad checksum, or wrong Blender selection must fail the respective check. Record release terms and asset notices before marking the candidate ready for publication.
+
+### P17 — Measure production revision value against direct Blender
+
+**Entry and scope.** P01 and P05 supply prior paired-authoring and sibling-preservation evidence. Freeze a broader repeatable set of production briefs and revision requests, including work outside the bounded contract. Prepare the rubric, fixtures and instrumented harness independently. The measured candidate requires P16 qualification. Use matched agent settings, repeated sessions and independent visual review. Record authoring and wall time, token use, repair count, visual acceptance, failure reasons and sibling changes. Model access and independent visual adjudication are explicit qualification dependencies. Use the results to decide which recurring production gaps justify investment.
+
+**Gate.** Run the same frozen briefs and revision requests through MoBlend and direct Blender with at least two runs per brief and condition. Report all attempts and the measurement boundaries. Independently verify that the harness counts failed runs, rejects a complete but visually incorrect preview and detects a changed protected sibling. Report sample sizes and results without declaring a performance or cost improvement from incomplete evidence.
 
 ## Repository ownership
 
