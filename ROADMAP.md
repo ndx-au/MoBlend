@@ -1,6 +1,6 @@
 # MoBlend roadmap
 
-Revision 2026-12-01 · [PRD](PRD.md) · [delivery workflow](AGENTS.md) · [workslice format](.github/ISSUE_TEMPLATE/workslice.md)
+Revision 2026-12-07 · [PRD](PRD.md) · [delivery workflow](AGENTS.md) · [workslice format](.github/ISSUE_TEMPLATE/workslice.md)
 
 The existing Linux alpha is the baseline. Historical M000–M008 and their phase evidence retain their original IDs under [.planning](.planning/ROADMAP.md). P00 starts the issue-backed workflow. P00 execution is tracked in the linked GitHub issues. The [state snapshot](ROADMAP.state.json) records the latest reconciliation.
 
@@ -270,6 +270,13 @@ Deliver a package a fresh user can install and use through verified offline reop
 
 **Gate.** Through an extracted package, exercise valid regular sidecars and the current scene, project and resource entry points. A named pipe and directory must fail with a path-specific diagnostic before an external two-second watchdog expires. Run valid commands with options before and after the operand. Seed an unknown option, duplicate shot option and missing value and require nonzero exits before any work is performed. Independently replay these checks and document the late library-change observation and its scope.
 
+| Workslice | Depends on | Acceptance scope |
+|---|---|---|
+| [P15-S01](https://github.com/ndx-au/MoBlend/issues/60) · Reject non-regular resource definition inputs promptly | P11-S01 | Regular, FIFO and directory inputs through the resource and scene entry points. |
+| [P15-S02](https://github.com/ndx-au/MoBlend/issues/61) · Reject malformed CLI options consistently | P11-S01 | Argument ordering, selected shots, repeatable library approval and early rejection of malformed options. |
+| [P15-S03](https://github.com/ndx-au/MoBlend/issues/62) · Document resource trust and characterize a late library change | P11-S01 | Root approval, a controlled change after resolution and measured staging impact if staging changes. |
+| [P15-S04](https://github.com/ndx-au/MoBlend/issues/63) · Independently qualify packaged input diagnostics and trust evidence | P15-S01, P15-S02, P15-S03 | Signed snapshot replay, intact controls and failures through the installed CLI. |
+
 ### P16 — Qualify the build and first use of the extracted package
 
 **Entry and scope.** Patched-toolchain, packaging and documentation work can proceed independently. Integrated qualification requires P14 and P15. Adopt a supported patched Go toolchain for CI and Linux packaging and align source-build instructions. Capture Go, Blender and FFmpeg versions, scan the built CLI and verify signed packaging. Ship a small redistributable worked resource example and use CLI-returned paths through plan, validation, preview and offline reopen. Diagnose the queued trusted-runner job and verify eligible runner execution without moving untrusted changes onto privileged infrastructure. Project distribution terms require an owner decision. Publication requires separate authorization. This phase qualifies a candidate and records that decision as an external dependency.
@@ -282,8 +289,36 @@ Deliver a package a fresh user can install and use through verified offline reop
 
 **Gate.** Run the same frozen briefs and revision requests through MoBlend and direct Blender with at least two runs per brief and condition. Report all attempts and the measurement boundaries. Independently verify that the harness counts failed runs, rejects a complete but visually incorrect preview and detects a changed protected sibling. Report sample sizes and results without declaring a performance or cost improvement from incomplete evidence.
 
+## M013 — Iterate on a Blender shot from one JSON declaration
+
+A user or agent can author native and optional Forma-generated geometry alongside camera, lighting and animation in one scene JSON file. They can inspect previews, revise that declaration and render the exact accepted revision offline. Existing modular projects can share geometry definitions and opt individual shots into the same workflow. The [audit and before-and-after replay](docs/overhaul-audit.md#hybrid-smoke-test) demonstrate the single-mesh handoff and motivate explicit iteration and a typed authoring contract. P18–P20 are defined at phase level. Compose their issues at phase entry.
+
+### P18 — Review and revise from actual draft renders
+
+**Entry and scope.** P16 qualifies the Linux package and P05 supplies shot revision and sibling-preservation evidence. Use the P17 fixtures where they cover the review criteria. Add an opt-in run through the existing selected-shot validation and preview workflow. Let the caller choose draft settings and frames, including start, a key pose and end for moving shots. Return CLI-reported image paths, a labeled contact sheet for multiple frames and a machine-readable record of the attempt, parent, shot, effective render settings, source and resolved dependency digests and decoded image digests.
+
+The user or supervising agent inspects the images against the brief, records a verdict and proposed change, then accepts, revises the source or stops. A caller can run this sequence automatically within explicit attempt and time budgets. The caller supplies any vision model. A failed attempt retains the last reviewable candidate. Acceptance binds the exact reviewed declaration and resolved payloads to final rendering. Every preview and final render starts from the pristine pack in a new Blender process.
+
+**Gate.** Through the extracted package, freeze six seeded defects covering placement, framing, lighting and key poses. Require independent visual acceptance within two review turns per defect with before-and-after images, a targeted JSON diff, an unchanged protected sibling and a final render from the accepted revision. Compare with a paired run without image feedback at the same model and budget. Record first-pass and final scores, wall time, token use and failed attempts. A deliberately uncorrected shot must fail visual review despite its complete manifest. A truncated PNG, a modified sibling and an acceptance recorded before a source or payload change must fail the respective evidence or delivery check. Replay an interrupted attempt and a budget stop while preserving the previous candidate.
+
+### P19 — Declare optional Forma geometry in the scene schema
+
+**Entry and scope.** P11 qualifies resource contract parity, P12 qualifies portable single-mesh GLB placement and P16 qualifies the Linux package. Reuse the existing resource boundary and start with the audit's box with a cylindrical through-hole. Add an optional, versioned geometry vocabulary to the scene declaration and applicable module and shot contracts. The same JSON can contain existing forms, first-party assets, prepared resources and objects referencing named generated geometry. A standalone author supplies only one JSON file.
+
+- Start with typed box and cylinder primitives, placement of cutters by numeric transform, and an ordered Boolean difference operation. Define units, axes, origin, operation order and reference scope. Each geometry definition yields one placeable mesh. Build assemblies from separately named parts and ordinary MoBlend transforms, groups and animation. Blender owns final materials, lighting and rendering. Keep the first vocabulary small enough to qualify against a pinned Forma release.
+- Go validates numeric ranges, operation and output budgets, exact keys, stable IDs, reference scope and allowed operations before a provider starts. Lower structured JSON to trusted Forma input deterministically and invoke a separately installed, pinned CLI with an argument vector. Exclude embedded Forma-Pipe, arbitrary expressions, raw Python, tool paths, shell commands and open-ended file loading from the schema.
+- Generate only during explicit local preparation, extending the existing plan/prepare boundary. Publish verified, self-contained single-mesh GLBs and generated provenance together, keyed by canonical geometry, provider build and export options. Keep generated files disposable and reproducible. The author edits the JSON only. Preview and render consume verified prepared results and never start Forma or download it. Missing or stale geometry reports the owning JSON field and the preparation action. A geometry change invalidates its dependent shots. Camera, light or placement edits use the same verified geometry.
+
+**Gate.** Independently use the installed schema, guide and CLI to validate, prepare and preview one file containing a built-in pedestal and a declared Forma part. Confirm a matching standalone and modular fixture, equivalent declarations lowering identically on the pinned toolchain, and a warm or relocated prepared run using the verified payload without invoking Forma. Inspect mesh dimensions, orientation and origin after Blender import and reopen the editable scene with the source GLB unavailable. Retain native-only and prepared-asset fixtures. Reject an unknown or miscapitalized operation, out-of-range dimension, missing reference and executable text before any provider or Blender launch. Reject a multipart or externally referenced GLB and stale digest before Blender. A missing or wrong Forma build must fail explicit preparation promptly. An interrupted preparation must leave the prior verified result available and require a clean retry for the changed recipe.
+
+### P20 — Qualify the single-file hybrid revision workflow
+
+**Entry and scope.** P18 and P19 pass. Pin the Linux package, Blender and Forma builds, representative briefs and scoring rubric. Use a dimensioned part, a Boolean part, a material/UV compatibility case and an animated assembly of separate meshes. Test a native-only brief through the same install. Widen the geometry vocabulary only when a supported brief demonstrates a need and the implementation can keep validation and lowering bounded.
+
+**Gate.** An independent reviewer starts from a clean extracted package and the documented single-file workflow. Exercise a geometry revision and a separate shot-only revision in the same declaration. Confirm the geometry edit regenerates the intended part, the shot edit reuses verified GLB bytes and neither changes a protected shot. Accept the resulting previews only after reviewing images at the specified frames. Disable network access and remove the provider from execution after preparation, then render the accepted final shots and reopen their relocated editable scenes. Seed a wrong-unit or mirrored part, an unintended shared-geometry edit and a well-formed render from a superseded recipe. Require the corresponding geometry, sibling and acceptance checks to fail. Report the provider, import, Blender, review and retry timings, tokens and visual scores. Compare overlapping briefs with the P17 baseline under matched settings and report custom-geometry outcomes separately.
+
 ## Repository ownership
 
 MoBlend owns the compiler, contract regression tests, public examples, packaging fixture and CI gates. MoBlend-tests owns frozen briefs, external CLI exercises, paired run records and independent review evidence. Pin both revisions in cross-repository results and link them from the owning MoBlend workslice. A product repair gets a new candidate revision and a fresh harness run.
 
-Defer catalogue expansion and platform claims until these results justify them. The [historical backlog](.planning/BACKLOG.md) records other ideas.
+Use the measured results to decide which catalogue or geometry operations to add and which platforms to qualify. The [historical backlog](.planning/BACKLOG.md) records other ideas.
