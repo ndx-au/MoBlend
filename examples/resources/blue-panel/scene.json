@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "asset_pack_version": "0.1.0",
+  "resources": ["panel.res.json"],
+  "scene": {
+    "frame_start": 1,
+    "frame_end": 1,
+    "fps": 24,
+    "resolution": [320, 200],
+    "samples": 8,
+    "world_color": "#303640"
+  },
+  "camera": {
+    "id": "camera",
+    "location": [1.1, -4.2, 2],
+    "rotation_euler_deg": [72, 0, 15],
+    "focal_length_mm": 45
+  },
+  "objects": [
+    {"id": "blue_panel", "type": "resource", "resource_uuid": "5e47d04d-c931-48fa-b343-4de45624c9d7", "location": [0, 0, 0.05]},
+    {"id": "floor", "type": "form", "form": "plane", "scale": [4, 4, 1], "material": {"base_color": "#4D515B"}}
+  ],
+  "lights": [
+    {"id": "key", "type": "AREA", "location": [0, -3, 3], "rotation_euler_deg": [45, 0, 0], "energy": 350, "size": 3}
+  ]
+}

@@ -1,2 +1,5 @@
 # Preserve significant unified-diff context prefixes in frozen review evidence.
 .gauntlet/** -whitespace
+
+# A sidecar pins the exact bytes of this bundled glTF payload.
+examples/resources/blue-panel/panel.gltf text eol=lf

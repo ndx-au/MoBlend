@@ -33,6 +33,10 @@ while (($#)); do
 done
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || fail 'build/run this script on Linux amd64'
 for tool in go git tar gzip sha256sum find; do command -v "$tool" >/dev/null || fail "missing prerequisite: $tool"; done
+REQUIRED_GO="$(<.go-version)"
+GO_TOOLCHAIN="$(GOTOOLCHAIN=local go version)"
+[[ "$GO_TOOLCHAIN" == "go version go${REQUIRED_GO} linux/amd64" ]] \
+  || fail "put Go ${REQUIRED_GO} Linux amd64 on PATH to build this package (found ${GO_TOOLCHAIN})"
 if [[ "$VERIFY_RENDER" == 1 ]]; then
   command -v jq >/dev/null || fail 'missing prerequisite for --verify-render: jq'
 fi
@@ -89,10 +93,11 @@ if [[ "$MODE" == release ]]; then
   git archive "$COMMIT" | tar -xf - -C "$STAGE/source"
   cd "$STAGE/source"
 fi
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOFLAGS= GOWORK=off GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local \
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOFLAGS='' GOWORK=off GOPROXY=off GOSUMDB=off GOTOOLCHAIN=local \
   go build -trimpath -buildvcs=false -ldflags "-s -w -X main.version=${BUILD_VERSION}" \
   -o "$PACKAGE/blendctl" ./cmd/blendctl
 cp agent/GUIDE.md "$PACKAGE/GUIDE.md"
+cp .go-version "$PACKAGE/.go-version"
 cp -R skills "$PACKAGE/skills"
 cp -R examples "$PACKAGE/examples"
 cp testdata/compile/title_small.json "$PACKAGE/testdata/compile/title_small.json"
@@ -150,18 +155,29 @@ if [[ "$VERIFY_RENDER" == 1 ]]; then
   ' "$RENDER_MANIFEST")" || fail 'preview manifest did not identify a completed Blender build'
   RENDER_CHECK=passed
 fi
+FFMPEG_VERSION=unavailable
+if command -v ffmpeg >/dev/null; then
+  FFMPEG_VERSION=version_unavailable
+  if ffmpeg_report="$(ffmpeg -version 2>/dev/null)"; then
+    ffmpeg_first_line="${ffmpeg_report%%$'\n'*}"
+    if [[ "$ffmpeg_first_line" =~ ^ffmpeg\ version\ ([^[:space:][:cntrl:]]+) ]]; then
+      FFMPEG_VERSION="${BASH_REMATCH[1]}"
+    fi
+  fi
+fi
 cat > "$PACKAGE/BUILD-INFO.txt" <<INFO
 version=${BUILD_VERSION}
 mode=${MODE}
 commit=${COMMIT}
 dirty=${DIRTY}
 source_date_epoch=${EPOCH}
-go_toolchain=$(go version)
+go_toolchain=${GO_TOOLCHAIN}
 platform=linux/amd64
 schema_version=${SCHEMA_VERSION}
 asset_pack_version=${PACK_VERSION}
 blender_family=5.3
 blender_tested_build=${BLENDER_TESTED_BUILD}
+ffmpeg_version=${FFMPEG_VERSION}
 render_check=${RENDER_CHECK}
 project_license=${PROJECT_LICENSE}
 INFO

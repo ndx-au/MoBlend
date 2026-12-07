@@ -24,7 +24,7 @@ The same explicit, validated declarations can reduce hidden-state and sequencing
 ## Quick start
 
 ```bash
-# Prerequisites: Go 1.25+, Blender 5.3 on PATH (or MOBLEND_BLENDER=/path/to/blender)
+# Prerequisites: Go 1.25.6 or newer, Blender 5.3 on PATH (or MOBLEND_BLENDER=/path/to/blender)
 
 go test ./...
 go run ./cmd/blendctl doctor

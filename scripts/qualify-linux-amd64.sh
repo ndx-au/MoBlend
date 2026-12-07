@@ -57,6 +57,9 @@ printf '=== Reopen saved scene.blend in Blender ===\n'
   --python-exit-code 1 \
   --python-expr "import bpy; objs=[o.name for o in bpy.data.objects]; assert len(objs) >= 2, objs; print('REOPEN_OK', len(objs), objs)"
 
+printf '=== Packaged resource preview, decode and isolated reopen ===\n'
+bash "$ROOT/scripts/check-packaged-resource.sh" "${PKG_DIR[0]}" "$BLENDER_BIN"
+
 printf '=== Missing-Blender negative control ===\n'
 if "${PKG_DIR[0]}/blendctl" doctor --blender /nonexistent/blender --json >"$WORK/missing.log" 2>&1; then
   printf 'QUALIFY_FAIL: missing-Blender control unexpectedly passed\n' >&2

@@ -6,7 +6,7 @@ Get from a fresh checkout (or extracted Linux amd64 package) to a rendered previ
 
 - **Linux amd64** (qualified target)
 - **Blender 5.3.x** on `PATH` (or set `MOBLEND_BLENDER=/path/to/blender`)
-- **Go 1.25+** (only if running from source; not needed for packaged `blendctl` binaries)
+- **Go 1.25.6 or newer** (for source builds)
 
 ## 1. Check your Blender environment
 
@@ -76,6 +76,27 @@ blendctl preview examples/projects/three_shots/project.json --shot intro --frame
 ```
 
 For definitions of all terms, see the [Glossary](GLOSSARY.md).
+
+## Try a resource placement from the extracted package
+
+Run from the extracted package directory with `jq`, FFmpeg and Blender 5.3 on `PATH`. The included blue panel is an original MoBlend mesh with a self-contained glTF payload. See its [asset notice](../examples/resources/blue-panel/NOTICE.md).
+
+```bash
+work=$(mktemp -d)
+cp -R examples/resources/blue-panel "$work/library"
+./blendctl resdef prepare "$work/library/panel.res.json" --plan --json
+./blendctl resdef validate "$work/library/panel.res.json" --verify-hashes --json
+./blendctl validate "$work/library/scene.json" --json
+./blendctl preview "$work/library/scene.json" --frame 1 --out "$work/preview" > "$work/result.json"
+jq -e '.status == "complete"' "$(jq -er .manifest "$work/result.json")"
+ffmpeg -nostdin -v error -xerror -i "$(jq -er .png "$work/result.json")" -f null -
+mkdir "$work/relocated"
+cp "$(jq -er .blend "$work/result.json")" "$work/relocated/scene.blend"
+mv "$work/library" "$work/moved-library"
+blender --background --disable-autoexec "$work/relocated/scene.blend"
+```
+
+The plan reports zero bytes to download. Open the rendered image at the returned path and inspect `blue_panel` in the relocated Blender scene. It is a blue mesh with four editable vertices. The saved scene keeps that mesh and its material after the resource library moves.
 
 ## Continue a sequence or reuse an unchanged segment
 

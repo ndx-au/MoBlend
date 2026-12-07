@@ -1,0 +1,16 @@
+{
+  "resdef_version": "1.0.0",
+  "id": "5e47d04d-c931-48fa-b343-4de45624c9d7",
+  "kind": "asset",
+  "name": "Blue Panel",
+  "asset_type": "mesh",
+  "files": [
+    {
+      "role": "primary",
+      "format": "gltf",
+      "path": "panel.gltf",
+      "size_bytes": 1477,
+      "sha256": "a165927df0be49f6f9d049182f18f1a03eeeae677c13bef0157a55809ae35d2b"
+    }
+  ]
+}

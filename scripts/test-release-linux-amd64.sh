@@ -57,12 +57,27 @@ PACKAGE="$WORK/extracted/$STEM"
 [[ -x "$PACKAGE/blendctl" && -f "$PACKAGE/GUIDE.md" && -f "$PACKAGE/DejaVuSans.NOTICE" ]]
 [[ -f "$PACKAGE/docs/RELEASING.md" && -f "$PACKAGE/examples/projects/three_shots/project.json" ]]
 [[ -f "$PACKAGE/testdata/compile/title_render_tiny.json" ]]
+[[ -f "$PACKAGE/examples/resources/blue-panel/NOTICE.md" ]]
+"$PACKAGE/blendctl" resdef validate "$PACKAGE/examples/resources/blue-panel/panel.res.json" --verify-hashes --json
 grep -qx 'mode=release' "$PACKAGE/BUILD-INFO.txt"
 grep -qx 'dirty=false' "$PACKAGE/BUILD-INFO.txt"
 grep -qx 'render_check=not_run' "$PACKAGE/BUILD-INFO.txt"
 grep -qx 'blender_tested_build=not_tested' "$PACKAGE/BUILD-INFO.txt"
+GO_TOOLCHAIN="$(GOTOOLCHAIN=local go version)"
+grep -Fqx "go_toolchain=$GO_TOOLCHAIN" "$PACKAGE/BUILD-INFO.txt"
+grep -Eq '^ffmpeg_version=[^[:space:]]+$' "$PACKAGE/BUILD-INFO.txt"
+go version "$PACKAGE/blendctl" | grep -Fq "go$(<.go-version)"
 "$PACKAGE/blendctl" version | grep -q 'blendctl 0.2.0-alpha.1 schema=1.0.0 pack=0.1.0'
 "$PACKAGE/blendctl" validate "$PACKAGE/examples/title.json" --json
+# Flip one known byte in disposable copies of both checksummed artifacts.
+cp -R "$WORK/release-a" "$WORK/tampered-archive"
+printf '\x00' | dd of="$WORK/tampered-archive/$STEM.tar.gz" conv=notrunc status=none
+expect_failure bash -c 'cd "$1" && sha256sum -c SHA256SUMS' bash "$WORK/tampered-archive"
+grep -F "${STEM}.tar.gz: FAILED" "$WORK/expected-failure.log"
+cp -R "$WORK/release-a" "$WORK/tampered-executable"
+printf '\x00' | dd of="$WORK/tampered-executable/$STEM/blendctl" conv=notrunc status=none
+expect_failure bash -c 'cd "$1" && sha256sum -c SHA256SUMS' bash "$WORK/tampered-executable"
+grep -F "${STEM}/blendctl: FAILED" "$WORK/expected-failure.log"
 # Tag drift, dirty tracked source, and snapshot identity are independent boundaries.
 git commit --allow-empty -q -S -m 'New untagged commit'
 expect_failure env VERSION='0.2.0-alpha.1' "$SCRIPT" --release --out "$WORK/tag-drift"
