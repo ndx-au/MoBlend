@@ -279,21 +279,26 @@ func printBudget(shot string, budget validationBudget) {
 }
 
 func cmdValidate(args []string) error {
-	args, assetDirs, err := extractAssetDirs(args)
+	options, assetDirs, path, err := parseOptions(args, map[string]bool{
+		"--json": false, "--shot": true, "--all-shots": false, "--asset-dir": true,
+	}, "--asset-dir")
 	if err != nil {
+		fmt.Fprintf(os.Stderr, "validate: %v\n", err)
 		return err
 	}
-	path := firstNonFlag(args)
 	if path == "" {
 		fmt.Fprintln(os.Stderr, "usage: blendctl validate <scene-or-project.json> [--json] [--shot ID | --all-shots] [--asset-dir DIR]...")
 		return fmt.Errorf("missing path")
 	}
-	wantJSON := hasFlag(args, "--json")
-	shot := flagValue(args, "--shot")
-	if hasFlag(args, "--all-shots") && shot != "" {
-		return fmt.Errorf("--shot and --all-shots are mutually exclusive")
+	_, wantJSON := options["--json"]
+	_, allShots := options["--all-shots"]
+	shot := options["--shot"]
+	if allShots && shot != "" {
+		err := fmt.Errorf("--shot and --all-shots are mutually exclusive")
+		fmt.Fprintf(os.Stderr, "validate: %v\n", err)
+		return err
 	}
-	if hasFlag(args, "--all-shots") {
+	if allShots {
 		return cmdValidateAllShots(path, wantJSON, assetDirs)
 	}
 	lr, err := project.LoadSceneOrProjectWithAssetDirs(path, shot, assetDirs)
@@ -390,16 +395,17 @@ func cmdValidateAllShots(path string, wantJSON bool, assetDirs []string) error {
 }
 
 func cmdCompile(args []string) error {
-	args, assetDirs, err := extractAssetDirs(args)
+	options, assetDirs, path, err := parseOptions(args, map[string]bool{
+		"--out": true, "--shot": true, "--asset-dir": true,
+	}, "--asset-dir")
 	if err != nil {
 		return err
 	}
-	path := firstNonFlag(args)
-	outDir := flagValue(args, "--out")
+	outDir := options["--out"]
 	if path == "" || outDir == "" {
 		return fmt.Errorf("usage: blendctl compile <scene-or-project.json> --out DIR [--shot ID] [--asset-dir DIR]...")
 	}
-	lr, err := project.LoadSceneOrProjectWithAssetDirs(path, flagValue(args, "--shot"), assetDirs)
+	lr, err := project.LoadSceneOrProjectWithAssetDirs(path, options["--shot"], assetDirs)
 	if err != nil {
 		return err
 	}
@@ -437,7 +443,10 @@ func cmdCompile(args []string) error {
 }
 
 func cmdInspect(args []string) error {
-	path := firstNonFlag(args)
+	_, path, err := parseCommandOptions(args, map[string]bool{"--json": false})
+	if err != nil {
+		return err
+	}
 	if path == "" {
 		return fmt.Errorf("usage: blendctl inspect <project.json> [--json]")
 	}
@@ -561,7 +570,13 @@ func cmdApply(args []string, mode, usage string) error {
 // parseCommandOptions accepts flag/operand order used by the public CLI. A
 // true entry in flags requires a value. Use -- to terminate flag parsing.
 func parseCommandOptions(args []string, flags map[string]bool) (map[string]string, string, error) {
+	options, _, operand, err := parseOptions(args, flags, "")
+	return options, operand, err
+}
+
+func parseOptions(args []string, flags map[string]bool, repeatable string) (map[string]string, []string, string, error) {
 	options := make(map[string]string)
+	var repeated []string
 	operand := ""
 	for len(args) > 0 {
 		arg := args[0]
@@ -572,7 +587,7 @@ func parseCommandOptions(args []string, flags map[string]bool) (map[string]strin
 		}
 		if flags == nil || !strings.HasPrefix(arg, "-") {
 			if arg == "" || operand != "" {
-				return nil, "", fmt.Errorf("unexpected argument %q", arg)
+				return nil, nil, "", fmt.Errorf("unexpected argument %q", arg)
 			}
 			operand = arg
 			continue
@@ -580,26 +595,30 @@ func parseCommandOptions(args []string, flags map[string]bool) (map[string]strin
 		name, value, inline := strings.Cut(arg, "=")
 		requiresValue, allowed := flags[name]
 		if !allowed {
-			return nil, "", fmt.Errorf("unknown option %q", name)
+			return nil, nil, "", fmt.Errorf("unknown option %q", name)
 		}
 		if _, duplicate := options[name]; duplicate {
-			return nil, "", fmt.Errorf("duplicate option %q", name)
+			return nil, nil, "", fmt.Errorf("duplicate option %q", name)
 		}
 		if requiresValue && !inline {
 			if len(args) == 0 || strings.HasPrefix(args[0], "--") {
-				return nil, "", fmt.Errorf("%s requires a value", name)
+				return nil, nil, "", fmt.Errorf("%s requires a value", name)
 			}
 			value, args = args[0], args[1:]
 		}
 		if requiresValue && value == "" {
-			return nil, "", fmt.Errorf("%s requires a value", name)
+			return nil, nil, "", fmt.Errorf("%s requires a value", name)
 		}
 		if !requiresValue && inline {
-			return nil, "", fmt.Errorf("%s does not take a value", name)
+			return nil, nil, "", fmt.Errorf("%s does not take a value", name)
 		}
-		options[name] = value
+		if name == repeatable {
+			repeated = append(repeated, value)
+		} else {
+			options[name] = value
+		}
 	}
-	return options, operand, nil
+	return options, repeated, operand, nil
 }
 
 func flagValue(args []string, name string) string {

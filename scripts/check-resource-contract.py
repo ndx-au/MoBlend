@@ -31,10 +31,12 @@ def write(path, value):
     path.write_text(json.dumps(value))
 
 
-def call(*args, success=True, env=None, label=None):
-    result = subprocess.run([cli, *args], capture_output=True, text=True, env=env)
+def call(*args, success=True, env=None, label=None, timeout=None, diagnostic=None):
+    result = subprocess.run([cli, *args], capture_output=True, text=True, env=env, timeout=timeout)
     if (result.returncode == 0) != success:
         raise AssertionError(f"{args}: {result.returncode}\n{result.stdout}\n{result.stderr}")
+    if diagnostic is not None and diagnostic not in result.stdout + result.stderr:
+        raise AssertionError(f"{args}: missing diagnostic {diagnostic!r}\n{result.stdout}\n{result.stderr}")
     print(f"{label or ' '.join(str(arg) for arg in args)} => {result.returncode}")
     return result.stdout
 
@@ -217,6 +219,78 @@ with tempfile.TemporaryDirectory(prefix="moblend-resource-contract-") as temp:
     write(manifest_path, manifest)
     for shot in ("left", "right"):
         call("validate", manifest_path, "--json", "--shot", shot, *approval)
+
+    definition_reads = (
+        ("validate", scene_path, "--json", *approval),
+        ("validate", manifest_path, "--shot", "left", "--json", *approval),
+        ("compile", manifest_path, "--shot", "left", "--out", work / "input-control", *approval),
+        ("resdef", "validate", mesh_path, "--verify-hashes", "--json"),
+        ("resdef", "inspect", mesh_path, "--json"),
+    )
+    for command in definition_reads:
+        call(*command, timeout=2)
+    mesh_path.unlink()
+    mesh_path.mkdir()
+    for command in definition_reads:
+        call(*command, success=False, timeout=2, diagnostic=str(mesh_path))
+    mesh_path.rmdir()
+    if hasattr(os, "mkfifo"):
+        os.mkfifo(mesh_path)
+        for command in definition_reads:
+            call(*command, success=False, timeout=2, diagnostic=str(mesh_path))
+        mesh_path.unlink()
+    write(mesh_path, mesh)
+    for command in definition_reads:
+        call(*command, timeout=2)
+    call("validate", manifest_path, "--shot", "right", "--json", *approval, timeout=2)
+
+    second_library = work / "second-library"
+    second_library.mkdir()
+    for suffix in ("res.json", "png"):
+        shutil.copyfile(library / f"surface.{suffix}", second_library / f"surface.{suffix}")
+    split_roots = [root.replace("../library/surface", "../second-library/surface") for root in roots]
+    write(manifest_path, {**manifest, "resources": split_roots})
+    two_approvals = (*approval, f"--asset-dir={second_library}")
+    for command, flags in (
+        ("validate", ("--shot", "left", "--json", *two_approvals)),
+        ("compile", ("--shot", "left", "--out", work / "option-controls", *two_approvals)),
+        ("inspect", ("--json",)),
+    ):
+        call(command, *flags, manifest_path)
+        call(command, manifest_path, *flags)
+    for command, flags in (
+        ("validate", ("--shot", "left", "--json")),
+        ("compile", ("--shot", "left", "--out", work / "option-controls")),
+    ):
+        for incomplete in (approval, ("--asset-dir", second_library)):
+            call(command, manifest_path, *flags, *incomplete, success=False, diagnostic="RESDEF_PATH_ESCAPE")
+    write(manifest_path, manifest)
+
+    missing_path = work / "unreadable-option-input.json"
+    unused_output = work / "uncreated-option-output"
+    for command, flags in (
+        ("validate", ("--json",)),
+        ("compile", ("--out", unused_output)),
+        ("inspect", ()),
+    ):
+        call(command, missing_path, *flags, "--definitely-unknown", success=False,
+             diagnostic='unknown option "--definitely-unknown"')
+    for command in ("validate", "compile"):
+        call(command, missing_path, "--shot", "left", "--shot=right", success=False,
+             diagnostic='duplicate option "--shot"')
+        call(command, missing_path, "--shot", "--asset-dir", library, success=False,
+             diagnostic="--shot requires a value")
+        call(command, missing_path, "--asset-dir", "--shot", "left", success=False,
+             diagnostic="--asset-dir requires a value")
+    call("validate", missing_path, "--shot", "left", "--all-shots", success=False,
+         diagnostic="--shot and --all-shots are mutually exclusive")
+    call("compile", missing_path, "--out", unused_output, "--out", work / "also-uncreated", success=False,
+         diagnostic='duplicate option "--out"')
+    for flags, diagnostic in ((["--json", "--json"], 'duplicate option "--json"'),
+                              (["--json=true"], "--json does not take a value")):
+        call("inspect", missing_path, *flags, success=False, diagnostic=diagnostic)
+    assert not unused_output.exists() and not (work / "also-uncreated").exists()
+
     schema_expect("module", entry, True)
     right_validation = ("validate", manifest_path, "--shot", "right", "--json", *approval)
     for validation in (right_validation, (*all_shots, *approval)):

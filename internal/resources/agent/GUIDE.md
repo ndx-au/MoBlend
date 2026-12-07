@@ -87,6 +87,10 @@ Use `blendctl schema scene`, `blendctl schema module`, `blendctl schema project`
 
 Each role used by a binding identifies a single payload. Keep related files under companion roles and pin their paths and hashes. Scene validation checks the role and declared format of a bound file before Blender opens it.
 
+For a scene with a sibling `../library` root, `blendctl validate scene.json` reports `RESDEF_PATH_ESCAPE` when the library has no approval. `blendctl validate scene.json --asset-dir ../library` accepts the approved root and checks its recorded payload digests. Use explicit `blendctl resdef prepare` to fetch missing pinned files over HTTPS.
+
+Keep approved resource directories under trusted local control for the duration of a run. A Blender job reopens the resolved local payload paths after MoBlend checks their digests. In a controlled preview, replacing a verified payload at the same path just before Blender started caused Blender to load the replacement. Use a separate staged library for preview and render if another process can modify the original directory during a run.
+
 This example builds a one-frame scene from three prepared sidecars in a sibling library. Run it from the project directory with jq installed. In this example the library contains a UV-mapped model, an image texture set and an HDR environment. Adjust placement and framing for the selected model.
 
 ```bash

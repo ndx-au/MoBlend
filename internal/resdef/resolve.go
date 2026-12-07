@@ -362,11 +362,18 @@ func isContained(target string, roots []string) bool {
 }
 
 func readBoundedFile(path string, limit int64) ([]byte, error) {
-	f, err := os.Open(path)
+	f, err := openDefinition(path)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s: expected a regular resource definition file", path)
+	}
 	data, err := io.ReadAll(io.LimitReader(f, limit+1))
 	if err != nil {
 		return nil, err
