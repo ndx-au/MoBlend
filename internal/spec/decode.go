@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"reflect"
 	"strings"
 
 	"github.com/ndx-au/MoBlend/internal/diag"
@@ -44,30 +45,14 @@ func Parse(data []byte) (Declaration, error) {
 		return Declaration{}, err
 	}
 
-	// Re-encode canonical object map then decode into typed struct so
-	// DisallowUnknownFields applies at nested levels via a second pass.
+	// Preserve stable field ordering for typed decoding.
 	normalized, err := json.Marshal(raw)
 	if err != nil {
 		return Declaration{}, err
 	}
-	if err := rejectNonFinite(normalized); err != nil {
-		return Declaration{}, err
-	}
-
-	dec2 := json.NewDecoder(bytes.NewReader(normalized))
-	dec2.DisallowUnknownFields()
 	var d Declaration
-	if err := dec2.Decode(&d); err != nil {
-		code := "SPEC_SCHEMA"
-		msg := err.Error()
-		if strings.Contains(msg, "unknown field") {
-			code = "SPEC_UNKNOWN_FIELD"
-		}
-		return Declaration{}, diag.ErrorList{{
-			Code:    code,
-			Stage:   "schema",
-			Message: msg,
-		}}
+	if err := decodeAuthoredFields(normalized, &d); err != nil {
+		return Declaration{}, err
 	}
 	if err := checkDeclarationJSON(raw); err != nil {
 		return Declaration{}, err
@@ -222,13 +207,18 @@ func escapePointer(s string) string {
 	return s
 }
 
-// CheckJSON rejects duplicate keys, trailing values, and non-finite numbers for
-// all versioned input documents before their own typed schema decoding.
-func CheckJSON(data []byte) error {
+// DecodeAuthoredJSON applies the declaration's JSON guards to another authored
+// document model before filling the supplied typed value.
+func DecodeAuthoredJSON(data []byte, model any) error {
 	if err := rejectDuplicateKeys(data); err != nil {
 		return err
 	}
+	return decodeAuthoredFields(data, model)
+}
+
+func decodeAuthoredFields(data []byte, model any) error {
 	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
 	var value any
 	if err := dec.Decode(&value); err != nil {
 		return err
@@ -236,5 +226,66 @@ func CheckJSON(data []byte) error {
 	if err := rejectTrailing(dec); err != nil {
 		return err
 	}
-	return rejectNonFinite(data)
+	if err := rejectNonFinite(data); err != nil {
+		return err
+	}
+
+	var fields diag.ErrorList
+	checkExactFields(value, reflect.TypeOf(model), "", &fields)
+	if len(fields) > 0 {
+		diag.Sort(fields)
+		return fields
+	}
+
+	dec = json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(model); err != nil {
+		return diag.ErrorList{{Code: "SPEC_SCHEMA", Stage: "schema", Message: err.Error()}}
+	}
+	return nil
+}
+
+// Go's typed decoder folds struct keys even when unknown fields are disabled.
+// Check the declared tags exactly first. Maps and interface values, such as
+// asset parameters, have their own validation rules and remain open here.
+func checkExactFields(value any, model reflect.Type, pointer string, errs *diag.ErrorList) {
+	if model.Kind() == reflect.Pointer {
+		model = model.Elem()
+	}
+	switch model.Kind() {
+	case reflect.Struct:
+		obj, ok := value.(map[string]any)
+		if !ok {
+			return
+		}
+		names := make(map[string]reflect.Type, model.NumField())
+		for i := 0; i < model.NumField(); i++ {
+			field := model.Field(i)
+			if !field.IsExported() || field.Tag.Get("json") == "-" {
+				continue
+			}
+			name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+			if name == "" {
+				name = field.Name
+			}
+			names[name] = field.Type
+		}
+		for key, child := range obj {
+			at := pointer + "/" + escapePointer(key)
+			typ, known := names[key]
+			if !known {
+				*errs = append(*errs, diag.Diagnostic{
+					Code: "SPEC_UNKNOWN_FIELD", Stage: "schema", Pointer: at,
+					Message: fmt.Sprintf("unknown field %q", key),
+				})
+				continue
+			}
+			checkExactFields(child, typ, at, errs)
+		}
+	case reflect.Array, reflect.Slice:
+		items, _ := value.([]any)
+		for i, item := range items {
+			checkExactFields(item, model.Elem(), fmt.Sprintf("%s/%d", pointer, i), errs)
+		}
+	}
 }

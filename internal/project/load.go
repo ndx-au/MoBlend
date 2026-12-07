@@ -1,7 +1,6 @@
 package project
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -166,16 +165,7 @@ func readBounded(path string, max int) ([]byte, error) {
 }
 
 func strictDecode(data []byte, v any) error {
-	// Use the scene decoder's duplicate-key/trailing-document guard before typed decoding.
-	if err := spec.CheckJSON(data); err != nil {
-		return err
-	}
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(v); err != nil {
-		return diag.ErrorList{{Code: "SPEC_SCHEMA", Stage: "schema", Message: err.Error()}}
-	}
-	return nil
+	return spec.DecodeAuthoredJSON(data, v)
 }
 
 // ValidShotID is also the output directory component contract.
@@ -250,7 +240,7 @@ func ListShots(path string) ([]ManifestShot, error) {
 	}
 	var man Manifest
 	if err := strictDecode(data, &man); err != nil {
-		return nil, err
+		return nil, withSource(err, filepath.Base(path))
 	}
 	if man.Kind != "project" || man.ProjectVersion != ProjectVersion {
 		return nil, fmt.Errorf("expected supported project manifest")

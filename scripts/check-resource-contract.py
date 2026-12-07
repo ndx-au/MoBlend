@@ -51,6 +51,26 @@ def parity(kind, path, document, valid, *args):
     return call(*args, success=valid)
 
 
+def exact_binding_fields(kind, path, document, parent, field, *args):
+    """Exercise replacement, conflicting spellings and unrelated keys."""
+    bad_field = field.title()
+    for key, keep_original in ((bad_field, False), (bad_field, True), ("not_a_binding/~", True)):
+        updated = copy.deepcopy(document)
+        obj = updated
+        for part in parent:
+            obj = obj[part]
+        obj[key] = obj[field] if keep_original else obj.pop(field)
+        stdout = parity(kind, path, updated, False, *args)
+        diagnostics = json.loads(stdout)["diagnostics"]
+        pointer = "".join(
+            "/" + str(part).replace("~", "~0").replace("/", "~1") for part in (*parent, key)
+        )
+        assert len(diagnostics) == 1
+        assert diagnostics[0]["code"] == "SPEC_UNKNOWN_FIELD" and diagnostics[0]["stage"] == "schema"
+        assert diagnostics[0]["pointer"] == pointer and diagnostics[0]["source"] == path.name
+    write(path, document)
+
+
 with tempfile.TemporaryDirectory(prefix="moblend-resource-contract-") as temp:
     work = Path(temp)
     project = work / "project"
@@ -164,6 +184,15 @@ with tempfile.TemporaryDirectory(prefix="moblend-resource-contract-") as temp:
             field = field[key]
         field[pointer[-1]] = value
         parity("scene", scene_path, bad, False, "validate", scene_path, "--json", *approval)
+    scene_validation = ("validate", scene_path, "--json", *approval)
+    for parent, field in (
+        ((), "resources"),
+        (("objects", 0), "material_resource_uuid"),
+        (("objects", 0), "resource_uuid"),
+        (("scene", "world_hdri"), "resource_uuid"),
+        (("scene",), "world_hdri"),
+    ):
+        exact_binding_fields("scene", scene_path, scene, parent, field, *scene_validation)
     write(scene_path, scene)
 
     entry = {
@@ -184,10 +213,35 @@ with tempfile.TemporaryDirectory(prefix="moblend-resource-contract-") as temp:
     parity("project", manifest_path, manifest, True, *all_shots, *approval)
     for malformed in ("../library", [""], None):
         parity("project", manifest_path, {**manifest, "resources": malformed}, False, *all_shots, *approval)
+    exact_binding_fields("project", manifest_path, manifest, (), "resources", *all_shots, *approval)
     write(manifest_path, manifest)
     for shot in ("left", "right"):
         call("validate", manifest_path, "--json", "--shot", shot, *approval)
     schema_expect("module", entry, True)
+    right_validation = ("validate", manifest_path, "--shot", "right", "--json", *approval)
+    for validation in (right_validation, (*all_shots, *approval)):
+        for parent, field in (
+            (("objects", 0), "material_resource_uuid"),
+            (("objects", 0), "resource_uuid"),
+            (("scene", "world_hdri"), "resource_uuid"),
+            (("scene",), "world_hdri"),
+        ):
+            exact_binding_fields("module", right, sibling, parent, field, *validation)
+
+    # An imported module has its own authored resource fields and diagnostics.
+    imported = {key: sibling[key] for key in ("module_version", "namespace", "objects")}
+    imported = {**imported, "kind": "module", "namespace": "shared"}
+    shared = project / "shared.json"
+    importing = {**sibling, "imports": [{"alias": "shared", "module": "shared"}], "objects": []}
+    with_import = {**manifest, "modules": [*manifest["modules"], {"id": "shared", "path": shared.name}]}
+    write(right, importing)
+    write(manifest_path, with_import)
+    parity("module", shared, imported, True, *right_validation)
+    for validation in (right_validation, (*all_shots, *approval)):
+        exact_binding_fields("module", shared, imported, ("objects", 0), "material_resource_uuid", *validation)
+    write(manifest_path, manifest)
+    write(right, sibling)
+
     bad = copy.deepcopy(sibling)
     bad["scene"]["world_hdri"]["asset_id"] = "quarry_04_puresky"
     parity("module", right, bad, False, *all_shots, *approval)

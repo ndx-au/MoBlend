@@ -32,10 +32,17 @@
     },
     "scene": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
+        "frame_start": true,
+        "frame_end": true,
+        "fps": true,
+        "resolution": true,
         "engine": { "type": "string", "enum": ["CYCLES", "BLENDER_EEVEE"], "default": "CYCLES" },
         "world_hdri": { "$ref": "#/$defs/worldHDRI" },
-        "samples": { "type": "integer", "minimum": 1, "maximum": 4096 }
+        "samples": { "type": "integer", "minimum": 1, "maximum": 4096 },
+        "world_color": true,
+        "film_transparent": true
       }
     },
     "camera": { "type": "object" },
@@ -59,11 +66,21 @@
     },
     "objectResourceBinding": {
       "type": "object",
+      "additionalProperties": false,
       "required": ["id", "type"],
       "properties": {
+        "id": true,
         "type": { "enum": ["text", "form", "asset", "resource"] },
+        "location": true,
+        "rotation_euler_deg": true,
+        "scale": true,
+        "material": true,
         "resource_uuid": { "$ref": "#/$defs/resourceUUID" },
-        "material_resource_uuid": { "$ref": "#/$defs/resourceUUID" }
+        "material_resource_uuid": { "$ref": "#/$defs/resourceUUID" },
+        "text": true,
+        "form": true,
+        "asset_id": true,
+        "params": true
       },
       "if": { "properties": { "type": { "const": "resource" } } },
       "then": { "required": ["resource_uuid"] },
