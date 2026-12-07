@@ -296,6 +296,8 @@ Deliver a package a fresh user can install and use through verified offline reop
 | [P16-S03](https://github.com/ndx-au/MoBlend/issues/66) · Qualify trusted Linux runner eligibility and isolation | Runner administration | Confirm the eligible trusted lane, wrong Blender rejection and untrusted PR routing. |
 | [P16-S04](https://github.com/ndx-au/MoBlend/issues/67) · Independently qualify the extracted release candidate | P14-S04, P15-S04, P16-S01–S03, owner distribution terms | Independently verify all package and CI controls on one signed candidate. |
 
+**Local package evidence, 2026-12-07.** The signed `25e7aa2` snapshot rebuilt with identical checksums. The hosted Go job, pinned binary scan comparison, archive tamper controls and first-party resource exercise passed. The resource scene reopened after relocation with the source library unavailable and network isolated. The trusted job remains unassigned and distribution terms require an owner decision. [Package report](https://github.com/ndx-au/MoBlend-tests/blob/13624b3af3385027eb526520d33a52ec773318c64/p16/results/25e7aa2/report.md) · [Trusted runner issue](https://github.com/ndx-au/MoBlend/issues/66#issuecomment-7479836766)
+
 ### P17 — Measure production revision value against direct Blender
 
 **Entry and scope.** P01 and P05 supply prior paired-authoring and sibling-preservation evidence. Freeze a broader repeatable set of production briefs and revision requests, including work outside the bounded contract. Prepare the rubric, fixtures and instrumented harness independently. The measured candidate requires P16 qualification. Use matched agent settings, repeated sessions and independent visual review. Record authoring and wall time, token use, repair count, visual acceptance, failure reasons and sibling changes. Model access and independent visual adjudication are explicit qualification dependencies. Use the results to decide which recurring production gaps justify investment.
@@ -307,6 +309,8 @@ Deliver a package a fresh user can install and use through verified offline reop
 | [P17-S01](https://github.com/ndx-au/MoBlend/issues/68) · Freeze matched production revision briefs and rubrics | P01 and P05 evidence | Paired tasks, unsupported cases, visual thresholds and protected sibling expectations. |
 | [P17-S02](https://github.com/ndx-au/MoBlend/issues/69) · Build replayable attempt accounting and revision controls | P17-S01 | Complete attempt traces and controls for failed work, visually incorrect output and sibling damage. |
 | [P17-S03](https://github.com/ndx-au/MoBlend/issues/70) · Run and independently score matched trials | P16-S04, P17-S01, P17-S02, matched model and independent scoring access | Repeated production trials and failure-aware comparison against direct Blender. |
+
+**Harness evidence, 2026-12-07.** Eight frozen cases produced 16 decoded baseline previews and a 56-attempt plan. A fresh reviewer verified that the attempt audit rejected absent or invalid command traces, unbound renders and unsupported dispositions without an independent review. The scripted controls retain the measured denominators. Live comparisons wait on P16. [Harness, fixture and independent checks](https://github.com/ndx-au/MoBlend-tests/blob/1e483164286763fd7710cf97453b4a863f525dea/p17/results/pass2/pass2-report.md)
 
 ## M013 — Iterate on a Blender shot from one JSON declaration
 
