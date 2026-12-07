@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/MoBlend",
-  "reconciled_at": "2026-12-07T10:48:06+00:00",
-  "roadmap_sha256": "2fce271fe2bce853d227cee613197d474e5cc96d82cf6cf94c81b92c8b58ca5f",
+  "reconciled_at": "2026-12-07T10:54:45+00:00",
+  "roadmap_sha256": "6763381257cf3ce31c3157f7b4727478613390535cdf40f9d3287132f03bf1bc",
   "phases": [
     {
       "id": "P00",
@@ -642,7 +642,7 @@
     },
     {
       "id": "P11",
-      "status": "planned",
+      "status": "completed",
       "required_slices": [
         {
           "id": "P11-S01",
@@ -696,18 +696,19 @@
             "https://github.com/ndx-au/MoBlend/issues/46#issuecomment-7301021457",
             "https://github.com/ndx-au/MoBlend/issues/46#issuecomment-7301085197",
             "https://github.com/ndx-au/MoBlend/issues/46#issuecomment-7301200761",
-            "https://github.com/ndx-au/MoBlend/issues/46#issuecomment-7301265092"
+            "https://github.com/ndx-au/MoBlend/issues/46#issuecomment-7301265092",
+            "https://github.com/ndx-au/MoBlend/issues/46#issuecomment-7479668442"
           ],
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-12-01T04:57:15Z"
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-07T10:50:46Z"
         }
       ],
-      "integrated_gate": "failed"
+      "integrated_gate": "passed"
     },
     {
       "id": "P12",
-      "status": "planned",
+      "status": "completed",
       "required_slices": [
         {
           "id": "P12-S01",
@@ -766,22 +767,19 @@
           ],
           "evidence_links": [
             "https://github.com/ndx-au/MoBlend/issues/51#issuecomment-7301465319",
-            "https://github.com/ndx-au/MoBlend/issues/51#issuecomment-7301533570"
+            "https://github.com/ndx-au/MoBlend/issues/51#issuecomment-7301533570",
+            "https://github.com/ndx-au/MoBlend/issues/51#issuecomment-7479706821"
           ],
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-12-01T05:13:08Z",
-          "blocking_evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/51#issuecomment-7301465319",
-            "https://github.com/ndx-au/MoBlend/issues/51#issuecomment-7301533570"
-          ]
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-07T10:52:24Z"
         }
       ],
-      "integrated_gate": "pending"
+      "integrated_gate": "passed"
     },
     {
       "id": "P13",
-      "status": "planned",
+      "status": "completed",
       "required_slices": [
         {
           "id": "P13-S01",
@@ -847,23 +845,19 @@
             "https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7301739039",
             "https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7301820518",
             "https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7301934245",
-            "https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7301999669"
+            "https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7301999669",
+            "https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7479708594"
           ],
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-12-01T05:39:26Z",
-          "blocking_evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7301820518",
-            "https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7301934245",
-            "https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7301999669"
-          ]
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-07T10:52:29Z"
         }
       ],
-      "integrated_gate": "pending"
+      "integrated_gate": "passed"
     },
     {
       "id": "P14",
-      "status": "planned",
+      "status": "completed",
       "required_slices": [
         {
           "id": "P14-S01",
@@ -935,20 +929,15 @@
             "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302034630",
             "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302128520",
             "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302239258",
-            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302337886"
+            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302337886",
+            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7479710464"
           ],
-          "state": "open",
-          "state_reason": null,
-          "updated_at": "2026-12-01T05:58:30Z",
-          "blocking_evidence_links": [
-            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302034630",
-            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302128520",
-            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302239258",
-            "https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7302337886"
-          ]
+          "state": "closed",
+          "state_reason": "completed",
+          "updated_at": "2026-12-07T10:52:33Z"
         }
       ],
-      "integrated_gate": "pending"
+      "integrated_gate": "passed"
     },
     {
       "id": "P15",
@@ -1009,14 +998,101 @@
     },
     {
       "id": "P16",
-      "status": "unplanned",
-      "required_slices": [],
+      "status": "planned",
+      "required_slices": [
+        {
+          "id": "P16-S01",
+          "issue": 64,
+          "url": "https://github.com/ndx-au/MoBlend/issues/64",
+          "dependencies": [],
+          "evidence_links": [],
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-07T10:53:57Z"
+        },
+        {
+          "id": "P16-S02",
+          "issue": 65,
+          "url": "https://github.com/ndx-au/MoBlend/issues/65",
+          "dependencies": [],
+          "evidence_links": [],
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-07T10:53:59Z"
+        },
+        {
+          "id": "P16-S03",
+          "issue": 66,
+          "url": "https://github.com/ndx-au/MoBlend/issues/66",
+          "dependencies": [],
+          "evidence_links": [],
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-07T10:54:00Z"
+        },
+        {
+          "id": "P16-S04",
+          "issue": 67,
+          "url": "https://github.com/ndx-au/MoBlend/issues/67",
+          "dependencies": [
+            "P14-S04",
+            "P15-S04",
+            "P16-S01",
+            "P16-S02",
+            "P16-S03"
+          ],
+          "evidence_links": [],
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-07T10:54:01Z"
+        }
+      ],
       "integrated_gate": "pending"
     },
     {
       "id": "P17",
-      "status": "unplanned",
-      "required_slices": [],
+      "status": "planned",
+      "required_slices": [
+        {
+          "id": "P17-S01",
+          "issue": 68,
+          "url": "https://github.com/ndx-au/MoBlend/issues/68",
+          "dependencies": [
+            "P01-S04",
+            "P05-S03"
+          ],
+          "evidence_links": [],
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-07T10:54:04Z"
+        },
+        {
+          "id": "P17-S02",
+          "issue": 69,
+          "url": "https://github.com/ndx-au/MoBlend/issues/69",
+          "dependencies": [
+            "P17-S01"
+          ],
+          "evidence_links": [],
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-07T10:54:06Z"
+        },
+        {
+          "id": "P17-S03",
+          "issue": 70,
+          "url": "https://github.com/ndx-au/MoBlend/issues/70",
+          "dependencies": [
+            "P16-S04",
+            "P17-S01",
+            "P17-S02"
+          ],
+          "evidence_links": [],
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-07T10:54:07Z"
+        }
+      ],
       "integrated_gate": "pending"
     },
     {

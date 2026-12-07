@@ -205,13 +205,15 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 | [P11-S02](https://github.com/ndx-au/MoBlend/issues/45) · Publish the complete installed resource authoring contract | P11-S01 | Four exported schemas, syntax parity, installed help and an offline guide. |
 | [P11-S03](https://github.com/ndx-au/MoBlend/issues/46) · Independently qualify packaged resource authoring and validation | P11-S01, P11-S02 | Fresh-author exercise and independent package replay with known-bad controls. |
 
+**P11 passed on 2026-12-07.** The signed `acfa43ce` package rejected case variants before Blender and passed the standalone and modular contract checks. A fresh author validated the prepared sidecars and delivered a preview that passed independent visual review. [Packaged replay and controls](https://github.com/ndx-au/MoBlend-tests/blob/4552c4ba32acb16ed1639b4452bdd9e84f96f81c/p11/results/acfa43ce/report.md)
+
 ### P12 — Deliver a textured swatch and reusable, editable models
 
 **Entry and scope.** P11 qualifies the binding contract. Give the native two-unit plane a deterministic unit-square UV map. Document UV support for other targets and diagnose known incompatible assignments. Qualify named Blender datablocks and repeated GLB placements, including what happens when the imported model has several meshes.
 
 **Gate.** Render case 010 with only the three brick maps and native geometry. Review mortar beside the plain control and inspect albedo color space, roughness and OpenGL normal links in the reopened scene. A disconnected normal map must fail even when the color image looks right. Retain the glTF swatch as an importer regression. Render 008 and 009 after relocating the saved scene without its source library. Check the stool finish and both placements, and verify intended shared geometry and independent transforms in Blender. A misspelled explicit datablock must fail. A two-mesh fixture must either place the entire supported hierarchy twice or give a documented unsupported-model diagnostic without publishing a completed partial scene.
 
-**Predecessor caveat.** P11 remains partial after two fix passes. The [open schema finding on P11-S02](https://github.com/ndx-au/MoBlend/issues/45) concerns mixed-case field spellings. P12 implementation uses schema-valid binding fields and can proceed on the qualified resolver. The integrated P12 gate still requires P11-S03.
+**Historical dependency.** The mixed-case field finding on [P11-S02](https://github.com/ndx-au/MoBlend/issues/45) held the formal gate open after the initial P12 technical replay. P11-S03 has since passed on the signed candidate.
 
 | Workslice | Depends on | Acceptance scope |
 |---|---|---|
@@ -220,7 +222,7 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 | [P12-S03](https://github.com/ndx-au/MoBlend/issues/50) · Qualify reusable GLB placement and multi-mesh import behavior | P11-S01 | Repeated avocado placements, bounded multi-mesh behavior and glTF swatch regression. |
 | [P12-S04](https://github.com/ndx-au/MoBlend/issues/51) · Independently qualify packaged textured swatches and reusable models | P11-S03, P12-S01, P12-S02, P12-S03 | Extracted-package replay, offline relocation and known-bad controls. |
 
-**Independent candidate evidence.** P12 passed its technical package replay on 2026-12-01 with no P12 findings. The formal gate remains open pending P11-S03. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/c3e7cb03095b862e94269ecdd1f6810853a41d8a/p12/results/pass1/gate-report.md) · [Gate status](https://github.com/ndx-au/MoBlend/issues/51#issuecomment-7301533570)
+**P12 passed on 2026-12-07.** The `acfa43ce` package passed the independent material, placement, relocation and unsupported-model controls. [2026-12-01 technical replay](https://github.com/ndx-au/MoBlend-tests/blob/c3e7cb03095b862e94269ecdd1f6810853a41d8a/p12/results/pass1/gate-report.md) · [Integrated gate](https://github.com/ndx-au/MoBlend/issues/51#issuecomment-7479706821)
 
 ### P13 — Select and prepare a verified local library
 
@@ -228,7 +230,7 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 
 **Gate.** One query rooted at the 008 pack returns the stool UUID, type, dimensions, origin, effective provider and license with the source of inherited values. Check a leaf override and a shared leaf under two pack contexts. Prepare all four trials from empty payload directories. Confirm each pinned file and count requests. A warm repeat must make zero requests. Interrupt a companion transfer and retry, then exercise a wrong digest, missing companion and disallowed destination on disposable copies. Only complete verified inputs may satisfy preparation. Validate, compile and render the prepared cases offline.
 
-**Predecessor caveat.** P11 remains partial after two fix passes. The [open schema finding on P11-S02](https://github.com/ndx-au/MoBlend/issues/45) concerns mixed-case field spellings. P13 implementation uses schema-valid binding fields and can proceed on the qualified resolver. The integrated P13 gate still requires P11-S03.
+**Historical dependency.** The mixed-case field finding on [P11-S02](https://github.com/ndx-au/MoBlend/issues/45) held the formal gate open after the P13 preparation fixes were verified. P11-S03 has since passed on the signed candidate.
 
 | Workslice | Depends on | Acceptance scope |
 |---|---|---|
@@ -237,7 +239,7 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 | [P13-S03](https://github.com/ndx-au/MoBlend/issues/54) · Refresh local resource metadata without replacing authored data | P11-S01 | Preserve UUIDs, authored provenance and existing graph references. |
 | [P13-S04](https://github.com/ndx-au/MoBlend/issues/55) · Independently qualify packaged library preparation | P11-S03, P13-S01, P13-S02, P13-S03 | Extracted-package replay, seeded controls and offline renders. |
 
-**Independent candidate evidence.** P13 passed its technical package replay on 2026-12-01 after one fix pass. Both definition-preservation findings are verified fixed. The formal gate remains open pending P11-S03. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/9e2609023a2d5b651c146e6cd833f1343ca93239/p13/results/pass2/gate-report.md) · [Gate status](https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7301999669)
+**P13 passed on 2026-12-07.** The `acfa43ce` package independently verified 12 cold payloads, zero warm transfers, four offline renders and the preparation and preservation controls. [2026-12-01 technical replay](https://github.com/ndx-au/MoBlend-tests/blob/9e2609023a2d5b651c146e6cd833f1343ca93239/p13/results/pass2/gate-report.md) · [Integrated gate](https://github.com/ndx-au/MoBlend/issues/55#issuecomment-7479708594)
 
 ### P14 — Independently replay and measure the external-asset workflow
 
@@ -245,7 +247,7 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 
 **Gate.** An independent reviewer replays all four briefs twice in fresh job directories with zero manual job-path substitutions. Require four accepted visual briefs, successful relocation/reopen and complete manifests for successful renders. Classify the historical 011 world error from job evidence, identify the damaged 008 payload and rejected 010 library, and reject a visually flat swatch even if its manifest is complete. Publish time to first accepted preview (or failure), revisions, failed launches, source lookups, file and request counts, bytes transferred and stage durations with the pinned workload. The original trials supply outcomes and repair counts only. Any timing comparison needs a measured baseline.
 
-**Predecessor caveat.** P11 remains partial after two fix passes due to the [mixed-case field finding](https://github.com/ndx-au/MoBlend/issues/45). The instrumentation, historical baseline and candidate measurements are published. Independent technical review can proceed. Formal P14 qualification retains every predecessor phase gate.
+**Historical dependency.** The [P11 mixed-case field finding](https://github.com/ndx-au/MoBlend/issues/45) previously held predecessor gates open while the instrumentation and technical replay proceeded. P11–P13 have since passed on the signed candidate.
 
 | Workslice | Depends on | Acceptance scope |
 |---|---|---|
@@ -258,7 +260,9 @@ Cases 008–011 are frozen in [MoBlend-tests at `04275f4`](https://github.com/nd
 
 **Independent pass 1.** All four candidate briefs completed and reopened offline in both conditions. The instrumented verifier accepted an unreadable header-only preview in an adverse control. P14-S01 reopened for F01 and the formal gate also retains its predecessor dependencies. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/04d892c79f02ec9c4345e759a2c4c6d07680c754/p14/results/pass1/gate-report.md)
 
-**Independent pass 2.** The repaired verifier rejected the truncated PNG that passed in review 1. Both fresh candidate conditions passed visual review for all four briefs, and all eight relocated scenes reopened offline. Historical 011 retained its Blender world-setup failure. The reviewer reproduced all eight author records. #59 remains open pending #46, #51 and #55. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/cde577a1faf67005ea9d94077c3f0061da238e16/p14/results/pass2/gate-report.md)
+**Independent pass 2.** The repaired verifier rejected the truncated PNG that passed in review 1. Both fresh candidate conditions passed visual review for all four briefs, and all eight relocated scenes reopened offline. Historical 011 retained its Blender world-setup failure. The reviewer reproduced all eight author records. The formal gate was still pending #46, #51 and #55 at that checkpoint. [Independent report](https://github.com/ndx-au/MoBlend-tests/blob/cde577a1faf67005ea9d94077c3f0061da238e16/p14/results/pass2/gate-report.md)
+
+**P14 passed on 2026-12-07.** Independent replay of the `acfa43ce` and historical packages confirmed eight accepted candidate previews and relocations, the original historical Blender world failure and the decisive evidence controls. The original author observations were re-adjudicated without claiming new author timing measurements. [Integrated gate](https://github.com/ndx-au/MoBlend/issues/59#issuecomment-7479710464) · [Replay and measurement boundaries](https://github.com/ndx-au/MoBlend-tests/blob/0a2099d35ee23334a39d699eb0b59c68445834e6/qualification/acfa43c/gate-report.md)
 
 ## M012 — Qualify the next local Linux package
 
@@ -283,11 +287,24 @@ Deliver a package a fresh user can install and use through verified offline reop
 
 **Gate.** Independently run hosted Go and trusted Linux qualification on the recorded candidate revision. In a fresh directory, verify archive checksums and provenance, use the packaged documentation to produce the resource example, decode the preview and reopen the scene with the library unavailable and network denied. Record binary scan findings and compare them with the audited Go 1.26.8 control. A package with a missing resource example, bad checksum, or wrong Blender selection must fail the respective check. Record release terms and asset notices before marking the candidate ready for publication.
 
+| Workslice | Depends on | Acceptance scope |
+|---|---|---|
+| [P16-S01](https://github.com/ndx-au/MoBlend/issues/64) · Pin a patched Go toolchain and verify build provenance | None | CI and release toolchain alignment, verified archive provenance and comparable binary scans. |
+| [P16-S02](https://github.com/ndx-au/MoBlend/issues/65) · Ship a redistributable resource exercise | None | Fresh-directory authoring, PNG decode and offline reopen, with package fixture controls. |
+| [P16-S03](https://github.com/ndx-au/MoBlend/issues/66) · Qualify trusted Linux runner eligibility and isolation | Runner administration | Confirm the eligible trusted lane, wrong Blender rejection and untrusted PR routing. |
+| [P16-S04](https://github.com/ndx-au/MoBlend/issues/67) · Independently qualify the extracted release candidate | P14-S04, P15-S04, P16-S01–S03, owner distribution terms | Independently verify all package and CI controls on one signed candidate. |
+
 ### P17 — Measure production revision value against direct Blender
 
 **Entry and scope.** P01 and P05 supply prior paired-authoring and sibling-preservation evidence. Freeze a broader repeatable set of production briefs and revision requests, including work outside the bounded contract. Prepare the rubric, fixtures and instrumented harness independently. The measured candidate requires P16 qualification. Use matched agent settings, repeated sessions and independent visual review. Record authoring and wall time, token use, repair count, visual acceptance, failure reasons and sibling changes. Model access and independent visual adjudication are explicit qualification dependencies. Use the results to decide which recurring production gaps justify investment.
 
 **Gate.** Run the same frozen briefs and revision requests through MoBlend and direct Blender with at least two runs per brief and condition. Report all attempts and the measurement boundaries. Independently verify that the harness counts failed runs, rejects a complete but visually incorrect preview and detects a changed protected sibling. Report sample sizes and results without declaring a performance or cost improvement from incomplete evidence.
+
+| Workslice | Depends on | Acceptance scope |
+|---|---|---|
+| [P17-S01](https://github.com/ndx-au/MoBlend/issues/68) · Freeze matched production revision briefs and rubrics | P01 and P05 evidence | Paired tasks, unsupported cases, visual thresholds and protected sibling expectations. |
+| [P17-S02](https://github.com/ndx-au/MoBlend/issues/69) · Build replayable attempt accounting and revision controls | P17-S01 | Complete attempt traces and controls for failed work, visually incorrect output and sibling damage. |
+| [P17-S03](https://github.com/ndx-au/MoBlend/issues/70) · Run and independently score matched trials | P16-S04, P17-S01, P17-S02, matched model and independent scoring access | Repeated production trials and failure-aware comparison against direct Blender. |
 
 ## M013 — Iterate on a Blender shot from one JSON declaration
 
